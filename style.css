@@ -1,27 +1,149 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: Arial;
-  text-align: center;
-  background: #f2f2f2;
+  font-family: Arial, "Noto Sans Sinhala", sans-serif;
+  background: #f4f7f5;
+  color: #26352d;
+  line-height: 1.7;
 }
 
-.box {
-  margin-top: 100px;
-  background: white;
-  padding: 20px;
-  display: inline-block;
-  border-radius: 10px;
-}
-
-input {
-  display: block;
-  margin: 10px auto;
-  padding: 10px;
-  width: 200px;
-}
-
-button {
-  padding: 10px 20px;
-  background: green;
+/* Header */
+header {
+  background: #087b48;
   color: white;
-  border: none;
+  text-align: center;
+  padding: 30px 15px 20px;
+  border-bottom: 5px solid #f2c94c;
+}
+
+header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+header p {
+  font-size: 17px;
+}
+
+/* Navigation */
+nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 25px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  padding: 10px 17px;
+  border-radius: 5px;
+  font-size: 15px;
+  transition: 0.3s;
+}
+
+nav a:hover {
+  background: #ffffff;
+  color: #087b48;
+}
+
+nav a:last-child {
+  background: #f2c94c;
+  color: #26352d;
+  font-weight: bold;
+}
+
+/* Main Content */
+main {
+  max-width: 1150px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+section {
+  background: white;
+  padding: 35px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  border-left: 5px solid #087b48;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+}
+
+section h2 {
+  color: #087b48;
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+section p {
+  font-size: 16px;
+}
+
+/* News and Downloads */
+#news-list,
+#downloads-list {
+  background: #f4f7f5;
+  padding: 20px;
+  border-radius: 7px;
+  margin-top: 15px;
+}
+
+/* Footer */
+footer {
+  background: #075c37;
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+  margin-top: 40px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  header {
+    padding: 22px 12px;
+  }
+
+  header h1 {
+    font-size: 23px;
+  }
+
+  header p {
+    font-size: 14px;
+  }
+
+  nav {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  nav a {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    text-align: center;
+  }
+
+  main {
+    margin: 20px auto;
+    padding: 0 12px;
+  }
+
+  section {
+    padding: 22px 18px;
+  }
+
+  section h2 {
+    font-size: 21px;
+  }
 }
