@@ -1,50 +1,59 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="si">
 <head>
-  <title>Samurdhi KDS</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව - කඹුරුපිටිය">
+  <title>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව | කඹුරුපිටිය</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<h1>Samurdhi KDS System</h1>
+  <header>
+    <h1>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</h1>
+    <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
+    <nav>
+      <a href="#home">මුල් පිටුව</a>
+      <a href="#about">අප ගැන</a>
+      <a href="#news">පුවත්</a>
+      <a href="#downloads">බාගත කිරීම්</a>
+      <a href="#contact">සම්බන්ධ වන්න</a>
+      <a href="login.html">Admin Login</a>
+    </nav>
+  </header>
 
-<a href="login.html">Admin Login</a>
+  <main>
+    <section id="home">
+      <h2>ආයුබෝවන්!</h2>
+      <p>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුවේ කඹුරුපිටිය නිල තොරතුරු වෙබ් අඩවියට ඔබ සාදරයෙන් පිළිගනිමු.</p>
+    </section>
 
-<hr>
+    <section id="about">
+      <h2>අප ගැන</h2>
+      <p>කඹුරුපිටිය ප්‍රදේශයේ සමෘද්ධි සංවර්ධන කටයුතු, ප්‍රජා සවිබලගැන්වීම සහ ජනතා සේවාවන් පිළිබඳ තොරතුරු මෙහිදී ලබාගත හැකිය.</p>
+    </section>
 
-<h2>Samurdhi Application</h2>
+    <section id="news">
+      <h2>නවතම පුවත්</h2>
+      <div id="news-list">පුවත් ලබාගනිමින් පවතී...</div>
+    </section>
 
-<input id="name" placeholder="Name">
-<input id="nic" placeholder="NIC">
-<input id="address" placeholder="Address">
-<input id="income" placeholder="Income">
+    <section id="downloads">
+      <h2>බාගත කිරීම්</h2>
+      <div id="downloads-list">ලේඛන ලබාගනිමින් පවතී...</div>
+    </section>
 
-<button onclick="submitForm()">Submit</button>
+    <section id="contact">
+      <h2>සම්බන්ධ වන්න</h2>
+      <p>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</p>
+      <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
+    </section>
+  </main>
 
-<p id="msg"></p>
-
-<script type="module">
-import { db } from "./firebase.js";
-import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-window.submitForm = async function () {
-  try {
-    await addDoc(collection(db, "applications"), {
-      name: document.getElementById("name").value,
-      nic: document.getElementById("nic").value,
-      address: document.getElementById("address").value,
-      income: document.getElementById("income").value,
-      status: "pending",
-      date: new Date()
-    });
-
-    document.getElementById("msg").innerText = "Submitted Successfully!";
-  } catch (e) {
-    document.getElementById("msg").innerText = e.message;
-  }
-};
-</script>
+  <footer>
+    <p>© Samurdhi Development Department - Kamburupitiya</p>
+  </footer>
 
 </body>
 </html>
