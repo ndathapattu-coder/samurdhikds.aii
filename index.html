@@ -1,164 +1,591 @@
-
 <!DOCTYPE html>
 <html lang="si">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="description" content="සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව - කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය">
-
-  <meta name="theme-color" content="#7952e8">
-
+  <meta name="theme-color" content="#087443">
   <title>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව | කඹුරුපිටිය</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+  <a class="skip-link" href="#main-content">ප්‍රධාන අන්තර්ගතය වෙත යන්න</a>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="container top-bar-content">
+      <div class="top-info">
+        <span>☎ 041 229 2570</span>
+        <span>✉ samurdhikambu@gmail.com</span>
+      </div>
+      <div class="top-actions">
+        <span>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</span>
+      </div>
+    </div>
+  </div>
+
   <!-- HEADER -->
-  <header id="home">
+  <header class="main-header">
+    <div class="container header-container">
 
-    <h1>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</h1>
+      <a href="#home" class="branding">
+        <div class="branding-mark">ස</div>
+        <div class="branding-text">
+          <h1 class="portal-title">සමෘද්ධි අංශය</h1>
+          <span class="portal-subtitle">ප්‍රාදේශීය ලේකම් කාර්යාලය - කඹුරුපිටිය</span>
+        </div>
+      </a>
 
-    <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
+      <button class="mobile-nav-toggle" id="menu-toggle"
+        aria-label="මෙනුව විවෘත කරන්න" aria-expanded="false">
+        ☰
+      </button>
 
-    <nav>
-      <a href="#home">මුල් පිටුව</a>
-      <a href="#about">අප ගැන</a>
-      <a href="#news">පුවත්</a>
-      <a href="#staff">නිලධාරීන්</a>
-      <a href="#gallery">ඡායාරූප</a>
-      <a href="#downloads">බාගත කිරීම්</a>
-      <a href="#contact">සම්බන්ධ වන්න</a>
-      <a href="login.html">Admin Login</a>
-    </nav>
+      <nav id="primary-navigation" class="nav-menu">
+        <a href="#home">මුල් පිටුව</a>
+        <a href="#about">අප ගැන</a>
+        <a href="#organization">සංවිධාන ව්‍යුහය</a>
+        <a href="#news">පුවත්</a>
+        <a href="#staff">කාර්ය මණ්ඩලය</a>
+        <a href="#downloads">බාගත කිරීම්</a>
+        <a href="#gallery">ගැලරිය</a>
+        <a href="#contact">සම්බන්ධතා</a>
+        <a href="login.html" class="admin-nav-link">පරිපාලන පිවිසුම</a>
+      </nav>
 
+    </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main>
+  <main id="main-content">
 
-    <!-- HOME -->
-    <section id="welcome">
+    <!-- HERO SLIDER -->
+    <section id="home" class="hero">
+      <div class="hero-slides-container">
 
-      <h2>ආයුබෝවන්!</h2>
+        <div class="hero-slide active">
+          <div class="hero-bg-overlay" style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_1.png')"></div>
+          <div class="container hero-content">
+            <span class="hero-badge">ප්‍රජා සවිබල ගැන්වීම</span>
+            <h2 class="hero-title">සමෘද්ධි අංශය</h2>
+            <h3 class="hero-subtitle">ප්‍රාදේශීය ලේකම් කාර්යාලය - කඹුරුපිටිය</h3>
+            <p class="hero-tagline">සමාජීය හා ආර්ථික වශයෙන් සවිබල ගැන්වුණු ස්වයංපෝෂිත ජනතාවක් බිහිකිරීම අපගේ අරමුණයි.</p>
+            <div class="hero-actions">
+              <a href="#about" class="btn btn-primary">අප ගැන දැනගන්න</a>
+              <a href="#news" class="btn btn-secondary">නවතම පුවත්</a>
+            </div>
+          </div>
+        </div>
 
-      <p>
-        සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුවේ
-        කඹුරුපිටිය නිල තොරතුරු වෙබ් අඩවියට
-        ඔබ සාදරයෙන් පිළිගනිමු.
-      </p>
+        <div class="hero-slide">
+          <div class="hero-bg-overlay" style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_2.png')"></div>
+          <div class="container hero-content">
+            <span class="hero-badge">ජීවනෝපාය සංවර්ධනය</span>
+            <h2 class="hero-title">සවිබලවත් ප්‍රජාවක්</h2>
+            <h3 class="hero-subtitle">තිරසාර සංවර්ධනය සඳහා අපි කැපවෙමු</h3>
+            <p class="hero-tagline">ජනතාවගේ ජීවන තත්ත්වය නංවාලීම සඳහා විවිධ සංවර්ධන වැඩසටහන් ක්‍රියාත්මක කිරීම.</p>
+            <div class="hero-actions">
+              <a href="#organization" class="btn btn-primary">අපගේ ව්‍යුහය</a>
+              <a href="#contact" class="btn btn-secondary">විමසීම්</a>
+            </div>
+          </div>
+        </div>
 
-      <p>
-        ප්‍රජා සවිබලගැන්වීම, ජනතා සේවාවන්
-        සහ සංවර්ධන කටයුතු පිළිබඳ
-        තොරතුරු මෙහිදී ලබාගත හැකිය.
-      </p>
+        <div class="hero-slide">
+          <div class="hero-bg-overlay" style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_3.png')"></div>
+          <div class="container hero-content">
+            <span class="hero-badge">සමාජ සංවර්ධනය</span>
+            <h2 class="hero-title">සමෘද්ධිමත් හෙට දවසක්</h2>
+            <h3 class="hero-subtitle">කඹුරුපිටිය සමෘද්ධි සේවාව</h3>
+            <p class="hero-tagline">ප්‍රජා සහභාගීත්වය තුළින් ආර්ථික හා සමාජීය සංවර්ධනය කරා.</p>
+            <div class="hero-actions">
+              <a href="#gallery" class="btn btn-primary">ඡායාරූප</a>
+              <a href="#downloads" class="btn btn-secondary">ලේඛන</a>
+            </div>
+          </div>
+        </div>
 
+      </div>
+
+      <button class="slider-arrow prev-arrow" id="prev-slide" aria-label="පෙර ස්ලයිඩය">❮</button>
+      <button class="slider-arrow next-arrow" id="next-slide" aria-label="මීළඟ ස්ලයිඩය">❯</button>
+
+      <div class="slider-dots">
+        <button class="slider-dot active" data-slide="0" aria-label="පළමු ස්ලයිඩය"></button>
+        <button class="slider-dot" data-slide="1" aria-label="දෙවන ස්ලයිඩය"></button>
+        <button class="slider-dot" data-slide="2" aria-label="තුන්වන ස්ලයිඩය"></button>
+      </div>
     </section>
 
     <!-- ABOUT -->
-    <section id="about">
+    <section id="about" class="section vision-mission-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">අප පිළිබඳව</span>
+          <h2 class="section-title">අපගේ දැක්ම සහ මෙහෙවර</h2>
+          <p class="section-desc">කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවර්ධන කටයුතු</p>
+        </div>
 
-      <h2>අප ගැන</h2>
+        <div class="grid grid-2 mt-4">
+          <article class="card card-vision">
+            <div class="about-icon">◎</div>
+            <h3 class="card-heading">අපගේ දැක්ම</h3>
+            <p>සමාජීය හා ආර්ථික වශයෙන් සවිබල ගැන්වුණු, ස්වයංපෝෂිත ජනතාවක් බිහිකිරීම.</p>
+          </article>
 
-      <p>
-        කඹුරුපිටිය ප්‍රදේශයේ සමෘද්ධි සංවර්ධන
-        කටයුතු, ප්‍රජා සවිබලගැන්වීම,
-        ජීවනෝපාය සංවර්ධනය සහ ජනතා
-        සේවාවන් පිළිබඳ තොරතුරු මෙහිදී
-        ලබාගත හැකිය.
-      </p>
+          <article class="card card-mission">
+            <div class="about-icon">✦</div>
+            <h3 class="card-heading">අපගේ මෙහෙවර</h3>
+            <p>දිළිඳු සහ අවදානමට ලක්වූ පවුල් සවිබල ගැන්වීම සඳහා තිරසාර සංවර්ධන වැඩසටහන්, මූල්‍ය සේවා සහ සමාජ සංවර්ධන ක්‍රියාකාරකම් ක්‍රියාත්මක කිරීම.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
+    <!-- ORGANIZATION CHART -->
+    <section id="organization" class="section organization-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">අපගේ පරිපාලන සැකැස්ම</span>
+          <h2 class="section-title">අපගේ සංවිධාන ව්‍යුහය</h2>
+          <p class="section-desc">කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලයේ සමෘද්ධි අංශයේ සංවිධාන ව්‍යුහය</p>
+        </div>
+
+        <div class="org-chart">
+
+          <div class="org-root">
+            <span class="org-symbol">🏛</span>
+            <h3>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය</h3>
+            <p>සමෘද්ධි සංවර්ධන අංශය</p>
+          </div>
+
+          <div class="org-branches">
+
+            <!-- SAMURDHI HEAD OFFICE -->
+            <div class="org-branch">
+              <div class="org-branch-title head-office">
+                <span>🏢</span>
+                <h3>සමෘද්ධි මූලස්ථානය</h3>
+              </div>
+
+              <div class="org-units">
+                <div class="org-unit">ව්‍යාපෘති</div>
+                <div class="org-unit">ආයතන</div>
+                <div class="org-unit">ගිණුම්</div>
+                <div class="org-unit">ප්‍රජාමූල</div>
+                <div class="org-unit">අලෙවි</div>
+                <div class="org-unit">සමාජ සංවර්ධන</div>
+                <div class="org-unit">බැංකු</div>
+              </div>
+            </div>
+
+            <!-- MAHA SANGAMAYA -->
+            <div class="org-branch">
+              <div class="org-branch-title maha-sangamaya">
+                <span>🤝</span>
+                <h3>මහසංගමය</h3>
+              </div>
+
+              <div class="org-units">
+                <div class="org-unit">ව්‍යාපෘති</div>
+                <div class="org-unit">ආයතන</div>
+                <div class="org-unit">ගිණුම්</div>
+                <div class="org-unit">ප්‍රජාමූල</div>
+                <div class="org-unit">අලෙවි</div>
+                <div class="org-unit">සමාජ සංවර්ධන</div>
+                <div class="org-unit">බැංකු</div>
+              </div>
+
+              <div class="org-bank-heading">මහසංගමයට අයත් ප්‍රජාමූල බැංකු</div>
+
+              <div class="org-banks">
+                <div class="org-bank">කඹුරුපිටිය ප්‍රජාමූල බැංකුව</div>
+                <div class="org-bank">කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව</div>
+                <div class="org-bank">නාරන්දෙණිය ප්‍රජාමූල බැංකුව</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- NEWS -->
-    <section id="news">
+    <section id="news" class="section bg-light">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">නවතම තොරතුරු</span>
+          <h2 class="section-title">පුවත් සහ නිවේදන</h2>
+          <p class="section-desc">සමෘද්ධි අංශයේ නවතම වැඩසටහන් සහ නිවේදන</p>
+        </div>
 
-      <h2>නවතම පුවත් සහ නිවේදන</h2>
-
-      <div id="news-list">
-        පුවත් ලබාගනිමින් පවතී...
+        <div id="news-list" class="grid grid-3 mt-4">
+          <p class="loading-placeholder">පුවත් ලබාගනිමින් පවතී...</p>
+        </div>
       </div>
-
     </section>
 
     <!-- STAFF -->
-    <section id="staff">
+    <section id="staff" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">අපගේ කණ්ඩායම</span>
+          <h2 class="section-title">කාර්ය මණ්ඩලය</h2>
+          <p class="section-desc">කඹුරුපිටිය සමෘද්ධි අංශයේ නිලධාරීන්</p>
+        </div>
 
-      <h2>අපගේ නිලධාරීන්</h2>
-
-      <p>
-        කඹුරුපිටිය සමෘද්ධි සංවර්ධන කටයුතු
-        සඳහා දායක වන නිලධාරීන්ගේ තොරතුරු.
-      </p>
-
-      <div id="staff-list">
-        නිලධාරීන්ගේ තොරතුරු ලබාගනිමින් පවතී...
+        <div id="staff-list" class="grid grid-3 mt-4">
+          <p class="loading-placeholder">තොරතුරු ලබාගනිමින් පවතී...</p>
+        </div>
       </div>
-
-    </section>
-
-    <!-- GALLERY -->
-    <section id="gallery">
-
-      <h2>ඡායාරූප ගැලරිය</h2>
-
-      <p>
-        අපගේ සංවර්ධන වැඩසටහන්,
-        උත්සව සහ විශේෂ අවස්ථාවල ඡායාරූප.
-      </p>
-
-      <div id="gallery-list">
-        ඡායාරූප ලබාගනිමින් පවතී...
-      </div>
-
     </section>
 
     <!-- DOWNLOADS -->
-    <section id="downloads">
+    <section id="downloads" class="section bg-light">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">ප්‍රයෝජනවත් ලේඛන</span>
+          <h2 class="section-title">බාගත කිරීම්</h2>
+          <p class="section-desc">අයදුම්පත්, චක්‍රලේඛ සහ වෙනත් ලේඛන</p>
+        </div>
 
-      <h2>බාගත කිරීම් සහ ලේඛන</h2>
-
-      <div id="downloads-list">
-        ලේඛන ලබාගනිමින් පවතී...
+        <div id="downloads-list" class="downloads-list mt-4">
+          <p class="loading-placeholder">ලේඛන ලබාගනිමින් පවතී...</p>
+        </div>
       </div>
+    </section>
 
+    <!-- GALLERY -->
+    <section id="gallery" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">අපගේ මතකයන්</span>
+          <h2 class="section-title">ඡායාරූප ගැලරිය</h2>
+          <p class="section-desc">සමෘද්ධි සංවර්ධන වැඩසටහන් සහ ක්‍රියාකාරකම්</p>
+        </div>
+
+        <div id="gallery-list" class="grid grid-3 mt-4">
+          <p class="loading-placeholder">ඡායාරූප ලබාගනිමින් පවතී...</p>
+        </div>
+      </div>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact">
+    <section id="contact" class="section contact-section bg-light">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">අප හා සම්බන්ධ වන්න</span>
+          <h2 class="section-title">සම්බන්ධතා තොරතුරු</h2>
+        </div>
 
-      <h2>සම්බන්ධ වන්න</h2>
+        <div class="grid grid-2 mt-4">
+          <div class="card contact-info-card">
+            <h3 class="card-heading">කඹුරුපිටිය සමෘද්ධි අංශය</h3>
 
-      <p>
-        සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව
-      </p>
+            <div class="contact-detail">
+              <span>📍</span>
+              <div>
+                <strong>ලිපිනය</strong>
+                <p>ප්‍රාදේශීය ලේකම් කාර්යාලය, කඹුරුපිටිය.</p>
+              </div>
+            </div>
 
-      <p>
-        කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය
-      </p>
+            <div class="contact-detail">
+              <span>☎</span>
+              <div>
+                <strong>දුරකථන</strong>
+                <p><a href="tel:0412292570">041 229 2570</a></p>
+              </div>
+            </div>
 
+            <div class="contact-detail">
+              <span>✉</span>
+              <div>
+                <strong>විද්‍යුත් තැපෑල</strong>
+                <p><a href="mailto:samurdhikambu@gmail.com">samurdhikambu@gmail.com</a></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card map-card">
+            <h3 class="card-heading">අපගේ ස්ථානය</h3>
+            <iframe
+              title="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය"
+              src="https://maps.google.com/maps?q=6.045330393940409,80.56383637498902&z=16&output=embed"
+              width="100%"
+              height="300"
+              style="border:0"
+              loading="lazy"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
 
   <!-- FOOTER -->
-  <footer>
+  <footer class="main-footer">
+    <div class="container footer-grid">
 
-    <p>
-      © Samurdhi Development Department - Kamburupitiya
-    </p>
+      <div class="footer-info">
+        <div class="footer-brand">
+          <div class="branding-mark">ස</div>
+          <div>
+            <h3>සමෘද්ධි අංශය</h3>
+            <p>ප්‍රාදේශීය ලේකම් කාර්යාලය - කඹුරුපිටිය</p>
+          </div>
+        </div>
+        <p>සමාජීය හා ආර්ථික වශයෙන් සවිබල ගැන්වුණු ජනතාවක් බිහිකිරීම සඳහා කැපවූ රාජ්‍ය සේවය.</p>
+      </div>
 
-    <p>
-      All Rights Reserved.
-    </p>
+      <div class="footer-links">
+        <h4>ඉක්මන් සබැඳි</h4>
+        <a href="#home">මුල් පිටුව</a>
+        <a href="#about">අප ගැන</a>
+        <a href="#organization">සංවිධාන ව්‍යුහය</a>
+        <a href="#news">පුවත්</a>
+        <a href="#downloads">බාගත කිරීම්</a>
+      </div>
 
+      <div class="footer-links">
+        <h4>සම්බන්ධතා</h4>
+        <a href="tel:0412292570">041 229 2570</a>
+        <a href="mailto:samurdhikambu@gmail.com">samurdhikambu@gmail.com</a>
+        <a href="#contact">අපගේ ස්ථානය</a>
+        <a href="login.html">පරිපාලන පිවිසුම</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© 2026 සමෘද්ධි අංශය - කඹුරුපිටිය. සියලුම හිමිකම් ඇවිරිණි.</p>
+      </div>
+    </div>
   </footer>
 
-  <!-- FIREBASE PUBLIC WEBSITE SCRIPT -->
-  <script type="module" src="app.js"></script>
+  <!-- FIREBASE PUBLIC CONTENT + PAGE INTERACTIONS -->
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import {
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    // Mobile navigation
+    const menuToggle = document.getElementById("menu-toggle");
+    const navigation = document.getElementById("primary-navigation");
+
+    menuToggle?.addEventListener("click", () => {
+      const opened = navigation.classList.toggle("active");
+      menuToggle.setAttribute("aria-expanded", String(opened));
+    });
+
+    navigation?.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        navigation.classList.remove("active");
+        menuToggle?.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // Hero slider
+    const slides = [...document.querySelectorAll(".hero-slide")];
+    const dots = [...document.querySelectorAll(".slider-dot")];
+    let currentSlide = 0;
+    let sliderTimer;
+
+    function showSlide(index) {
+      if (!slides.length) return;
+
+      currentSlide = (index + slides.length) % slides.length;
+
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === currentSlide);
+      });
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === currentSlide);
+      });
+    }
+
+    function startSlider() {
+      clearInterval(sliderTimer);
+      sliderTimer = setInterval(() => showSlide(currentSlide + 1), 6000);
+    }
+
+    document.getElementById("prev-slide")?.addEventListener("click", () => {
+      showSlide(currentSlide - 1);
+      startSlider();
+    });
+
+    document.getElementById("next-slide")?.addEventListener("click", () => {
+      showSlide(currentSlide + 1);
+      startSlider();
+    });
+
+    dots.forEach(dot => {
+      dot.addEventListener("click", () => {
+        showSlide(Number(dot.dataset.slide));
+        startSlider();
+      });
+    });
+
+    showSlide(0);
+    startSlider();
+
+    // Safe text helper
+    function addText(parent, tag, value, className = "") {
+      const element = document.createElement(tag);
+      element.textContent = value || "";
+      if (className) element.className = className;
+      parent.appendChild(element);
+      return element;
+    }
+
+    // Firebase News
+    const newsList = document.getElementById("news-list");
+
+    onSnapshot(collection(db, "news"), snapshot => {
+      newsList.replaceChildren();
+
+      if (snapshot.empty) {
+        addText(newsList, "p", "දැනට පුවත් ඇතුළත් කර නොමැත.");
+        return;
+      }
+
+      snapshot.forEach(item => {
+        const data = item.data();
+        const card = document.createElement("article");
+        card.className = "card news-card";
+
+        addText(card, "span", data.date || "", "news-date");
+        addText(card, "h3", data.title || "පුවත", "news-title");
+        addText(card, "p", data.description || data.excerpt || data.content || "", "news-excerpt");
+
+        newsList.appendChild(card);
+      });
+    }, error => {
+      newsList.textContent = "පුවත් ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
+      console.error("News loading error:", error);
+    });
+
+    // Firebase Downloads
+    const downloadsList = document.getElementById("downloads-list");
+
+    onSnapshot(collection(db, "downloads"), snapshot => {
+      downloadsList.replaceChildren();
+
+      if (snapshot.empty) {
+        addText(downloadsList, "p", "දැනට බාගත කිරීමට ලේඛන ඇතුළත් කර නොමැත.");
+        return;
+      }
+
+      snapshot.forEach(item => {
+        const data = item.data();
+        const card = document.createElement("div");
+        card.className = "card download-card";
+
+        const title = addText(card, "h3", data.title || data.name || "ලේඛනය");
+        const description = data.description || "";
+
+        if (description) addText(card, "p", description);
+
+        const fileUrl = data.url || data.fileUrl || data.link;
+
+        if (fileUrl && /^https?:\/\//i.test(fileUrl)) {
+          const link = document.createElement("a");
+          link.href = fileUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "ලේඛනය බාගත කරන්න";
+          card.appendChild(link);
+        }
+
+        downloadsList.appendChild(card);
+      });
+    }, error => {
+      downloadsList.textContent = "ලේඛන ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
+      console.error("Downloads loading error:", error);
+    });
+
+    // Firebase Staff
+    const staffList = document.getElementById("staff-list");
+
+    onSnapshot(collection(db, "staff"), snapshot => {
+      staffList.replaceChildren();
+
+      if (snapshot.empty) {
+        staffList.textContent = "කාර්ය මණ්ඩල තොරතුරු ඉදිරියේදී ඇතුළත් කරනු ලැබේ.";
+        return;
+      }
+
+      snapshot.forEach(item => {
+        const data = item.data();
+        const card = document.createElement("article");
+        card.className = "card staff-card";
+
+        const photoUrl = data.photo || data.image;
+
+        if (photoUrl && /^https?:\/\//i.test(photoUrl)) {
+          const image = document.createElement("img");
+          image.src = photoUrl;
+          image.alt = data.name || "නිලධාරී ඡායාරූපය";
+          image.loading = "lazy";
+          card.appendChild(image);
+        }
+
+        addText(card, "h3", data.name || "නිලධාරී නම");
+        addText(card, "p", data.designation || data.position || "");
+        if (data.phone) addText(card, "p", "දුරකථන: " + data.phone);
+
+        staffList.appendChild(card);
+      });
+    }, error => {
+      staffList.textContent = "කාර්ය මණ්ඩල තොරතුරු ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
+      console.error("Staff loading error:", error);
+    });
+
+    // Firebase Gallery
+    const galleryList = document.getElementById("gallery-list");
+
+    onSnapshot(collection(db, "gallery"), snapshot => {
+      galleryList.replaceChildren();
+
+      if (snapshot.empty) {
+        galleryList.textContent = "දැනට ඡායාරූප ඇතුළත් කර නොමැත.";
+        return;
+      }
+
+      snapshot.forEach(item => {
+        const data = item.data();
+        const card = document.createElement("article");
+        card.className = "card gallery-card";
+
+        const imageUrl = data.image || data.photo || data.url;
+
+        if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
+          const image = document.createElement("img");
+          image.src = imageUrl;
+          image.alt = data.caption || "සමෘද්ධි වැඩසටහන";
+          image.loading = "lazy";
+          card.appendChild(image);
+        }
+
+        addText(card, "p", data.caption || data.title || "");
+        galleryList.appendChild(card);
+      });
+    }, error => {
+      galleryList.textContent = "ඡායාරූප ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
+      console.error("Gallery loading error:", error);
+    });
+  </script>
 
 </body>
 </html>
