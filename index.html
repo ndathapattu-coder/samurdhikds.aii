@@ -1,50 +1,164 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="si">
 <head>
-  <title>Samurdhi KDS</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව - කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය">
+
+  <meta name="theme-color" content="#7952e8">
+
+  <title>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව | කඹුරුපිටිය</title>
+
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<h1>Samurdhi KDS System</h1>
+  <!-- HEADER -->
+  <header id="home">
 
-<a href="login.html">Admin Login</a>
+    <h1>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</h1>
 
-<hr>
+    <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
 
-<h2>Samurdhi Application</h2>
+    <nav>
+      <a href="#home">මුල් පිටුව</a>
+      <a href="#about">අප ගැන</a>
+      <a href="#news">පුවත්</a>
+      <a href="#staff">නිලධාරීන්</a>
+      <a href="#gallery">ඡායාරූප</a>
+      <a href="#downloads">බාගත කිරීම්</a>
+      <a href="#contact">සම්බන්ධ වන්න</a>
+      <a href="login.html">Admin Login</a>
+    </nav>
 
-<input id="name" placeholder="Name">
-<input id="nic" placeholder="NIC">
-<input id="address" placeholder="Address">
-<input id="income" placeholder="Income">
+  </header>
 
-<button onclick="submitForm()">Submit</button>
+  <!-- MAIN CONTENT -->
+  <main>
 
-<p id="msg"></p>
+    <!-- HOME -->
+    <section id="welcome">
 
-<script type="module">
-import { db } from "./firebase.js";
-import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+      <h2>ආයුබෝවන්!</h2>
 
-window.submitForm = async function () {
-  try {
-    await addDoc(collection(db, "applications"), {
-      name: document.getElementById("name").value,
-      nic: document.getElementById("nic").value,
-      address: document.getElementById("address").value,
-      income: document.getElementById("income").value,
-      status: "pending",
-      date: new Date()
-    });
+      <p>
+        සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුවේ
+        කඹුරුපිටිය නිල තොරතුරු වෙබ් අඩවියට
+        ඔබ සාදරයෙන් පිළිගනිමු.
+      </p>
 
-    document.getElementById("msg").innerText = "Submitted Successfully!";
-  } catch (e) {
-    document.getElementById("msg").innerText = e.message;
-  }
-};
-</script>
+      <p>
+        ප්‍රජා සවිබලගැන්වීම, ජනතා සේවාවන්
+        සහ සංවර්ධන කටයුතු පිළිබඳ
+        තොරතුරු මෙහිදී ලබාගත හැකිය.
+      </p>
+
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+
+      <h2>අප ගැන</h2>
+
+      <p>
+        කඹුරුපිටිය ප්‍රදේශයේ සමෘද්ධි සංවර්ධන
+        කටයුතු, ප්‍රජා සවිබලගැන්වීම,
+        ජීවනෝපාය සංවර්ධනය සහ ජනතා
+        සේවාවන් පිළිබඳ තොරතුරු මෙහිදී
+        ලබාගත හැකිය.
+      </p>
+
+    </section>
+
+    <!-- NEWS -->
+    <section id="news">
+
+      <h2>නවතම පුවත් සහ නිවේදන</h2>
+
+      <div id="news-list">
+        පුවත් ලබාගනිමින් පවතී...
+      </div>
+
+    </section>
+
+    <!-- STAFF -->
+    <section id="staff">
+
+      <h2>අපගේ නිලධාරීන්</h2>
+
+      <p>
+        කඹුරුපිටිය සමෘද්ධි සංවර්ධන කටයුතු
+        සඳහා දායක වන නිලධාරීන්ගේ තොරතුරු.
+      </p>
+
+      <div id="staff-list">
+        නිලධාරීන්ගේ තොරතුරු ලබාගනිමින් පවතී...
+      </div>
+
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery">
+
+      <h2>ඡායාරූප ගැලරිය</h2>
+
+      <p>
+        අපගේ සංවර්ධන වැඩසටහන්,
+        උත්සව සහ විශේෂ අවස්ථාවල ඡායාරූප.
+      </p>
+
+      <div id="gallery-list">
+        ඡායාරූප ලබාගනිමින් පවතී...
+      </div>
+
+    </section>
+
+    <!-- DOWNLOADS -->
+    <section id="downloads">
+
+      <h2>බාගත කිරීම් සහ ලේඛන</h2>
+
+      <div id="downloads-list">
+        ලේඛන ලබාගනිමින් පවතී...
+      </div>
+
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+
+      <h2>සම්බන්ධ වන්න</h2>
+
+      <p>
+        සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව
+      </p>
+
+      <p>
+        කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+
+    <p>
+      © Samurdhi Development Department - Kamburupitiya
+    </p>
+
+    <p>
+      All Rights Reserved.
+    </p>
+
+  </footer>
+
+  <!-- FIREBASE PUBLIC WEBSITE SCRIPT -->
+  <script type="module" src="app.js"></script>
 
 </body>
 </html>
