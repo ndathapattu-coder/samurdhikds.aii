@@ -8,10 +8,12 @@ import {
 
 // =====================================
 // SAMURDHI KAMBURUPITIYA PUBLIC WEBSITE
-// FIREBASE DATA CONNECTION
+// COMPLETE FIREBASE CONNECTION
 // =====================================
 
 const newsContainer = document.getElementById("news-list");
+const staffContainer = document.getElementById("staff-list");
+const galleryContainer = document.getElementById("gallery-list");
 const downloadsContainer = document.getElementById("downloads-list");
 
 // =====================================
@@ -28,6 +30,50 @@ function addText(parent, tag, value, className = "") {
 
   parent.appendChild(element);
   return element;
+}
+
+// =====================================
+// VALIDATE WEB URL
+// =====================================
+
+function isValidWebUrl(value) {
+  try {
+    const url = new URL(value);
+
+    return (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    );
+  } catch {
+    return false;
+  }
+}
+
+// =====================================
+// SAFE IMAGE
+// =====================================
+
+function addImage(parent, url, alt, className = "") {
+  if (!url || !isValidWebUrl(url)) return null;
+
+  const image = document.createElement("img");
+
+  image.src = url;
+  image.alt = alt || "Samurdhi image";
+  image.loading = "lazy";
+  image.referrerPolicy = "no-referrer";
+
+  if (className) {
+    image.className = className;
+  }
+
+  image.addEventListener("error", () => {
+    image.remove();
+  });
+
+  parent.appendChild(image);
+
+  return image;
 }
 
 // =====================================
@@ -49,6 +95,17 @@ function formatDate(value) {
 }
 
 // =====================================
+// EMPTY MESSAGE
+// =====================================
+
+function showEmpty(container, message) {
+  if (!container) return;
+
+  container.replaceChildren();
+  addText(container, "p", message);
+}
+
+// =====================================
 // NEWS DISPLAY
 // =====================================
 
@@ -58,9 +115,8 @@ function renderNews(snapshot) {
   newsContainer.replaceChildren();
 
   if (snapshot.empty) {
-    addText(
+    showEmpty(
       newsContainer,
-      "p",
       "දැනට පුවත් කිසිවක් පළ කර නැත."
     );
     return;
@@ -121,21 +177,122 @@ function renderNews(snapshot) {
 }
 
 // =====================================
-// DOWNLOADS DISPLAY
+// STAFF DISPLAY
 // =====================================
 
-function isValidWebUrl(value) {
-  try {
-    const url = new URL(value);
+function renderStaff(snapshot) {
+  if (!staffContainer) return;
 
-    return (
-      url.protocol === "https:" ||
-      url.protocol === "http:"
+  staffContainer.replaceChildren();
+
+  if (snapshot.empty) {
+    showEmpty(
+      staffContainer,
+      "නිලධාරීන්ගේ තොරතුරු තවම ඇතුළත් කර නැත."
     );
-  } catch {
-    return false;
+    return;
   }
+
+  snapshot.forEach(documentItem => {
+    const item = documentItem.data();
+
+    const card = document.createElement("article");
+    card.className = "staff-card";
+
+    const photo = item.photo || item.imageUrl || "";
+
+    if (photo) {
+      addImage(
+        card,
+        photo,
+        item.name || "නිලධාරියාගේ ඡායාරූපය",
+        "staff-photo"
+      );
+    }
+
+    addText(
+      card,
+      "h3",
+      item.name || "නම සඳහන් කර නැත"
+    );
+
+    const designation = item.designation || item.position;
+
+    if (designation) {
+      addText(card, "p", designation);
+    }
+
+    if (item.phone) {
+      const phone = document.createElement("a");
+      phone.href = "tel:" + String(item.phone).replace(/[^\d+]/g, "");
+      phone.textContent = "දුරකථන: " + item.phone;
+      card.appendChild(phone);
+    }
+
+    if (item.email) {
+      const email = document.createElement("a");
+      email.href = "mailto:" + item.email;
+      email.textContent = item.email;
+      card.appendChild(email);
+    }
+
+    staffContainer.appendChild(card);
+  });
 }
+
+// =====================================
+// GALLERY DISPLAY
+// =====================================
+
+function renderGallery(snapshot) {
+  if (!galleryContainer) return;
+
+  galleryContainer.replaceChildren();
+
+  if (snapshot.empty) {
+    showEmpty(
+      galleryContainer,
+      "දැනට ඡායාරූප කිසිවක් ඇතුළත් කර නැත."
+    );
+    return;
+  }
+
+  snapshot.forEach(documentItem => {
+    const item = documentItem.data();
+
+    const card = document.createElement("article");
+    card.className = "gallery-card";
+
+    const imageUrl = item.image || item.imageUrl || "";
+
+    if (imageUrl) {
+      addImage(
+        card,
+        imageUrl,
+        item.caption || item.title || "ගැලරි ඡායාරූපය",
+        "gallery-photo"
+      );
+    } else {
+      addText(
+        card,
+        "p",
+        "ඡායාරූප සබැඳියක් ඇතුළත් කර නැත."
+      );
+    }
+
+    const caption = item.caption || item.title;
+
+    if (caption) {
+      addText(card, "h3", caption);
+    }
+
+    galleryContainer.appendChild(card);
+  });
+}
+
+// =====================================
+// DOWNLOADS DISPLAY
+// =====================================
 
 function renderDownloads(snapshot) {
   if (!downloadsContainer) return;
@@ -143,9 +300,8 @@ function renderDownloads(snapshot) {
   downloadsContainer.replaceChildren();
 
   if (snapshot.empty) {
-    addText(
+    showEmpty(
       downloadsContainer,
-      "p",
       "දැනට බාගත කිරීමට ලේඛන කිසිවක් නැත."
     );
     return;
@@ -201,45 +357,60 @@ function renderDownloads(snapshot) {
 }
 
 // =====================================
-// FIRESTORE NEWS CONNECTION
+// FIRESTORE LIVE CONNECTION
 // =====================================
 
-if (newsContainer) {
+function connectCollection(name, container, renderFunction, errorMessage) {
+  if (!container) return;
+
   onSnapshot(
-    collection(db, "news"),
+    collection(db, name),
 
     snapshot => {
-      renderNews(snapshot);
+      renderFunction(snapshot);
     },
 
     error => {
-      console.error("News loading error:", error);
+      console.error(name + " loading error:", error);
 
-      newsContainer.textContent =
-        "පුවත් ලබාගැනීමේදී දෝෂයක් ඇතිවිය. පසුව නැවත උත්සාහ කරන්න.";
+      container.textContent = errorMessage;
     }
   );
 }
 
-// =====================================
-// FIRESTORE DOWNLOADS CONNECTION
-// =====================================
+// NEWS
+connectCollection(
+  "news",
+  newsContainer,
+  renderNews,
+  "පුවත් ලබාගැනීමේදී දෝෂයක් ඇතිවිය. පසුව නැවත උත්සාහ කරන්න."
+);
 
-if (downloadsContainer) {
-  onSnapshot(
-    collection(db, "downloads"),
+// STAFF
+connectCollection(
+  "staff",
+  staffContainer,
+  renderStaff,
+  "නිලධාරීන්ගේ තොරතුරු ලබාගැනීමේදී දෝෂයක් ඇතිවිය."
+);
 
-    snapshot => {
-      renderDownloads(snapshot);
-    },
+// GALLERY
+connectCollection(
+  "gallery",
+  galleryContainer,
+  renderGallery,
+  "ඡායාරූප ලබාගැනීමේදී දෝෂයක් ඇතිවිය."
+);
 
-    error => {
-      console.error("Downloads loading error:", error);
+// DOWNLOADS
+connectCollection(
+  "downloads",
+  downloadsContainer,
+  renderDownloads,
+  "ලේඛන ලබාගැනීමේදී දෝෂයක් ඇතිවිය. පසුව නැවත උත්සාහ කරන්න."
+);
 
-      downloadsContainer.textContent =
-        "ලේඛන ලබාගැනීමේදී දෝෂයක් ඇතිවිය. පසුව නැවත උත්සාහ කරන්න.";
-    }
-  );
-}
+console.log(
+  "Samurdhi Public Website: All four Firebase connections started."
+);
 
-console.log("Samurdhi Public Website Firebase connection started.");
