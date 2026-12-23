@@ -17,12 +17,19 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 // =====================================
-// ADMIN DASHBOARD
+// ADMIN SECURITY
 // SAMURDHI KAMBURUPITIYA
 // =====================================
 
+const ADMIN_UID = "7IXqE0jXQEWHmVrROkjtVRH56W63";
+const ADMIN_EMAIL = "ndathapattu@gmail.com";
+
 const message = document.getElementById("admin-message");
 const logoutButton = document.getElementById("logout-button");
+
+// =====================================
+// COLLECTION SETTINGS
+// =====================================
 
 const collections = {
   news: {
@@ -71,6 +78,10 @@ const collections = {
   }
 };
 
+// =====================================
+// SAVED DATA
+// =====================================
+
 const savedData = {
   news: [],
   staff: [],
@@ -97,6 +108,8 @@ function escapeHTML(value) {
 // =====================================
 
 function showMessage(text, error = false) {
+  if (!message) return;
+
   message.textContent = text;
   message.style.color = error ? "red" : "green";
 }
@@ -106,10 +119,18 @@ function showMessage(text, error = false) {
 // =====================================
 
 function createForms() {
+
   Object.entries(collections).forEach(([key, config]) => {
+
     const container = document.getElementById(config.list);
 
+    if (!container) {
+      console.error("Admin container not found:", config.list);
+      return;
+    }
+
     const fieldsHTML = config.fields.map(field => {
+
       const required = field.required ? "required" : "";
       const type = field.type || "text";
 
@@ -128,10 +149,12 @@ function createForms() {
           ${required}
         >
       `;
+
     }).join("");
 
     container.innerHTML = `
       <form class="admin-form" data-collection="${key}">
+
         <input type="hidden" name="editId">
 
         ${fieldsHTML}
@@ -148,13 +171,16 @@ function createForms() {
         >
           Cancel
         </button>
+
       </form>
 
       <div class="admin-items" id="${key}-items">
         දත්ත ලබාගනිමින් පවතී...
       </div>
     `;
+
   });
+
 }
 
 // =====================================
@@ -162,8 +188,11 @@ function createForms() {
 // =====================================
 
 async function loadData() {
+
   try {
+
     for (const key of Object.keys(collections)) {
+
       const snapshot = await getDocs(collection(db, key));
 
       savedData[key] = snapshot.docs.map(item => ({
@@ -172,24 +201,30 @@ async function loadData() {
       }));
 
       renderItems(key);
+
     }
 
     showMessage("සියලුම දත්ත සාර්ථකව ලබාගත්තා.");
 
   } catch (error) {
+
     console.error("Data loading error:", error);
+
     showMessage(
       "දත්ත ලබාගැනීමට නොහැකි වුණා. Firebase Rules පරීක්ෂා කරන්න.",
       true
     );
+
   }
+
 }
 
 // =====================================
-// DISPLAY DATA
+// GET DISPLAY VALUE
 // =====================================
 
 function getDisplayValue(key, item) {
+
   if (key === "news") {
     return item.title;
   }
@@ -207,11 +242,19 @@ function getDisplayValue(key, item) {
   }
 
   return "";
+
 }
 
+// =====================================
+// DISPLAY DATA
+// =====================================
+
 function renderItems(key) {
+
   const config = collections[key];
   const container = document.getElementById(key + "-items");
+
+  if (!container) return;
 
   if (!savedData[key].length) {
     container.innerHTML = "<p>දැනට දත්ත ඇතුළත් කර නැත.</p>";
@@ -219,7 +262,9 @@ function renderItems(key) {
   }
 
   container.innerHTML = savedData[key].map(item => `
+
     <div class="admin-item">
+
       <h3>${escapeHTML(getDisplayValue(key, item))}</h3>
 
       <p>${escapeHTML(
@@ -249,8 +294,11 @@ function renderItems(key) {
       >
         Delete
       </button>
+
     </div>
+
   `).join("");
+
 }
 
 // =====================================
@@ -258,6 +306,7 @@ function renderItems(key) {
 // =====================================
 
 document.addEventListener("submit", async event => {
+
   const form = event.target.closest(".admin-form");
 
   if (!form) return;
@@ -266,6 +315,9 @@ document.addEventListener("submit", async event => {
 
   const key = form.dataset.collection;
   const config = collections[key];
+
+  if (!config) return;
+
   const editId = form.elements.editId.value;
 
   const data = {};
@@ -274,21 +326,26 @@ document.addEventListener("submit", async event => {
     data[field.name] = form.elements[field.name].value.trim();
   });
 
+  // Staff compatibility
   if (key === "staff") {
     data.position = data.designation;
   }
 
+  // Downloads compatibility
   if (key === "downloads") {
     data.title = data.name;
   }
 
+  // Gallery compatibility
   if (key === "gallery") {
     data.title = data.caption;
     data.imageUrl = data.image;
   }
 
   try {
+
     if (editId) {
+
       await updateDoc(doc(db, key, editId), {
         ...data,
         updatedAt: serverTimestamp()
@@ -297,12 +354,14 @@ document.addEventListener("submit", async event => {
       showMessage("දත්ත සාර්ථකව සංස්කරණය කළා.");
 
     } else {
+
       await addDoc(collection(db, key), {
         ...data,
         createdAt: serverTimestamp()
       });
 
       showMessage("නව දත්ත සාර්ථකව එකතු කළා.");
+
     }
 
     form.reset();
@@ -311,12 +370,16 @@ document.addEventListener("submit", async event => {
     await loadData();
 
   } catch (error) {
+
     console.error("Save error:", error);
+
     showMessage(
       "දත්ත Save කිරීමට නොහැකි වුණා. අවසර පරීක්ෂා කරන්න.",
       true
     );
+
   }
+
 });
 
 // =====================================
@@ -324,6 +387,7 @@ document.addEventListener("submit", async event => {
 // =====================================
 
 document.addEventListener("click", async event => {
+
   const button = event.target.closest("button[data-action]");
 
   if (!button) return;
@@ -331,30 +395,42 @@ document.addEventListener("click", async event => {
   const action = button.dataset.action;
   const key = button.dataset.collection;
 
+  if (!collections[key]) return;
+
   if (action === "cancel") {
+
     const form = document.querySelector(
       `.admin-form[data-collection="${key}"]`
     );
 
+    if (!form) return;
+
     form.reset();
     form.elements.editId.value = "";
+
     showMessage("සංස්කරණය අවලංගු කළා.");
+
     return;
   }
 
   const id = button.dataset.id;
+
   const item = savedData[key].find(data => data.id === id);
 
   if (!item) return;
 
   if (action === "edit") {
+
     const form = document.querySelector(
       `.admin-form[data-collection="${key}"]`
     );
 
+    if (!form) return;
+
     form.elements.editId.value = id;
 
     collections[key].fields.forEach(field => {
+
       let value = item[field.name] ?? "";
 
       if (key === "staff" && field.name === "designation") {
@@ -374,13 +450,20 @@ document.addEventListener("click", async event => {
       }
 
       form.elements[field.name].value = value;
+
     });
 
-    form.scrollIntoView({ behavior: "smooth", block: "center" });
+    form.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
     showMessage("දත්ත සංස්කරණය කරන්න.");
+
   }
 
   if (action === "delete") {
+
     const confirmed = window.confirm(
       "මෙම දත්ත මකා දැමීමට ඔබට විශ්වාසද?"
     );
@@ -388,6 +471,7 @@ document.addEventListener("click", async event => {
     if (!confirmed) return;
 
     try {
+
       await deleteDoc(doc(db, key, id));
 
       showMessage("දත්ත සාර්ථකව මකා දැමුවා.");
@@ -395,36 +479,84 @@ document.addEventListener("click", async event => {
       await loadData();
 
     } catch (error) {
+
       console.error("Delete error:", error);
-      showMessage("දත්ත මකා දැමීමට නොහැකි වුණා.", true);
+
+      showMessage(
+        "දත්ත මකා දැමීමට නොහැකි වුණා.",
+        true
+      );
+
     }
+
   }
+
 });
 
 // =====================================
 // LOGOUT
 // =====================================
 
-logoutButton.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    window.location.href = "login.html";
-  } catch (error) {
-    console.error("Logout error:", error);
-    showMessage("Logout කිරීමට නොහැකි වුණා.", true);
-  }
-});
+if (logoutButton) {
+
+  logoutButton.addEventListener("click", async () => {
+
+    try {
+
+      await signOut(auth);
+
+      window.location.replace("login.html");
+
+    } catch (error) {
+
+      console.error("Logout error:", error);
+
+      showMessage("Logout කිරීමට නොහැකි වුණා.", true);
+
+    }
+
+  });
+
+}
 
 // =====================================
-// AUTHENTICATION CHECK
+// SECURE ADMIN AUTHENTICATION CHECK
 // =====================================
 
 onAuthStateChanged(auth, async user => {
+
   if (!user) {
+
     window.location.replace("login.html");
+
+    return;
+  }
+
+  const isAuthorized =
+    user.uid === ADMIN_UID &&
+    user.email?.toLowerCase() === ADMIN_EMAIL;
+
+  if (!isAuthorized) {
+
+    alert("මෙම Google Account එකට Admin අවසර නැත.");
+
+    try {
+
+      await signOut(auth);
+
+    } catch (error) {
+
+      console.error("Unauthorized logout error:", error);
+
+    }
+
+    window.location.replace("login.html");
+
     return;
   }
 
   createForms();
+
   await loadData();
+
 });
