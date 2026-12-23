@@ -1,27 +1,447 @@
+
+/* =====================================
+   SAMURDHI KAMBURUPITIYA WEBSITE
+   GEMINI INSPIRED MODERN DESIGN
+   COMPLETE RESPONSIVE STYLESHEET
+===================================== */
+
+:root {
+  --green: #147a3d;
+  --dark-green: #09552b;
+  --light-green: #eaf6ee;
+  --white: #ffffff;
+  --background: #f7f8fc;
+  --text: #26352b;
+  --muted: #65736a;
+  --border: #e1e5ee;
+  --danger: #c62828;
+  --purple: #7952e8;
+  --blue: #3985f7;
+  --pink: #e66ab5;
+  --cyan: #42c9df;
+  --shadow: 0 5px 24px rgba(40, 45, 90, 0.08);
+  --gradient: linear-gradient(
+    120deg,
+    #7952e8,
+    #3985f7,
+    #42c9df,
+    #e66ab5,
+    #7952e8
+  );
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: Arial;
+  margin: 0;
+  font-family: Arial, "Noto Sans Sinhala", sans-serif;
+  text-align: left;
+  line-height: 1.7;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 5% 5%, rgba(121,82,232,.09), transparent 35%),
+    radial-gradient(ellipse at 95% 20%, rgba(66,201,223,.10), transparent 35%),
+    radial-gradient(ellipse at 50% 95%, rgba(230,106,181,.07), transparent 40%),
+    var(--background);
+}
+
+/* ANIMATED GRADIENT */
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes softGlow {
+  0%, 100% {
+    box-shadow: 0 5px 22px rgba(121,82,232,.12);
+  }
+  50% {
+    box-shadow: 0 7px 28px rgba(57,133,247,.22);
+  }
+}
+
+/* HEADER */
+
+header {
+  position: relative;
+  overflow: hidden;
+  background: var(--gradient);
+  background-size: 300% 300%;
+  animation: gradientMove 14s ease infinite;
+  color: var(--white);
+  padding: 42px 20px;
   text-align: center;
-  background: #f2f2f2;
+  box-shadow: 0 8px 30px rgba(75, 75, 170, .18);
 }
 
-.box {
-  margin-top: 100px;
-  background: white;
-  padding: 20px;
+header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 700;
+  text-shadow: 0 2px 10px rgba(0,0,0,.12);
+}
+
+header p {
+  margin: 5px 0;
+}
+
+/* NAVIGATION */
+
+nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+nav a {
   display: inline-block;
-  border-radius: 10px;
+  padding: 9px 17px;
+  color: var(--white);
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 30px;
+  background: rgba(255,255,255,.13);
+  backdrop-filter: blur(10px);
+  transition: .3s ease;
 }
 
-input {
-  display: block;
-  margin: 10px auto;
-  padding: 10px;
-  width: 200px;
+nav a:hover {
+  background: rgba(255,255,255,.30);
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0,0,0,.12);
 }
+
+/* MAIN CONTENT */
+
+main {
+  width: min(1100px, 92%);
+  margin: 35px auto;
+}
+
+section {
+  position: relative;
+  background: rgba(255,255,255,.94);
+  padding: 30px;
+  margin-bottom: 25px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  transition: .3s ease;
+}
+
+section:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 30px rgba(80,90,150,.12);
+}
+
+section h2 {
+  color: var(--dark-green);
+  margin-top: 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid transparent;
+  border-image: var(--gradient) 1;
+}
+
+/* NEWS AND DOWNLOAD CARDS */
+
+.news-card,
+.download-item {
+  background: linear-gradient(135deg, #ffffff, #f7f8ff);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--purple);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+  transition: .3s ease;
+}
+
+.news-card:hover,
+.download-item:hover {
+  transform: translateX(4px);
+  box-shadow: var(--shadow);
+}
+
+.news-card h3,
+.download-item h3 {
+  color: var(--dark-green);
+  margin-top: 0;
+}
+
+.news-card details {
+  margin-top: 12px;
+}
+
+.news-card summary {
+  color: var(--purple);
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.download-item a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 18px;
+  color: var(--white);
+  background: linear-gradient(120deg, var(--purple), var(--blue));
+  border-radius: 25px;
+  text-decoration: none;
+  transition: .3s ease;
+}
+
+.download-item a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px rgba(80,90,220,.25);
+}
+
+/* FOOTER */
+
+footer {
+  padding: 25px;
+  margin-top: 45px;
+  color: var(--white);
+  background: var(--gradient);
+  background-size: 300% 300%;
+  animation: gradientMove 16s ease infinite;
+  text-align: center;
+}
+
+footer p {
+  margin: 0;
+}
+
+/* BUTTONS */
 
 button {
-  padding: 10px 20px;
-  background: green;
-  color: white;
+  display: inline-block;
+  padding: 11px 21px;
+  margin: 5px;
+  background: linear-gradient(120deg, var(--purple), var(--blue), var(--cyan));
+  background-size: 200% 200%;
+  color: var(--white);
   border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: .3s ease;
+}
+
+button:hover {
+  background-position: 100% 50%;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 18px rgba(90,90,220,.25);
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* LOGIN BOX */
+
+.box {
+  width: min(420px, 92%);
+  margin: 75px auto;
+  padding: 32px;
+  background: rgba(255,255,255,.96);
+  border: 1px solid rgba(121,82,232,.12);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  animation: softGlow 5s ease infinite;
+}
+
+.box h2 {
+  color: var(--purple);
+}
+
+.box a {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--blue);
+  text-decoration: none;
+}
+
+/* INPUTS AND FORMS */
+
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 16px;
+  border: 1px solid #d9ddec;
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  transition: .2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(121,82,232,.12);
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  color: var(--dark-green);
+}
+
+/* ADMIN DASHBOARD */
+
+.admin-header {
+  text-align: center;
+}
+
+.admin-main {
+  width: min(1100px, 94%);
+  margin: 30px auto;
+}
+
+.admin-welcome {
+  background: linear-gradient(
+    120deg,
+    rgba(121,82,232,.10),
+    rgba(57,133,247,.10),
+    rgba(66,201,223,.10)
+  );
+  padding: 24px;
+  border-radius: 15px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(121,82,232,.10);
+}
+
+.admin-section {
+  background: rgba(255,255,255,.96);
+  padding: 25px;
+  margin: 22px 0;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.admin-section h2 {
+  color: var(--dark-green);
+  border-bottom: 2px solid var(--light-green);
+  padding-bottom: 12px;
+}
+
+.admin-form {
+  padding: 20px;
+  margin-bottom: 25px;
+  background: linear-gradient(135deg, #f8f7ff, #f4fbff);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.admin-item {
+  padding: 18px;
+  margin: 13px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fbfcff;
+}
+
+.admin-item h3 {
+  color: var(--dark-green);
+}
+
+.admin-item button[data-action="delete"] {
+  background: linear-gradient(120deg, #d32f2f, #ef5350);
+}
+
+.admin-item button[data-action="delete"]:hover {
+  background: #991b1b;
+}
+
+.cancel-button {
+  background: #69766d;
+}
+
+#admin-message,
+#msg {
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 9px;
+}
+
+/* ACCESSIBILITY */
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 650px) {
+  header {
+    padding: 28px 14px;
+  }
+
+  nav {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  nav a {
+    width: 100%;
+    max-width: 280px;
+    background: rgba(255,255,255,.16);
+  }
+
+  main,
+  .admin-main {
+    width: 94%;
+    margin: 18px auto;
+  }
+
+  section,
+  .admin-section {
+    padding: 19px;
+  }
+
+  .box {
+    margin: 35px auto;
+    padding: 23px;
+  }
+
+  button {
+    max-width: 100%;
+  }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
 }
