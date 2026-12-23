@@ -1,18 +1,73 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="si">
 <head>
-  <title>Admin Panel</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Admin Dashboard | සමෘද්ධි කඹුරුපිටිය</title>
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<h1>Admin Dashboard</h1>
+  <header class="admin-header">
+    <h1>Admin Dashboard</h1>
+    <p>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</p>
+    <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
 
-<button onclick="logout()">Logout</button>
+    <button type="button" id="logout-button">
+      Logout
+    </button>
+  </header>
 
-<div id="data"></div>
+  <main class="admin-main">
 
-<script type="module" src="admin.js"></script>
+    <section class="admin-welcome">
+      <h2>පරිපාලන පුවරුවට සාදරයෙන් පිළිගනිමු</h2>
+      <p>වෙබ් අඩවියේ තොරතුරු මෙතැනින් කළමනාකරණය කළ හැකිය.</p>
+    </section>
+
+    <section id="admin-message" role="status">
+      දත්ත ලබාගනිමින් පවතී...
+    </section>
+
+    <section id="data">
+
+      <div class="admin-section" id="news-section">
+        <h2>පුවත් කළමනාකරණය</h2>
+        <div id="admin-news-list"></div>
+      </div>
+
+      <div class="admin-section" id="staff-section">
+        <h2>නිලධාරීන් කළමනාකරණය</h2>
+        <div id="admin-staff-list"></div>
+      </div>
+
+      <div class="admin-section" id="downloads-section">
+        <h2>බාගත කිරීම් කළමනාකරණය</h2>
+        <div id="admin-downloads-list"></div>
+      </div>
+
+      <div class="admin-section" id="gallery-section">
+        <h2>ඡායාරූප ගැලරිය කළමනාකරණය</h2>
+        <div id="admin-gallery-list"></div>
+      </div>
+
+    </section>
+
+    <p>
+      <a href="index.html">Public Website එකට යන්න</a>
+    </p>
+
+  </main>
+
+  <footer>
+    <p>© Samurdhi Development Department - Kamburupitiya</p>
+  </footer>
+
+  <script type="module" src="admin.js"></script>
 
 </body>
 </html>
