@@ -4,92 +4,142 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Admin Login | සමෘද්ධි කඹුරුපිටිය</title>
 
-  <link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      padding: 20px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 35px 25px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0,0,0,.2);
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #666;
+      line-height: 1.6;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 9px;
+      background: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #f3f3f3;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    #message {
+      margin-top: 18px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 
 <body>
 
-  <div class="box">
+  <div class="login-box">
     <h2>Admin Login</h2>
-    <p>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</p>
-    <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
 
-    <form id="login-form">
+    <p>
+      සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව<br>
+      කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය
+    </p>
 
-      <input
-        type="email"
-        id="email"
-        placeholder="Email Address"
-        autocomplete="username"
-        required
-      >
+    <p>පරිපාලක පිවිසුම සඳහා Google Account එක භාවිතා කරන්න.</p>
 
-      <input
-        type="password"
-        id="password"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
+    <button id="google-login">
+      Continue with Google
+    </button>
 
-      <button type="submit" id="login-button">
-        Login
-      </button>
-
-    </form>
-
-    <p id="msg" role="alert"></p>
-
-    <a href="index.html">වෙබ් අඩවියට නැවත යන්න</a>
+    <div id="message" role="status"></div>
   </div>
 
   <script type="module">
     import { auth } from "./firebase-config.js";
 
     import {
-      signInWithEmailAndPassword
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
     } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-    const form = document.getElementById("login-form");
-    const message = document.getElementById("msg");
-    const button = document.getElementById("login-button");
+    const ADMIN_UID = "7IXqE0jXQEWHmVrROkjtVRH56W63";
+    const ADMIN_EMAIL = "ndathapattu@gmail.com";
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
+    const button = document.getElementById("google-login");
+    const message = document.getElementById("message");
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      message.textContent = "";
+    button.addEventListener("click", async () => {
       button.disabled = true;
-      button.textContent = "Logging in...";
+      message.textContent = "Google Login පරීක්ෂා කරමින්...";
 
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({
+          prompt: "select_account"
+        });
 
-        window.location.href = "admin.html";
-
-      } catch (error) {
-        console.error("Login error:", error);
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
 
         if (
-          error.code === "auth/invalid-credential" ||
-          error.code === "auth/wrong-password" ||
-          error.code === "auth/user-not-found"
+          user.uid !== ADMIN_UID ||
+          user.email?.toLowerCase() !== ADMIN_EMAIL
         ) {
-          message.textContent = "Email හෝ Password වැරදියි.";
-        } else {
-          message.textContent = "Login අසාර්ථකයි. නැවත උත්සාහ කරන්න.";
+          await signOut(auth);
+          message.textContent =
+            "මෙම Google Account එකට Admin අවසර නැත.";
+          return;
         }
 
+        window.location.replace("./admin.html");
+
+      } catch (error) {
+        console.error(error);
+        message.textContent =
+          "Login අසාර්ථකයි: " + error.message;
+      } finally {
         button.disabled = false;
-        button.textContent = "Login";
       }
     });
   </script>
 
 </body>
 </html>
+
