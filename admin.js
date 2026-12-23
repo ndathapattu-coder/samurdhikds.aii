@@ -21,7 +21,7 @@ import {
 // SAMURDHI KAMBURUPITIYA
 // =====================================
 
-const ADMIN_UID = "7IXqE0jXQEWHmVrROkjtVRH56W63";
+const ADMIN_UID = "FAjdCLTXxPhUVcFI9g4hvtW39mR2";
 const ADMIN_EMAIL = "ndathapattu@gmail.com";
 
 const message = document.getElementById("admin-message");
