@@ -1,72 +1,430 @@
-import { auth, db } from "./firebase.js";
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+import { auth, db } from "./firebase-config.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
 import {
   collection,
   getDocs,
+  addDoc,
   updateDoc,
   deleteDoc,
-  doc
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  doc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-const container = document.getElementById("data");
+// =====================================
+// ADMIN DASHBOARD
+// SAMURDHI KAMBURUPITIYA
+// =====================================
 
-// 🔐 AUTH CHECK (MAIN SECURITY)
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    window.location.href = "login.html";
-  } else {
-    loadData();
+const message = document.getElementById("admin-message");
+const logoutButton = document.getElementById("logout-button");
+
+const collections = {
+  news: {
+    title: "පුවත්",
+    list: "admin-news-list",
+    fields: [
+      { name: "title", label: "පුවත් මාතෘකාව", required: true },
+      { name: "category", label: "වර්ගය" },
+      { name: "date", label: "දිනය", type: "date" },
+      { name: "excerpt", label: "කෙටි විස්තරය" },
+      { name: "content", label: "සම්පූර්ණ විස්තරය", type: "textarea" }
+    ]
+  },
+
+  staff: {
+    title: "නිලධාරීන්",
+    list: "admin-staff-list",
+    fields: [
+      { name: "name", label: "නම", required: true },
+      { name: "designation", label: "තනතුර" },
+      { name: "phone", label: "දුරකථන අංකය" },
+      { name: "email", label: "Email" },
+      { name: "photo", label: "ඡායාරූප URL", type: "url" }
+    ]
+  },
+
+  downloads: {
+    title: "බාගත කිරීම්",
+    list: "admin-downloads-list",
+    fields: [
+      { name: "name", label: "ලේඛනයේ නම", required: true },
+      { name: "type", label: "ලේඛන වර්ගය" },
+      { name: "size", label: "ගොනුවේ ප්‍රමාණය" },
+      { name: "date", label: "දිනය", type: "date" },
+      { name: "url", label: "බාගත කිරීමේ URL", type: "url", required: true }
+    ]
+  },
+
+  gallery: {
+    title: "Gallery",
+    list: "admin-gallery-list",
+    fields: [
+      { name: "caption", label: "ඡායාරූප විස්තරය", required: true },
+      { name: "image", label: "ඡායාරූප URL", type: "url", required: true }
+    ]
   }
-});
-
-// 🚪 LOGOUT
-window.logout = function () {
-  signOut(auth).then(() => {
-    window.location.href = "login.html";
-  });
 };
 
-// 📊 LOAD DATA
-async function loadData() {
-  container.innerHTML = "";
+const savedData = {
+  news: [],
+  staff: [],
+  downloads: [],
+  gallery: []
+};
 
-  const snap = await getDocs(collection(db, "applications"));
+// =====================================
+// HTML SECURITY
+// =====================================
 
-  snap.forEach((docItem) => {
-    const data = docItem.data();
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-    container.innerHTML += `
-      <div style="border:1px solid #ccc; margin:10px; padding:10px;">
-        <p><b>Name:</b> ${data.name}</p>
-        <p><b>NIC:</b> ${data.nic}</p>
-        <p><b>Status:</b> ${data.status}</p>
+// =====================================
+// SHOW MESSAGE
+// =====================================
 
-        <button onclick="approve('${docItem.id}')">Approve</button>
-        <button onclick="reject('${docItem.id}')">Reject</button>
-        <button onclick="removeDoc('${docItem.id}')">Delete</button>
+function showMessage(text, error = false) {
+  message.textContent = text;
+  message.style.color = error ? "red" : "green";
+}
+
+// =====================================
+// CREATE ADMIN FORMS
+// =====================================
+
+function createForms() {
+  Object.entries(collections).forEach(([key, config]) => {
+    const container = document.getElementById(config.list);
+
+    const fieldsHTML = config.fields.map(field => {
+      const required = field.required ? "required" : "";
+      const type = field.type || "text";
+
+      if (type === "textarea") {
+        return `
+          <label>${escapeHTML(field.label)}</label>
+          <textarea name="${field.name}" ${required}></textarea>
+        `;
+      }
+
+      return `
+        <label>${escapeHTML(field.label)}</label>
+        <input
+          type="${type}"
+          name="${field.name}"
+          ${required}
+        >
+      `;
+    }).join("");
+
+    container.innerHTML = `
+      <form class="admin-form" data-collection="${key}">
+        <input type="hidden" name="editId">
+
+        ${fieldsHTML}
+
+        <button type="submit" class="save-button">
+          Save
+        </button>
+
+        <button
+          type="button"
+          class="cancel-button"
+          data-action="cancel"
+          data-collection="${key}"
+        >
+          Cancel
+        </button>
+      </form>
+
+      <div class="admin-items" id="${key}-items">
+        දත්ත ලබාගනිමින් පවතී...
       </div>
     `;
   });
 }
 
-// ✔ APPROVE
-window.approve = async (id) => {
-  await updateDoc(doc(db, "applications", id), {
-    status: "approved"
-  });
-  loadData();
-};
+// =====================================
+// LOAD FIRESTORE DATA
+// =====================================
 
-// ❌ REJECT
-window.reject = async (id) => {
-  await updateDoc(doc(db, "applications", id), {
-    status: "rejected"
-  });
-  loadData();
-};
+async function loadData() {
+  try {
+    for (const key of Object.keys(collections)) {
+      const snapshot = await getDocs(collection(db, key));
 
-// 🗑 DELETE
-window.removeDoc = async (id) => {
-  await deleteDoc(doc(db, "applications", id));
-  loadData();
-};
+      savedData[key] = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
+
+      renderItems(key);
+    }
+
+    showMessage("සියලුම දත්ත සාර්ථකව ලබාගත්තා.");
+
+  } catch (error) {
+    console.error("Data loading error:", error);
+    showMessage(
+      "දත්ත ලබාගැනීමට නොහැකි වුණා. Firebase Rules පරීක්ෂා කරන්න.",
+      true
+    );
+  }
+}
+
+// =====================================
+// DISPLAY DATA
+// =====================================
+
+function getDisplayValue(key, item) {
+  if (key === "news") {
+    return item.title;
+  }
+
+  if (key === "staff") {
+    return item.name;
+  }
+
+  if (key === "downloads") {
+    return item.name || item.title;
+  }
+
+  if (key === "gallery") {
+    return item.caption || item.title;
+  }
+
+  return "";
+}
+
+function renderItems(key) {
+  const config = collections[key];
+  const container = document.getElementById(key + "-items");
+
+  if (!savedData[key].length) {
+    container.innerHTML = "<p>දැනට දත්ත ඇතුළත් කර නැත.</p>";
+    return;
+  }
+
+  container.innerHTML = savedData[key].map(item => `
+    <div class="admin-item">
+      <h3>${escapeHTML(getDisplayValue(key, item))}</h3>
+
+      <p>${escapeHTML(
+        item.excerpt ||
+        item.designation ||
+        item.position ||
+        item.type ||
+        item.url ||
+        item.image ||
+        ""
+      )}</p>
+
+      <button
+        type="button"
+        data-action="edit"
+        data-collection="${key}"
+        data-id="${escapeHTML(item.id)}"
+      >
+        Edit
+      </button>
+
+      <button
+        type="button"
+        data-action="delete"
+        data-collection="${key}"
+        data-id="${escapeHTML(item.id)}"
+      >
+        Delete
+      </button>
+    </div>
+  `).join("");
+}
+
+// =====================================
+// SAVE DATA
+// =====================================
+
+document.addEventListener("submit", async event => {
+  const form = event.target.closest(".admin-form");
+
+  if (!form) return;
+
+  event.preventDefault();
+
+  const key = form.dataset.collection;
+  const config = collections[key];
+  const editId = form.elements.editId.value;
+
+  const data = {};
+
+  config.fields.forEach(field => {
+    data[field.name] = form.elements[field.name].value.trim();
+  });
+
+  if (key === "staff") {
+    data.position = data.designation;
+  }
+
+  if (key === "downloads") {
+    data.title = data.name;
+  }
+
+  if (key === "gallery") {
+    data.title = data.caption;
+    data.imageUrl = data.image;
+  }
+
+  try {
+    if (editId) {
+      await updateDoc(doc(db, key, editId), {
+        ...data,
+        updatedAt: serverTimestamp()
+      });
+
+      showMessage("දත්ත සාර්ථකව සංස්කරණය කළා.");
+
+    } else {
+      await addDoc(collection(db, key), {
+        ...data,
+        createdAt: serverTimestamp()
+      });
+
+      showMessage("නව දත්ත සාර්ථකව එකතු කළා.");
+    }
+
+    form.reset();
+    form.elements.editId.value = "";
+
+    await loadData();
+
+  } catch (error) {
+    console.error("Save error:", error);
+    showMessage(
+      "දත්ත Save කිරීමට නොහැකි වුණා. අවසර පරීක්ෂා කරන්න.",
+      true
+    );
+  }
+});
+
+// =====================================
+// EDIT / DELETE / CANCEL
+// =====================================
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+
+  if (!button) return;
+
+  const action = button.dataset.action;
+  const key = button.dataset.collection;
+
+  if (action === "cancel") {
+    const form = document.querySelector(
+      `.admin-form[data-collection="${key}"]`
+    );
+
+    form.reset();
+    form.elements.editId.value = "";
+    showMessage("සංස්කරණය අවලංගු කළා.");
+    return;
+  }
+
+  const id = button.dataset.id;
+  const item = savedData[key].find(data => data.id === id);
+
+  if (!item) return;
+
+  if (action === "edit") {
+    const form = document.querySelector(
+      `.admin-form[data-collection="${key}"]`
+    );
+
+    form.elements.editId.value = id;
+
+    collections[key].fields.forEach(field => {
+      let value = item[field.name] ?? "";
+
+      if (key === "staff" && field.name === "designation") {
+        value = item.designation || item.position || "";
+      }
+
+      if (key === "downloads" && field.name === "name") {
+        value = item.name || item.title || "";
+      }
+
+      if (key === "gallery" && field.name === "caption") {
+        value = item.caption || item.title || "";
+      }
+
+      if (key === "gallery" && field.name === "image") {
+        value = item.image || item.imageUrl || "";
+      }
+
+      form.elements[field.name].value = value;
+    });
+
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+    showMessage("දත්ත සංස්කරණය කරන්න.");
+  }
+
+  if (action === "delete") {
+    const confirmed = window.confirm(
+      "මෙම දත්ත මකා දැමීමට ඔබට විශ්වාසද?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteDoc(doc(db, key, id));
+
+      showMessage("දත්ත සාර්ථකව මකා දැමුවා.");
+
+      await loadData();
+
+    } catch (error) {
+      console.error("Delete error:", error);
+      showMessage("දත්ත මකා දැමීමට නොහැකි වුණා.", true);
+    }
+  }
+});
+
+// =====================================
+// LOGOUT
+// =====================================
+
+logoutButton.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    window.location.href = "login.html";
+  } catch (error) {
+    console.error("Logout error:", error);
+    showMessage("Logout කිරීමට නොහැකි වුණා.", true);
+  }
+});
+
+// =====================================
+// AUTHENTICATION CHECK
+// =====================================
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  createForms();
+  await loadData();
+});
