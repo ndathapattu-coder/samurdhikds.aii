@@ -4,75 +4,377 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="description" content="සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව - කඹුරුපිටිය">
-
+  <meta name="description" content="සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව - කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය">
   <title>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව | කඹුරුපිටිය</title>
-
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <header>
-    <h1>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</h1>
-    <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</h1>
+      <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
+    </div>
 
-    <nav>
+    <button class="mobile-nav-toggle" aria-expanded="false" aria-label="මෙනුව විවෘත කරන්න">☰</button>
+
+    <nav id="primary-navigation">
       <a href="#home">මුල් පිටුව</a>
       <a href="#about">අප ගැන</a>
+      <a href="#structure">සංවිධාන ව්‍යුහය</a>
+      <a href="#staff">නිලධාරීන්</a>
       <a href="#news">පුවත්</a>
+      <a href="#gallery">ඡායාරූප</a>
       <a href="#downloads">බාගත කිරීම්</a>
       <a href="#contact">සම්බන්ධ වන්න</a>
-      <a href="login.html">Admin Login</a>
+      <button id="theme-toggle" type="button">
+        <span id="theme-text">ආලෝක මාදිලිය</span>
+      </button>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main>
+<main>
 
-    <section id="home">
-      <h2>ආයුබෝවන්!</h2>
-      <p>
-        සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුවේ
-        කඹුරුපිටිය නිල තොරතුරු වෙබ් අඩවියට
-        ඔබ සාදරයෙන් පිළිගනිමු.
-      </p>
-    </section>
+  <!-- මුල් පිටුව -->
+  <section id="home" class="hero">
+    <div class="hero-slide active">
+      <div class="hero-content">
+        <span>සාදරයෙන් පිළිගනිමු</span>
+        <h2>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</h2>
+        <h3>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</h3>
+        <p>ජනතාව සවිබල ගන්වමින්, තිරසාර සංවර්ධනයක් කරා...</p>
+        <a href="#about">අප ගැන දැනගන්න</a>
+      </div>
+    </div>
 
-    <section id="about">
+    <div class="hero-slide">
+      <div class="hero-content">
+        <span>අපගේ අරමුණ</span>
+        <h2>සවිබලගැන්වුණු ජනතාවක්</h2>
+        <p>ප්‍රජා සහභාගීත්වයෙන් ශක්තිමත් ග්‍රාමීය ආර්ථිකයක් ගොඩනැගීම.</p>
+        <a href="#structure">අපගේ සංවිධානය</a>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-content">
+        <span>ජනතා සේවය</span>
+        <h2>ඔබ වෙනුවෙන් අපි</h2>
+        <p>කඹුරුපිටිය ප්‍රදේශයේ සමෘද්ධි සංවර්ධන තොරතුරු එකම ස්ථානයකින්.</p>
+        <a href="#contact">අප අමතන්න</a>
+      </div>
+    </div>
+
+    <button class="prev-arrow" type="button" aria-label="පෙර">❮</button>
+    <button class="next-arrow" type="button" aria-label="ඊළඟ">❯</button>
+
+    <div class="slider-dots">
+      <button class="slider-dot active" data-slide="0" aria-label="පළමු රූපය"></button>
+      <button class="slider-dot" data-slide="1" aria-label="දෙවන රූපය"></button>
+      <button class="slider-dot" data-slide="2" aria-label="තුන්වන රූපය"></button>
+    </div>
+  </section>
+
+  <!-- අප ගැන -->
+  <section id="about" class="section">
+    <div class="section-heading">
+      <span>අපගේ හැඳින්වීම</span>
       <h2>අප ගැන</h2>
+    </div>
+
+    <div class="about-content">
       <p>
-        කඹුරුපිටිය ප්‍රදේශයේ සමෘද්ධි සංවර්ධන කටයුතු,
-        ප්‍රජා සවිබලගැන්වීම සහ ජනතා සේවාවන්
-        පිළිබඳ තොරතුරු මෙහිදී ලබාගත හැකිය.
+        කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය තුළ සමෘද්ධි සංවර්ධන
+        වැඩසටහන් ක්‍රියාත්මක කිරීම, ප්‍රජාව සවිබලගැන්වීම,
+        ජීවනෝපාය සංවර්ධනය සහ ජනතාවගේ සමාජ ආර්ථික තත්ත්වය
+        නංවාලීම සඳහා අපගේ කාර්යාලය කටයුතු කරයි.
       </p>
-    </section>
+    </div>
 
-    <section id="news">
-      <h2>නවතම පුවත්</h2>
-      <div id="news-list">පුවත් ලබාගනිමින් පවතී...</div>
-    </section>
+    <div class="vision-mission">
+      <article class="info-card animate-on-scroll">
+        <h3>අපගේ දැක්ම</h3>
+        <p>
+          මහජනතාව වෙත ඵලදායී සේවාවක් සපයමින් දැයේ
+          විශිෂ්ටතම ප්‍රාදේශීය ලේකම් කාර්යාලය වීම.
+        </p>
+      </article>
 
-    <section id="downloads">
+      <article class="info-card animate-on-scroll">
+        <h3>අපගේ මෙහෙවර</h3>
+        <p>
+          රාජ්‍ය ප්‍රතිපත්ති වලට අනුකූලව සේවා සැපයීම,
+          සම්පත් සම්බන්ධීකරණය හා ජනතා සහභාගීත්වයෙන් යුත්
+          කාර්යක්ෂම හා සැලසුම්ගත සංවර්ධන ක්‍රියාවලියක්
+          තුළින් ප්‍රාදේශීය ජන දිවිය සංවර්ධනය.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- සංවිධාන ව්‍යුහය -->
+  <section id="structure" class="section structure-section">
+    <div class="section-heading">
+      <span>අපගේ පරිපාලන සැකැස්ම</span>
+      <h2>අපගේ සංවිධාන ව්‍යුහය</h2>
+      <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවිධාන ව්‍යුහය</p>
+    </div>
+
+    <div class="organization-chart">
+      <div class="org-root animate-on-scroll">
+        <h3>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය</h3>
+      </div>
+
+      <div class="org-branches">
+
+        <div class="org-branch animate-on-scroll">
+          <div class="org-branch-title">
+            <h3>සමෘද්ධි මූලස්ථානය</h3>
+          </div>
+
+          <div class="org-units">
+            <a class="unit-card" href="units/projects.html">ව්‍යාපෘති</a>
+            <a class="unit-card" href="units/institutions.html">ආයතන</a>
+            <a class="unit-card" href="units/accounts.html">ගිණුම්</a>
+            <a class="unit-card" href="units/community.html">ප්‍රජාමූල</a>
+            <a class="unit-card" href="units/marketing.html">අලෙවි</a>
+            <a class="unit-card" href="units/social-development.html">සමාජ සංවර්ධන</a>
+            <a class="unit-card" href="units/banking.html">බැංකු</a>
+          </div>
+        </div>
+
+        <div class="org-branch animate-on-scroll">
+          <div class="org-branch-title">
+            <h3>මහසංගමය</h3>
+          </div>
+
+          <div class="org-units">
+            <a class="unit-card" href="units/projects.html">ව්‍යාපෘති</a>
+            <a class="unit-card" href="units/institutions.html">ආයතන</a>
+            <a class="unit-card" href="units/accounts.html">ගිණුම්</a>
+            <a class="unit-card" href="units/community.html">ප්‍රජාමූල</a>
+            <a class="unit-card" href="units/marketing.html">අලෙවි</a>
+            <a class="unit-card" href="units/social-development.html">සමාජ සංවර්ධන</a>
+            <a class="unit-card" href="units/banking.html">බැංකු</a>
+          </div>
+
+          <div class="bank-list">
+            <h4>මහසංගමයට අයත් ප්‍රජාමූල බැංකු</h4>
+            <div class="bank-cards">
+              <div class="bank-card">කඹුරුපිටිය ප්‍රජාමූල බැංකුව</div>
+              <div class="bank-card">කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව</div>
+              <div class="bank-card">නාරන්දෙණිය ප්‍රජාමූල බැංකුව</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- නිලධාරීන් -->
+  <section id="staff" class="section">
+    <div class="section-heading">
+      <span>අපගේ කණ්ඩායම</span>
+      <h2>නිලධාරී මණ්ඩලය</h2>
+      <p>කඹුරුපිටිය සමෘද්ධි කාර්යාලයේ නිලධාරී තොරතුරු</p>
+    </div>
+    <div id="staff-container" class="staff-grid"></div>
+  </section>
+
+  <!-- පුවත් -->
+  <section id="news" class="section">
+    <div class="section-heading">
+      <span>නවතම තොරතුරු</span>
+      <h2>පුවත් හා නිවේදන</h2>
+    </div>
+
+    <div class="news-tabs">
+      <button class="tab-btn active" data-filter="all">සියල්ල</button>
+      <button class="tab-btn" data-filter="announcement">නිවේදන</button>
+      <button class="tab-btn" data-filter="project">ව්‍යාපෘති</button>
+      <button class="tab-btn" data-filter="circular">චක්‍රලේඛ</button>
+      <button class="tab-btn" data-filter="notice">දැනුම්දීම්</button>
+    </div>
+
+    <div id="news-container" class="news-grid"></div>
+  </section>
+
+  <!-- ඡායාරූප -->
+  <section id="gallery" class="section">
+    <div class="section-heading">
+      <span>අපගේ ක්‍රියාකාරකම්</span>
+      <h2>ඡායාරූප ගැලරිය</h2>
+    </div>
+    <div id="gallery-container" class="gallery-grid"></div>
+  </section>
+
+  <!-- බාගත කිරීම් -->
+  <section id="downloads" class="section">
+    <div class="section-heading">
+      <span>ප්‍රයෝජනවත් ලේඛන</span>
       <h2>බාගත කිරීම්</h2>
-      <div id="downloads-list">ලේඛන ලබාගනිමින් පවතී...</div>
-    </section>
+    </div>
 
-    <section id="contact">
-      <h2>සම්බන්ධ වන්න</h2>
-      <p>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</p>
-      <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
-    </section>
+    <div class="table-responsive">
+      <table class="downloads-table">
+        <thead>
+          <tr>
+            <th>ලේඛනය</th>
+            <th>වර්ගය</th>
+            <th>ප්‍රමාණය</th>
+            <th>දිනය</th>
+            <th>බාගත කිරීම</th>
+          </tr>
+        </thead>
+        <tbody id="downloads-list"></tbody>
+      </table>
+    </div>
+  </section>
 
-  </main>
+  <!-- සම්බන්ධතා -->
+  <section id="contact" class="section">
+    <div class="section-heading">
+      <span>අප හා සම්බන්ධ වන්න</span>
+      <h2>සම්බන්ධතා තොරතුරු</h2>
+    </div>
 
-  <footer>
-    <p>© Samurdhi Development Department - Kamburupitiya</p>
-  </footer>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව</h3>
+        <p>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</p>
+        <p>විද්‍යුත් ලිපිනය: <a href="mailto:samurdhikambu@gmail.com">samurdhikambu@gmail.com</a></p>
+        <p>ස්ථානය: කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය</p>
+        <a href="https://www.google.com/maps/search/?api=1&query=Kamburupitiya+Divisional+Secretariat"
+           target="_blank" rel="noopener">Google සිතියමෙන් බලන්න</a>
+      </div>
 
-  <!-- Main JavaScript Application -->
-  <script type="module" src="app.js"></script>
+      <div class="contact-form-area">
+        <form id="contact-form">
+          <label for="contact-name">ඔබගේ නම</label>
+          <input id="contact-name" type="text" required>
+
+          <label for="contact-email">විද්‍යුත් ලිපිනය</label>
+          <input id="contact-email" type="email" required>
+
+          <label for="contact-message">පණිවිඩය</label>
+          <textarea id="contact-message" rows="5" required></textarea>
+
+          <button type="submit">පණිවිඩය යොමු කරන්න</button>
+        </form>
+        <div id="contact-success" class="hide">
+          ඔබගේ පණිවිඩය යොමු කරන ලදී.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව - කඹුරුපිටිය</p>
+  <p>© <span id="current-year">2026</span> සියලු හිමිකම් ඇවිරිණි.</p>
+  <a href="#" class="admin-link-trigger">පරිපාලක</a>
+</footer>
+
+<!-- පුවත් / ශාඛා විස්තර Modal -->
+<div id="branch-modal" class="modal" aria-hidden="true">
+  <div class="modal-overlay"></div>
+  <div class="modal-dialog">
+    <button class="modal-close" type="button">×</button>
+    <div id="branch-modal-content"></div>
+  </div>
+</div>
+
+<!-- ඒකක විස්තර Modal -->
+<div id="unit-modal" class="modal" aria-hidden="true">
+  <div class="modal-overlay"></div>
+  <div class="modal-dialog">
+    <button class="modal-close" type="button">×</button>
+    <div id="unit-modal-content"></div>
+  </div>
+</div>
+
+<!-- ඡායාරූප Lightbox -->
+<div id="lightbox-modal" class="modal" aria-hidden="true">
+  <div class="modal-overlay"></div>
+  <div class="modal-dialog">
+    <button class="lightbox-close" type="button">×</button>
+    <img id="lightbox-image" src="" alt="ඡායාරූපය">
+    <p id="lightbox-caption"></p>
+  </div>
+</div>
+
+<!-- පරිපාලක පිවිසුම -->
+<div id="admin-modal" class="modal" aria-hidden="true">
+  <div class="modal-overlay"></div>
+  <div class="modal-dialog admin-dialog">
+    <button class="modal-close" type="button">×</button>
+
+    <div id="admin-login-view">
+      <h2>පරිපාලක පිවිසුම</h2>
+      <form id="admin-login-form">
+        <label for="admin-username">පරිශීලක නාමය</label>
+        <input id="admin-username" type="text" required>
+        <label for="admin-password">මුරපදය</label>
+        <input id="admin-password" type="password" required>
+        <p id="login-error" class="hide">පිවිසුම් තොරතුරු වැරදියි.</p>
+        <button id="admin-login-btn" type="submit">පිවිසෙන්න</button>
+      </form>
+    </div>
+
+    <div id="admin-dashboard-view" class="hide">
+      <h2>පරිපාලක පුවරුව</h2>
+      <button id="admin-logout-btn" type="button">පිටවන්න</button>
+
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-target="admin-news-panel">පුවත්</button>
+        <button class="admin-tab-btn" data-target="admin-staff-panel">නිලධාරීන්</button>
+        <button class="admin-tab-btn" data-target="admin-downloads-panel">ලේඛන</button>
+        <button class="admin-tab-btn" data-target="admin-gallery-panel">ඡායාරූප</button>
+      </div>
+
+      <div id="admin-news-panel" class="admin-tab-content active">
+        <button id="btn-add-news-modal" type="button">පුවතක් එක් කරන්න</button>
+        <table><tbody id="admin-news-table-body"></tbody></table>
+      </div>
+
+      <div id="admin-staff-panel" class="admin-tab-content">
+        <button id="btn-add-staff-modal" type="button">නිලධාරියෙක් එක් කරන්න</button>
+        <table><tbody id="admin-staff-table-body"></tbody></table>
+      </div>
+
+      <div id="admin-downloads-panel" class="admin-tab-content">
+        <button id="btn-add-download-modal" type="button">ලේඛනයක් එක් කරන්න</button>
+        <table><tbody id="admin-downloads-table-body"></tbody></table>
+      </div>
+
+      <div id="admin-gallery-panel" class="admin-tab-content">
+        <button id="btn-add-gallery-modal" type="button">ඡායාරූපයක් එක් කරන්න</button>
+        <table><tbody id="admin-gallery-table-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- පරිපාලක දත්ත ඇතුළත් කිරීම -->
+<div id="admin-form-modal" class="modal" aria-hidden="true">
+  <div class="modal-overlay"></div>
+  <div class="modal-dialog">
+    <button id="admin-form-close-btn" type="button">×</button>
+    <h2 id="admin-form-title">දත්ත ඇතුළත් කරන්න</h2>
+    <form id="admin-universal-form">
+      <div id="dynamic-form-fields"></div>
+      <button type="submit">සුරකින්න</button>
+      <button id="btn-cancel-admin-form" type="button">අවලංගු කරන්න</button>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
 
 </body>
 </html>
-
