@@ -59,7 +59,6 @@
         <a href="#downloads">බාගත කිරීම්</a>
         <a href="#gallery">ගැලරිය</a>
         <a href="#contact">සම්බන්ධතා</a>
-        <a href="login.html" class="admin-nav-link">පරිපාලන පිවිසුම</a>
       </nav>
 
     </div>
@@ -138,13 +137,13 @@
           <article class="card card-vision">
             <div class="about-icon">◎</div>
             <h3 class="card-heading">අපගේ දැක්ම</h3>
-            <p>සමාජීය හා ආර්ථික වශයෙන් සවිබල ගැන්වුණු, ස්වයංපෝෂිත ජනතාවක් බිහිකිරීම.</p>
+            <p>මහජනතාව වෙත ඵලදායී සේවාවක් සපයමින් දැයේ විශිෂ්ටතම ප්‍රාදේශීය ලේකම් කාර්යාලය වීම.</p>
           </article>
 
           <article class="card card-mission">
             <div class="about-icon">✦</div>
             <h3 class="card-heading">අපගේ මෙහෙවර</h3>
-            <p>දිළිඳු සහ අවදානමට ලක්වූ පවුල් සවිබල ගැන්වීම සඳහා තිරසාර සංවර්ධන වැඩසටහන්, මූල්‍ය සේවා සහ සමාජ සංවර්ධන ක්‍රියාකාරකම් ක්‍රියාත්මක කිරීම.</p>
+            <p>රාජ්‍ය ප්‍රතිපත්ති වලට අනුකූලව සේවා සැපයීම, සම්පත් සම්බන්ධීකරණය හා ජනතා සහභාගීත්වයෙන් යුත් කාර්යක්ෂම හා සැලසුම්ගත සංවර්ධන ක්‍රියාවලියක් තුලින් ප්‍රාදේශීය ජන දිවිය සංවර්ධනය.</p>
           </article>
         </div>
       </div>
@@ -362,7 +361,6 @@
         <a href="tel:0412292570">041 229 2570</a>
         <a href="mailto:samurdhikambu@gmail.com">samurdhikambu@gmail.com</a>
         <a href="#contact">අපගේ ස්ථානය</a>
-        <a href="login.html">පරිපාලන පිවිසුම</a>
       </div>
 
     </div>
@@ -495,7 +493,7 @@
         const card = document.createElement("div");
         card.className = "card download-card";
 
-        const title = addText(card, "h3", data.title || data.name || "ලේඛනය");
+        addText(card, "h3", data.title || data.name || "ලේඛනය");
         const description = data.description || "";
 
         if (description) addText(card, "p", description);
