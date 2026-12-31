@@ -1,7 +1,7 @@
-
+```javascript
 /* =====================================================
    SAMURDHI KAMBURUPITIYA
-   Language / Dark Mode / Admin Tab
+   Compact Language / Dark Mode / Admin Controls
    ===================================================== */
 
 (() => {
@@ -26,10 +26,7 @@
       "නවතම පුවත්": "නවතම පුවත්",
       "සමෘද්ධි අංශය": "සමෘද්ධි අංශය",
       "ප්‍රජා සවිබල ගැන්වීම": "ප්‍රජා සවිබල ගැන්වීම",
-      "පරිපාලක": "පරිපාලක",
-      "භාෂාව": "භාෂාව",
-      "අඳුරු මාදිලිය": "අඳුරු මාදිලිය",
-      "ආලෝක මාදිලිය": "ආලෝක මාදිලිය"
+      "පරිපාලක": "පරිපාලක"
     },
 
     en: {
@@ -45,10 +42,7 @@
       "නවතම පුවත්": "Latest News",
       "සමෘද්ධි අංශය": "Samurdhi Division",
       "ප්‍රජා සවිබල ගැන්වීම": "Community Empowerment",
-      "පරිපාලක": "Admin",
-      "භාෂාව": "Language",
-      "අඳුරු මාදිලිය": "Dark Mode",
-      "ආලෝක මාදිලිය": "Light Mode"
+      "පරිපාලක": "Admin"
     },
 
     ta: {
@@ -64,14 +58,11 @@
       "නවතම පුවත්": "சமீபத்திய செய்திகள்",
       "සමෘද්ධි අංශය": "சமுர்த்தி பிரிவு",
       "ප්‍රජා සවිබල ගැන්වීම": "சமூக வலுவூட்டல்",
-      "පරිපාලක": "நிர்வாகம்",
-      "භාෂාව": "மொழி",
-      "අඳුරු මාදිලිය": "இருண்ட பயன்முறை",
-      "ආලෝක මාදිලිය": "ஒளி பயன்முறை"
+      "පරිපාලක": "நிர்வாகம்"
     }
   };
 
-  /* ---------- SAVE ORIGINAL TEXT ---------- */
+  /* ---------- ORIGINAL TEXT ---------- */
 
   const textNodes = [];
 
@@ -102,14 +93,12 @@
 
   collectTextNodes();
 
-  /* ---------- LANGUAGE CHANGE ---------- */
+  /* ---------- LANGUAGE ---------- */
 
   function changeLanguage(language) {
     const dictionary = translations[language] || translations.si;
 
-    document.documentElement.lang =
-      language === "si" ? "si" :
-      language === "ta" ? "ta" : "en";
+    document.documentElement.lang = language;
 
     textNodes.forEach(item => {
       if (!item.node.isConnected) return;
@@ -119,6 +108,7 @@
 
       if (Object.prototype.hasOwnProperty.call(dictionary, trimmed)) {
         const start = original.indexOf(trimmed);
+
         item.node.nodeValue =
           original.slice(0, start) +
           dictionary[trimmed] +
@@ -145,14 +135,18 @@
     const button = document.getElementById("theme-toggle");
 
     if (button) {
-      button.textContent =
-        theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+      button.textContent = theme === "dark" ? "☀️" : "🌙";
+      button.title = theme === "dark" ? "Light Mode" : "Dark Mode";
+      button.setAttribute(
+        "aria-label",
+        theme === "dark" ? "Light Mode" : "Dark Mode"
+      );
     }
 
     localStorage.setItem("samurdhi-theme", theme);
   }
 
-  /* ---------- CONTROL STYLES ---------- */
+  /* ---------- COMPACT CONTROL STYLES ---------- */
 
   const style = document.createElement("style");
 
@@ -160,44 +154,63 @@
     #site-extra-controls {
       display: flex;
       align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 4px;
-      margin-top: 5px;
-      border-top: 1px solid rgba(128,128,128,.2);
+      justify-content: flex-end;
+      gap: 5px;
+      padding: 0;
+      margin: 0 0 0 5px;
+      border: 0;
+      flex-shrink: 0;
     }
 
     #site-extra-controls select,
-    #site-extra-controls button,
-    #site-extra-controls a {
-      min-height: 36px;
+    #site-extra-controls button {
+      min-height: 29px;
+      height: 29px;
+      padding: 3px 7px;
       border: 1px solid #16804a;
-      border-radius: 7px;
-      padding: 7px 11px;
-      font-size: 13px;
+      border-radius: 6px;
+      font-size: 10px;
+      line-height: 1;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
+      white-space: nowrap;
       background: #fff;
       color: #145c35;
     }
 
-    #site-extra-controls a {
-      background: #147a3d;
-      color: #fff;
+    #site-extra-controls select {
+      width: 88px;
+      max-width: 88px;
     }
 
-    #site-extra-controls select {
-      max-width: 130px;
+    #site-extra-controls button {
+      width: 32px;
+      padding: 3px;
+      font-size: 15px;
+    }
+
+    .nav-menu .admin-nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 29px;
+      padding: 6px 9px !important;
+      margin-left: 4px;
+      border-radius: 6px;
+      font-size: 10px !important;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     #site-extra-controls button:hover,
-    #site-extra-controls a:hover {
-      opacity: .82;
+    #site-extra-controls select:hover,
+    .nav-menu .admin-nav-link:hover {
+      opacity: .85;
     }
 
     /* DARK MODE */
+
     body.samurdhi-dark-mode {
       background: #111a17 !important;
       color: #e8eee9 !important;
@@ -210,35 +223,23 @@
       color: #f2f7f3 !important;
     }
 
-    body.samurdhi-dark-mode section,
-    body.samurdhi-dark-mode .container,
-    body.samurdhi-dark-mode .about-card,
-    body.samurdhi-dark-mode .org-card,
-    body.samurdhi-dark-mode .staff-card,
-    body.samurdhi-dark-mode .news-card,
-    body.samurdhi-dark-mode .download-card,
-    body.samurdhi-dark-mode .gallery-card,
-    body.samurdhi-dark-mode .contact-info-card,
-    body.samurdhi-dark-mode .vision-mission-section .card {
+    body.samurdhi-dark-mode section:not(.hero) {
+      background-color: #111a17 !important;
       color: #e8eee9;
     }
 
-    body.samurdhi-dark-mode section:not(.hero) {
-      background-color: #111a17;
-    }
-
-    body.samurdhi-dark-mode .about-card,
+    body.samurdhi-dark-mode .card,
+    body.samurdhi-dark-mode .org-branch,
     body.samurdhi-dark-mode .org-card,
-    body.samurdhi-dark-mode .staff-card,
     body.samurdhi-dark-mode .news-card,
-    body.samurdhi-dark-mode .download-card,
+    body.samurdhi-dark-mode .staff-card,
     body.samurdhi-dark-mode .gallery-card,
+    body.samurdhi-dark-mode .download-card,
     body.samurdhi-dark-mode .contact-info-card,
-    body.samurdhi-dark-mode .vision-mission-section .card,
     body.samurdhi-dark-mode .modal-content {
       background: #1c2b23 !important;
       color: #e8eee9 !important;
-      border-color: #344b3d !important;
+      border-color: #3a5142 !important;
     }
 
     body.samurdhi-dark-mode h1,
@@ -246,22 +247,20 @@
     body.samurdhi-dark-mode h3,
     body.samurdhi-dark-mode h4,
     body.samurdhi-dark-mode p,
-    body.samurdhi-dark-mode li,
-    body.samurdhi-dark-mode label,
-    body.samurdhi-dark-mode span {
+    body.samurdhi-dark-mode li {
       color: inherit;
     }
 
     body.samurdhi-dark-mode a:not(.btn) {
-      color: #9de0b4;
+      color: #a9e4bb;
     }
 
     body.samurdhi-dark-mode input,
     body.samurdhi-dark-mode textarea,
     body.samurdhi-dark-mode select {
-      background: #24372c;
-      color: #fff;
-      border-color: #55745e;
+      background: #24372c !important;
+      color: #fff !important;
+      border-color: #55745e !important;
     }
 
     body.samurdhi-dark-mode footer {
@@ -269,33 +268,37 @@
       color: #e8eee9 !important;
     }
 
-    body.samurdhi-dark-mode #site-extra-controls {
-      border-color: #405747;
-    }
-
     body.samurdhi-dark-mode #site-extra-controls select,
     body.samurdhi-dark-mode #site-extra-controls button {
-      background: #24372c;
-      color: #fff;
-      border-color: #6b9a77;
+      background: #24372c !important;
+      color: #fff !important;
+      border-color: #6b9a77 !important;
     }
 
-    @media (min-width: 900px) {
-      #site-extra-controls {
-        margin-left: 10px;
-        border-top: 0;
-      }
-    }
+    /* MOBILE AND TABLET */
 
-    @media (max-width: 899px) {
+    @media (max-width: 850px) {
       #site-extra-controls {
-        width: 100%;
+        width: auto;
+        justify-content: flex-end;
+        margin: 5px 0 8px auto;
+        padding: 5px 0;
       }
 
-      #site-extra-controls select,
-      #site-extra-controls button,
-      #site-extra-controls a {
-        flex: 1;
+      #site-extra-controls select {
+        width: 88px;
+        flex: 0 0 88px;
+      }
+
+      #site-extra-controls button {
+        width: 32px;
+        flex: 0 0 32px;
+      }
+
+      .nav-menu .admin-nav-link {
+        width: auto !important;
+        align-self: flex-end;
+        margin: 5px 0 0 auto;
       }
     }
   `;
@@ -326,8 +329,8 @@
       <option value="en">English</option>
     </select>
 
-    <button type="button" id="theme-toggle">
-      🌙 Dark Mode
+    <button type="button" id="theme-toggle" title="Dark Mode">
+      🌙
     </button>
   `;
 
@@ -361,3 +364,4 @@
   changeLanguage(savedLanguage);
 
 })();
+```
