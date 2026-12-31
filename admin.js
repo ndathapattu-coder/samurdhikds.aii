@@ -16,16 +16,22 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
+
 // =====================================
 // ADMIN SECURITY
-// SAMURDHI KAMBURUPITIYA
 // =====================================
 
 const ADMIN_UID = "FAjdCLTXxPhUVcFI9g4hvtW39mR2";
 const ADMIN_EMAIL = "ndathapattu@gmail.com";
 
+const OFFICER_UID = "kveRSr0Z3RO0JFouP5xXAhofNf83";
+const OFFICER_EMAIL = "samurdhikambu@gmail.com";
+
+let currentRole = null;
+
 const message = document.getElementById("admin-message");
 const logoutButton = document.getElementById("logout-button");
+
 
 // =====================================
 // COLLECTION SETTINGS
@@ -69,7 +75,7 @@ const collections = {
   },
 
   gallery: {
-    title: "Gallery",
+    title: "ඡායාරූප ගැලරිය",
     list: "admin-gallery-list",
     fields: [
       { name: "caption", label: "ඡායාරූප විස්තරය", required: true },
@@ -77,6 +83,7 @@ const collections = {
     ]
   }
 };
+
 
 // =====================================
 // SAVED DATA
@@ -88,6 +95,7 @@ const savedData = {
   downloads: [],
   gallery: []
 };
+
 
 // =====================================
 // HTML SECURITY
@@ -103,6 +111,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
+
 // =====================================
 // SHOW MESSAGE
 // =====================================
@@ -111,8 +120,9 @@ function showMessage(text, error = false) {
   if (!message) return;
 
   message.textContent = text;
-  message.style.color = error ? "red" : "green";
+  message.style.color = error ? "#c62828" : "#087a43";
 }
+
 
 // =====================================
 // CREATE ADMIN FORMS
@@ -183,6 +193,7 @@ function createForms() {
 
 }
 
+
 // =====================================
 // LOAD FIRESTORE DATA
 // =====================================
@@ -219,31 +230,25 @@ async function loadData() {
 
 }
 
+
 // =====================================
 // GET DISPLAY VALUE
 // =====================================
 
 function getDisplayValue(key, item) {
 
-  if (key === "news") {
-    return item.title;
-  }
+  if (key === "news") return item.title;
 
-  if (key === "staff") {
-    return item.name;
-  }
+  if (key === "staff") return item.name;
 
-  if (key === "downloads") {
-    return item.name || item.title;
-  }
+  if (key === "downloads") return item.name || item.title;
 
-  if (key === "gallery") {
-    return item.caption || item.title;
-  }
+  if (key === "gallery") return item.caption || item.title;
 
   return "";
 
 }
+
 
 // =====================================
 // DISPLAY DATA
@@ -251,7 +256,6 @@ function getDisplayValue(key, item) {
 
 function renderItems(key) {
 
-  const config = collections[key];
   const container = document.getElementById(key + "-items");
 
   if (!container) return;
@@ -261,45 +265,55 @@ function renderItems(key) {
     return;
   }
 
-  container.innerHTML = savedData[key].map(item => `
+  container.innerHTML = savedData[key].map(item => {
 
-    <div class="admin-item">
+    const description =
+      item.excerpt ||
+      item.designation ||
+      item.position ||
+      item.type ||
+      item.url ||
+      item.image ||
+      "";
 
-      <h3>${escapeHTML(getDisplayValue(key, item))}</h3>
+    const deleteButton = currentRole === "superadmin"
+      ? `
+        <button
+          type="button"
+          data-action="delete"
+          data-collection="${key}"
+          data-id="${escapeHTML(item.id)}"
+        >
+          Delete
+        </button>
+      `
+      : "";
 
-      <p>${escapeHTML(
-        item.excerpt ||
-        item.designation ||
-        item.position ||
-        item.type ||
-        item.url ||
-        item.image ||
-        ""
-      )}</p>
+    return `
+      <div class="admin-item">
 
-      <button
-        type="button"
-        data-action="edit"
-        data-collection="${key}"
-        data-id="${escapeHTML(item.id)}"
-      >
-        Edit
-      </button>
+        <h3>${escapeHTML(getDisplayValue(key, item))}</h3>
 
-      <button
-        type="button"
-        data-action="delete"
-        data-collection="${key}"
-        data-id="${escapeHTML(item.id)}"
-      >
-        Delete
-      </button>
+        <p>${escapeHTML(description)}</p>
 
-    </div>
+        <button
+          type="button"
+          data-action="edit"
+          data-collection="${key}"
+          data-id="${escapeHTML(item.id)}"
+        >
+          Edit
+        </button>
 
-  `).join("");
+        ${deleteButton}
+
+      </div>
+    `;
+
+  }).join("");
 
 }
+
 
 // =====================================
 // SAVE DATA
@@ -312,6 +326,11 @@ document.addEventListener("submit", async event => {
   if (!form) return;
 
   event.preventDefault();
+
+  if (!currentRole) {
+    showMessage("Login අවසරය පරීක්ෂා කරන්න.", true);
+    return;
+  }
 
   const key = form.dataset.collection;
   const config = collections[key];
@@ -374,13 +393,14 @@ document.addEventListener("submit", async event => {
     console.error("Save error:", error);
 
     showMessage(
-      "දත්ත Save කිරීමට නොහැකි වුණා. අවසර පරීක්ෂා කරන්න.",
+      "දත්ත Save කිරීමට නොහැකි වුණා. Firebase Rules පරීක්ෂා කරන්න.",
       true
     );
 
   }
 
 });
+
 
 // =====================================
 // EDIT / DELETE / CANCEL
@@ -460,9 +480,18 @@ document.addEventListener("click", async event => {
 
     showMessage("දත්ත සංස්කරණය කරන්න.");
 
+    return;
   }
 
+
+  // DELETE - SUPER ADMIN ONLY
+
   if (action === "delete") {
+
+    if (currentRole !== "superadmin") {
+      showMessage("Delete කිරීමට Super Admin අවසර අවශ්‍යයි.", true);
+      return;
+    }
 
     const confirmed = window.confirm(
       "මෙම දත්ත මකා දැමීමට ඔබට විශ්වාසද?"
@@ -483,7 +512,7 @@ document.addEventListener("click", async event => {
       console.error("Delete error:", error);
 
       showMessage(
-        "දත්ත මකා දැමීමට නොහැකි වුණා.",
+        "දත්ත මකා දැමීමට නොහැකි වුණා. Firebase Rules පරීක්ෂා කරන්න.",
         true
       );
 
@@ -492,6 +521,7 @@ document.addEventListener("click", async event => {
   }
 
 });
+
 
 // =====================================
 // LOGOUT
@@ -519,6 +549,7 @@ if (logoutButton) {
 
 }
 
+
 // =====================================
 // SECURE ADMIN AUTHENTICATION CHECK
 // =====================================
@@ -527,32 +558,44 @@ onAuthStateChanged(auth, async user => {
 
   if (!user) {
 
+    currentRole = null;
+
     window.location.replace("login.html");
 
     return;
   }
 
-  const isAuthorized =
+  const isSuperAdmin =
     user.uid === ADMIN_UID &&
     user.email?.toLowerCase() === ADMIN_EMAIL;
 
-  if (!isAuthorized) {
+  const isOfficer =
+    user.uid === OFFICER_UID &&
+    user.email?.toLowerCase() === OFFICER_EMAIL;
 
-    alert("මෙම Google Account එකට Admin අවසර නැත.");
+  if (!isSuperAdmin && !isOfficer) {
+
+    currentRole = null;
+
+    alert("මෙම Account එකට Admin අවසර නැත.");
 
     try {
-
       await signOut(auth);
-
     } catch (error) {
-
       console.error("Unauthorized logout error:", error);
-
     }
 
     window.location.replace("login.html");
 
     return;
+  }
+
+  currentRole = isSuperAdmin ? "superadmin" : "officer";
+
+  if (isSuperAdmin) {
+    showMessage("Super Admin ලෙස පිවිස ඇත. සියලුම අවසර ලබාදී ඇත.");
+  } else {
+    showMessage("Officer ලෙස පිවිස ඇත. Add / Edit අවසර ලබාදී ඇත.");
   }
 
   createForms();
