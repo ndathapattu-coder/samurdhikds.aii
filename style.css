@@ -1395,3 +1395,492 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =====================================================
+   FINAL RESPONSIVE SIZE + THEME IMPROVEMENTS
+   SAMURDHI KAMBURUPITIYA
+===================================================== */
+
+/* 1. GLOBAL SIZE AND ALIGNMENT */
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+  overflow-x: clip;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.container {
+  width: min(1180px, calc(100% - 40px));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+section {
+  scroll-margin-top: 105px;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+  font: inherit;
+}
+
+/* 2. DESKTOP / LARGE SCREEN */
+
+@media (min-width: 1200px) {
+  .container {
+    width: min(1180px, calc(100% - 64px));
+  }
+
+  .section {
+    padding-top: 78px;
+    padding-bottom: 78px;
+  }
+
+  .header-container {
+    min-height: 82px;
+  }
+
+  .portal-title {
+    font-size: 20px;
+  }
+
+  .nav-menu {
+    gap: 3px;
+  }
+
+  .nav-menu a {
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+
+  .hero,
+  .hero-slides-container,
+  .hero-content {
+    min-height: 540px;
+  }
+
+  .card {
+    padding: 26px;
+  }
+}
+
+/* 3. NORMAL LAPTOP */
+
+@media (min-width: 851px) and (max-width: 1199px) {
+  .container {
+    width: calc(100% - 44px);
+  }
+
+  .header-container {
+    gap: 12px;
+  }
+
+  .branding {
+    min-width: 180px;
+  }
+
+  .portal-title {
+    font-size: 17px;
+  }
+
+  .nav-menu {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .nav-menu a {
+    font-size: 11px;
+    padding: 8px 7px;
+  }
+
+  .section {
+    padding: 65px 0;
+  }
+}
+
+/* 4. TABLET */
+
+@media (min-width: 651px) and (max-width: 850px) {
+  .container {
+    width: calc(100% - 36px);
+  }
+
+  .section {
+    padding: 60px 0;
+  }
+
+  .header-container {
+    min-height: 76px;
+  }
+
+  .nav-menu {
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  .nav-menu a {
+    font-size: 14px;
+    padding: 11px 14px;
+  }
+
+  .hero,
+  .hero-slides-container,
+  .hero-content {
+    min-height: 460px;
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .org-branches {
+    gap: 14px;
+  }
+
+  .org-branch {
+    padding: 12px;
+  }
+
+  .org-unit {
+    overflow-wrap: anywhere;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+
+/* 5. MOBILE */
+
+@media (max-width: 650px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+
+  .section-header {
+    margin-bottom: 25px;
+  }
+
+  .section-title {
+    font-size: clamp(22px, 6vw, 27px);
+  }
+
+  .section-desc {
+    font-size: 13px;
+  }
+
+  .header-container {
+    gap: 8px;
+  }
+
+  .branding {
+    min-width: 0;
+    max-width: calc(100% - 60px);
+    gap: 9px;
+  }
+
+  .branding > div:last-child {
+    min-width: 0;
+  }
+
+  .portal-title {
+    font-size: clamp(13px, 4vw, 16px);
+    overflow-wrap: anywhere;
+  }
+
+  .portal-subtitle {
+    font-size: 9px;
+  }
+
+  .mobile-nav-toggle {
+    flex-shrink: 0;
+  }
+
+  .nav-menu {
+    max-height: 78vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .nav-menu a {
+    width: 100%;
+    text-align: left;
+    font-size: 13px;
+    padding: 11px 13px;
+  }
+
+  #site-extra-controls {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    padding: 12px 0 4px;
+  }
+
+  #site-extra-controls select,
+  #site-extra-controls button {
+    min-width: 0;
+    flex: 1;
+    font-size: 12px;
+  }
+
+  .hero,
+  .hero-slides-container,
+  .hero-content {
+    min-height: 440px;
+  }
+
+  .hero-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .hero-title {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+
+  .hero-tagline {
+    font-size: 13px;
+  }
+
+  .grid,
+  .grid-2,
+  .grid-3,
+  .downloads-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 19px;
+  }
+
+  .org-root {
+    max-width: 100%;
+  }
+
+  .org-branches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .org-unit,
+  .org-bank {
+    overflow-wrap: anywhere;
+  }
+
+  .contact-detail {
+    gap: 10px;
+  }
+
+  .map-card iframe {
+    min-height: 250px;
+  }
+
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+  }
+
+  .footer-bottom {
+    padding: 14px 8px;
+  }
+}
+
+/* 6. VERY SMALL PHONES */
+
+@media (max-width: 380px) {
+  .container {
+    width: calc(100% - 22px);
+  }
+
+  .portal-title {
+    font-size: 13px;
+  }
+
+  .hero,
+  .hero-slides-container,
+  .hero-content {
+    min-height: 410px;
+  }
+
+  .hero-title {
+    font-size: 27px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .org-unit {
+    font-size: 10px;
+    padding: 10px 4px;
+  }
+}
+
+/* 7. DARK MODE */
+
+body.samurdhi-dark-mode {
+  --text: #e8eee9;
+  --muted: #bdc9c0;
+  --background: #111a17;
+  --green-light: #243b2d;
+  --blue-light: #24364a;
+
+  background: #111a17 !important;
+  color: #e8eee9 !important;
+}
+
+body.samurdhi-dark-mode .main-header,
+body.samurdhi-dark-mode .nav-menu {
+  background: #19271f !important;
+  color: #f2f7f3 !important;
+  border-color: #35483b !important;
+}
+
+body.samurdhi-dark-mode .nav-menu a {
+  color: #e8eee9;
+}
+
+body.samurdhi-dark-mode .nav-menu a:hover {
+  background: #294735;
+  color: #ffffff;
+}
+
+body.samurdhi-dark-mode .portal-title,
+body.samurdhi-dark-mode .section-title,
+body.samurdhi-dark-mode .card-heading,
+body.samurdhi-dark-mode .news-title,
+body.samurdhi-dark-mode .staff-card h3,
+body.samurdhi-dark-mode .download-card h3,
+body.samurdhi-dark-mode .contact-detail strong {
+  color: #a9e4bb !important;
+}
+
+body.samurdhi-dark-mode .section:not(.hero),
+body.samurdhi-dark-mode .organization-section,
+body.samurdhi-dark-mode .contact-section {
+  background: #111a17 !important;
+}
+
+body.samurdhi-dark-mode .card,
+body.samurdhi-dark-mode .org-branch,
+body.samurdhi-dark-mode .contact-info-card,
+body.samurdhi-dark-mode .map-card,
+body.samurdhi-dark-mode .news-card,
+body.samurdhi-dark-mode .staff-card,
+body.samurdhi-dark-mode .gallery-card,
+body.samurdhi-dark-mode .download-card,
+body.samurdhi-dark-mode .vision-mission-section .card,
+body.samurdhi-dark-mode .modal-content {
+  background: #1c2b23 !important;
+  color: #e8eee9 !important;
+  border-color: #3a5142 !important;
+}
+
+body.samurdhi-dark-mode .card p,
+body.samurdhi-dark-mode .section-desc,
+body.samurdhi-dark-mode .news-excerpt,
+body.samurdhi-dark-mode .gallery-card p,
+body.samurdhi-dark-mode .contact-detail p {
+  color: #c1cec5 !important;
+}
+
+body.samurdhi-dark-mode .org-unit {
+  background: #263b2e !important;
+  color: #d8f0df !important;
+  border-color: #496b52 !important;
+}
+
+body.samurdhi-dark-mode .org-bank {
+  background: #39351f !important;
+  color: #ffe6a0 !important;
+}
+
+body.samurdhi-dark-mode .org-bank-heading {
+  background: #26364a !important;
+  color: #d6e9ff !important;
+}
+
+body.samurdhi-dark-mode input,
+body.samurdhi-dark-mode textarea,
+body.samurdhi-dark-mode select {
+  background: #24372c !important;
+  color: #ffffff !important;
+  border-color: #55745e !important;
+}
+
+body.samurdhi-dark-mode .main-footer {
+  background: #0b1510 !important;
+  color: #ffffff !important;
+}
+
+body.samurdhi-dark-mode .footer-bottom {
+  background: #080f0b !important;
+}
+
+body.samurdhi-dark-mode #site-extra-controls select,
+body.samurdhi-dark-mode #site-extra-controls button {
+  background: #24372c !important;
+  color: #ffffff !important;
+  border-color: #6b9a77 !important;
+}
+
+body.samurdhi-dark-mode .subtitle-badge {
+  background: #263b2e !important;
+  color: #b8e8c5 !important;
+}
+
+body.samurdhi-dark-mode .modal,
+body.samurdhi-dark-mode .modal-overlay {
+  background-color: rgba(0, 0, 0, 0.82);
+}
+
+/* 8. ADMIN TAB */
+
+.nav-menu .admin-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border-radius: 8px;
+  padding: 8px 13px;
+}
+
+/* 9. ACCESSIBILITY */
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #e6b83d;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
