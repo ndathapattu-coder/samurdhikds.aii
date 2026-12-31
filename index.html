@@ -1,23 +1,153 @@
+
 <!DOCTYPE html>
 <html lang="si">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව - කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය">
+  <meta name="description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි අංශය">
   <meta name="theme-color" content="#087443">
+  <title>සමෘද්ධි අංශය | කඹුරුපිටිය</title>
 
-  <title>සමෘද්ධි සංවර්ධන දෙපාර්තමේන්තුව | කඹුරුපිටිය</title>
-
-  <meta name="google-site-verification" content="dr1Dj2QgOSs0RkRVNSK-TkS5ZFvpVIfJQ0Vgcm1kMKw" />
+  <meta name="google-site-verification" content="dr1Dj2QgOSs0RkRVNSK-TkS5ZFvpVIfJQ0Vgcm1kMKw">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Compact layout */
+    body { font-size:14px; }
+    .section { padding:55px 0; }
+    .container { width:min(1100px,94%); }
+    .hero, .hero-slides-container, .hero-content { min-height:430px; }
+    .hero-content { padding-top:45px; padding-bottom:55px; }
+    .hero-title { font-size:clamp(28px,4vw,46px); }
+    .section-title { font-size:clamp(22px,2.5vw,30px); }
+    .card { padding:21px; }
+    .section-header { margin-bottom:25px; }
+    .org-chart { margin-top:30px; }
+    .org-root { padding:19px 24px; margin-bottom:55px; }
+    .org-branch { padding:15px; }
+    .org-unit, .org-bank { cursor:pointer; font-family:inherit; }
+    .org-branch-title { width:100%; border:0; cursor:pointer; font-family:inherit; }
+    button.org-unit, button.org-bank {
+      width:100%;
+      font-family:inherit;
+    }
+    .org-unit:focus-visible, .org-bank:focus-visible,
+    .org-branch-title:focus-visible {
+      outline:3px solid #f2c94c;
+      outline-offset:3px;
+    }
+
+    /* Detail popup */
+    .detail-modal {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      background:rgba(8,30,20,.72);
+      padding:20px;
+      align-items:center;
+      justify-content:center;
+    }
+    .detail-modal.open { display:flex; }
+    .detail-box {
+      width:min(680px,100%);
+      max-height:85vh;
+      overflow:auto;
+      background:white;
+      border-radius:15px;
+      padding:24px;
+      box-shadow:0 15px 50px #0003;
+      position:relative;
+    }
+    .detail-box h2 {
+      color:#075c37;
+      font-size:21px;
+      margin:0 35px 15px 0;
+    }
+    .detail-box p {
+      color:#526258;
+      line-height:1.9;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+    }
+    .detail-close {
+      position:absolute;
+      top:12px;
+      right:14px;
+      border:0;
+      border-radius:50%;
+      width:35px;
+      height:35px;
+      cursor:pointer;
+      font-size:20px;
+      background:#edf5ef;
+      color:#075c37;
+    }
+    .detail-entry {
+      padding:13px 0;
+      border-bottom:1px solid #e6eee8;
+    }
+    .detail-entry:last-child { border-bottom:0; }
+    .detail-entry h3 {
+      color:#087b48;
+      font-size:16px;
+      margin-bottom:6px;
+    }
+    .detail-entry p { font-size:13px; }
+    .detail-entry a {
+      display:inline-block;
+      margin-top:8px;
+      color:#087b48;
+      font-weight:bold;
+    }
+    .click-hint {
+      display:block;
+      color:#087b48;
+      font-size:11px;
+      margin-top:5px;
+    }
+
+    /* Clickable public content */
+    .news-card, .staff-card, .gallery-card {
+      cursor:pointer;
+    }
+    .news-card:focus-visible, .staff-card:focus-visible,
+    .gallery-card:focus-visible {
+      outline:3px solid #087b48;
+      outline-offset:3px;
+    }
+    .gallery-card img { cursor:zoom-in; }
+    .main-footer { display:block; width:100%; clear:both; }
+    .footer-grid { padding-top:35px; }
+    #dynamic-social-links {
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:15px;
+    }
+    #dynamic-social-links h4 { color:#ffe18a; }
+
+    @media(max-width:850px) {
+      .org-branches { grid-template-columns:1fr; }
+      .hero, .hero-slides-container, .hero-content { min-height:390px; }
+    }
+    @media(max-width:650px) {
+      .section { padding:42px 0; }
+      .hero, .hero-slides-container, .hero-content { min-height:390px; }
+      .hero-title { font-size:30px; }
+      .card { padding:17px; }
+      .detail-box { padding:20px; }
+      .detail-box h2 { font-size:18px; }
+      .footer-grid { grid-template-columns:1fr; gap:25px; }
+    }
+  </style>
 </head>
 
 <body>
-
   <a class="skip-link" href="#main-content">ප්‍රධාන අන්තර්ගතය වෙත යන්න</a>
 
   <!-- TOP BAR -->
@@ -36,7 +166,6 @@
   <!-- HEADER -->
   <header class="main-header">
     <div class="container header-container">
-
       <a href="#home" class="branding">
         <div class="branding-mark">ස</div>
         <div class="branding-text">
@@ -46,9 +175,7 @@
       </a>
 
       <button class="mobile-nav-toggle" id="menu-toggle"
-        aria-label="මෙනුව විවෘත කරන්න" aria-expanded="false">
-        ☰
-      </button>
+        aria-label="මෙනුව විවෘත කරන්න" aria-expanded="false">☰</button>
 
       <nav id="primary-navigation" class="nav-menu">
         <a href="#home">මුල් පිටුව</a>
@@ -60,7 +187,6 @@
         <a href="#gallery">ගැලරිය</a>
         <a href="#contact">සම්බන්ධතා</a>
       </nav>
-
     </div>
   </header>
 
@@ -149,17 +275,16 @@
       </div>
     </section>
 
-    <!-- ORGANIZATION CHART -->
+    <!-- ORGANIZATION -->
     <section id="organization" class="section organization-section">
       <div class="container">
         <div class="section-header">
           <span class="subtitle-badge">අපගේ පරිපාලන සැකැස්ම</span>
           <h2 class="section-title">අපගේ සංවිධාන ව්‍යුහය</h2>
-          <p class="section-desc">කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලයේ සමෘද්ධි අංශයේ සංවිධාන ව්‍යුහය</p>
+          <p class="section-desc">අදාළ අංශය හෝ බැංකුව ක්ලික් කර තොරතුරු බලන්න.</p>
         </div>
 
         <div class="org-chart">
-
           <div class="org-root">
             <span class="org-symbol">🏛</span>
             <h3>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය</h3>
@@ -168,47 +293,46 @@
 
           <div class="org-branches">
 
-            <!-- SAMURDHI HEAD OFFICE -->
+            <!-- HEAD OFFICE -->
             <div class="org-branch">
-              <div class="org-branch-title head-office">
-                <span>🏢</span>
-                <h3>සමෘද්ධි මූලස්ථානය</h3>
-              </div>
+              <button class="org-branch-title head-office"
+                data-subject="headOffice" data-title="සමෘද්ධි මූලස්ථානය">
+                <span>🏢</span><h3>සමෘද්ධි මූලස්ථානය</h3>
+              </button>
 
               <div class="org-units">
-                <div class="org-unit">ව්‍යාපෘති</div>
-                <div class="org-unit">ආයතන</div>
-                <div class="org-unit">ගිණුම්</div>
-                <div class="org-unit">ප්‍රජාමූල</div>
-                <div class="org-unit">අලෙවි</div>
-                <div class="org-unit">සමාජ සංවර්ධන</div>
-                <div class="org-unit">බැංකු</div>
+                <button class="org-unit" data-subject="projects">ව්‍යාපෘති</button>
+                <button class="org-unit" data-subject="institutions">ආයතන</button>
+                <button class="org-unit" data-subject="accounts">ගිණුම්</button>
+                <button class="org-unit" data-subject="prajamula">ප්‍රජාමූල</button>
+                <button class="org-unit" data-subject="sales">අලෙවි</button>
+                <button class="org-unit" data-subject="socialDevelopment">සමාජ සංවර්ධන</button>
+                <button class="org-unit" data-subject="banks">බැංකු</button>
               </div>
             </div>
 
             <!-- MAHA SANGAMAYA -->
             <div class="org-branch">
-              <div class="org-branch-title maha-sangamaya">
-                <span>🤝</span>
-                <h3>මහසංගමය</h3>
-              </div>
+              <button class="org-branch-title maha-sangamaya"
+                data-subject="mahaSangamaya" data-title="මහසංගමය">
+                <span>🤝</span><h3>මහසංගමය</h3>
+              </button>
 
               <div class="org-units">
-                <div class="org-unit">ව්‍යාපෘති</div>
-                <div class="org-unit">ආයතන</div>
-                <div class="org-unit">ගිණුම්</div>
-                <div class="org-unit">ප්‍රජාමූල</div>
-                <div class="org-unit">අලෙවි</div>
-                <div class="org-unit">සමාජ සංවර්ධන</div>
-                <div class="org-unit">බැංකු</div>
+                <button class="org-unit" data-subject="projects">ව්‍යාපෘති</button>
+                <button class="org-unit" data-subject="institutions">ආයතන</button>
+                <button class="org-unit" data-subject="accounts">ගිණුම්</button>
+                <button class="org-unit" data-subject="prajamula">ප්‍රජාමූල</button>
+                <button class="org-unit" data-subject="sales">අලෙවි</button>
+                <button class="org-unit" data-subject="socialDevelopment">සමාජ සංවර්ධන</button>
+                <button class="org-unit" data-subject="banks">බැංකු</button>
               </div>
 
               <div class="org-bank-heading">මහසංගමයට අයත් ප්‍රජාමූල බැංකු</div>
-
               <div class="org-banks">
-                <div class="org-bank">කඹුරුපිටිය ප්‍රජාමූල බැංකුව</div>
-                <div class="org-bank">කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව</div>
-                <div class="org-bank">නාරන්දෙණිය ප්‍රජාමූල බැංකුව</div>
+                <button class="org-bank" data-subject="banks" data-bank="කඹුරුපිටිය ප්‍රජාමූල බැංකුව">කඹුරුපිටිය ප්‍රජාමූල බැංකුව</button>
+                <button class="org-bank" data-subject="banks" data-bank="කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව">කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව</button>
+                <button class="org-bank" data-subject="banks" data-bank="නාරන්දෙණිය ප්‍රජාමූල බැංකුව">නාරන්දෙණිය ප්‍රජාමූල බැංකුව</button>
               </div>
             </div>
 
@@ -223,9 +347,8 @@
         <div class="section-header">
           <span class="subtitle-badge">නවතම තොරතුරු</span>
           <h2 class="section-title">පුවත් සහ නිවේදන</h2>
-          <p class="section-desc">සමෘද්ධි අංශයේ නවතම වැඩසටහන් සහ නිවේදන</p>
+          <p class="section-desc">පුවතක් ක්ලික් කර සම්පූර්ණ විස්තරය කියවන්න.</p>
         </div>
-
         <div id="news-list" class="grid grid-3 mt-4">
           <p class="loading-placeholder">පුවත් ලබාගනිමින් පවතී...</p>
         </div>
@@ -238,9 +361,8 @@
         <div class="section-header">
           <span class="subtitle-badge">අපගේ කණ්ඩායම</span>
           <h2 class="section-title">කාර්ය මණ්ඩලය</h2>
-          <p class="section-desc">කඹුරුපිටිය සමෘද්ධි අංශයේ නිලධාරීන්</p>
+          <p class="section-desc">නිලධාරියෙකුගේ තොරතුරු බලන්න ක්ලික් කරන්න.</p>
         </div>
-
         <div id="staff-list" class="grid grid-3 mt-4">
           <p class="loading-placeholder">තොරතුරු ලබාගනිමින් පවතී...</p>
         </div>
@@ -255,7 +377,6 @@
           <h2 class="section-title">බාගත කිරීම්</h2>
           <p class="section-desc">අයදුම්පත්, චක්‍රලේඛ සහ වෙනත් ලේඛන</p>
         </div>
-
         <div id="downloads-list" class="downloads-list mt-4">
           <p class="loading-placeholder">ලේඛන ලබාගනිමින් පවතී...</p>
         </div>
@@ -268,9 +389,8 @@
         <div class="section-header">
           <span class="subtitle-badge">අපගේ මතකයන්</span>
           <h2 class="section-title">ඡායාරූප ගැලරිය</h2>
-          <p class="section-desc">සමෘද්ධි සංවර්ධන වැඩසටහන් සහ ක්‍රියාකාරකම්</p>
+          <p class="section-desc">ඡායාරූපයක් ක්ලික් කර විශාලව බලන්න.</p>
         </div>
-
         <div id="gallery-list" class="grid grid-3 mt-4">
           <p class="loading-placeholder">ඡායාරූප ලබාගනිමින් පවතී...</p>
         </div>
@@ -319,11 +439,8 @@
             <iframe
               title="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය"
               src="https://maps.google.com/maps?q=6.045330393940409,80.56383637498902&z=16&output=embed"
-              width="100%"
-              height="300"
-              style="border:0"
-              loading="lazy"
-              allowfullscreen>
+              width="100%" height="300" style="border:0"
+              loading="lazy" allowfullscreen>
             </iframe>
           </div>
         </div>
@@ -372,15 +489,25 @@
     </div>
   </footer>
 
-  <!-- FIREBASE PUBLIC CONTENT + PAGE INTERACTIONS -->
+  <!-- REUSABLE DETAIL POPUP -->
+  <div class="detail-modal" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="detail-box">
+      <button class="detail-close" id="detail-close" aria-label="වසන්න">×</button>
+      <h2 id="detail-title">විස්තර</h2>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- FIREBASE AND PAGE INTERACTIONS -->
   <script type="module">
     import { db } from "./firebase-config.js";
     import {
       collection,
-      onSnapshot
+      onSnapshot,
+      getDocs
     } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-    // Mobile navigation
+    // MOBILE MENU
     const menuToggle = document.getElementById("menu-toggle");
     const navigation = document.getElementById("primary-navigation");
 
@@ -396,7 +523,7 @@
       });
     });
 
-    // Hero slider
+    // SLIDER
     const slides = [...document.querySelectorAll(".hero-slide")];
     const dots = [...document.querySelectorAll(".slider-dot")];
     let currentSlide = 0;
@@ -404,16 +531,9 @@
 
     function showSlide(index) {
       if (!slides.length) return;
-
       currentSlide = (index + slides.length) % slides.length;
-
-      slides.forEach((slide, i) => {
-        slide.classList.toggle("active", i === currentSlide);
-      });
-
-      dots.forEach((dot, i) => {
-        dot.classList.toggle("active", i === currentSlide);
-      });
+      slides.forEach((slide, i) => slide.classList.toggle("active", i === currentSlide));
+      dots.forEach((dot, i) => dot.classList.toggle("active", i === currentSlide));
     }
 
     function startSlider() {
@@ -441,7 +561,43 @@
     showSlide(0);
     startSlider();
 
-    // Safe text helper
+    // POPUP HELPERS
+    const modal = document.getElementById("detail-modal");
+    const detailTitle = document.getElementById("detail-title");
+    const detailContent = document.getElementById("detail-content");
+
+    function openDetails(title, content) {
+      detailTitle.textContent = title;
+      detailContent.replaceChildren();
+
+      if (typeof content === "string") {
+        const p = document.createElement("p");
+        p.textContent = content;
+        detailContent.appendChild(p);
+      } else if (content instanceof Node) {
+        detailContent.appendChild(content);
+      }
+
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("detail-close").focus();
+    }
+
+    function closeDetails() {
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("detail-close").addEventListener("click", closeDetails);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeDetails();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeDetails();
+    });
+
     function addText(parent, tag, value, className = "") {
       const element = document.createElement(tag);
       element.textContent = value || "";
@@ -450,7 +606,114 @@
       return element;
     }
 
-    // Firebase News
+    function safeExternalUrl(value) {
+      try {
+        const url = new URL(String(value || ""));
+        return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function addEntry(parent, title, description, linkUrl = "") {
+      const entry = document.createElement("div");
+      entry.className = "detail-entry";
+      addText(entry, "h3", title);
+      if (description) addText(entry, "p", description);
+
+      const safeLink = safeExternalUrl(linkUrl);
+      if (safeLink) {
+        const link = document.createElement("a");
+        link.href = safeLink;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "විස්තර / ගොනුව විවෘත කරන්න";
+        entry.appendChild(link);
+      }
+
+      parent.appendChild(entry);
+    }
+
+    // ORGANIZATION SUBJECTS
+    const subjectNames = {
+      projects: "ව්‍යාපෘති",
+      institutions: "ආයතන",
+      accounts: "ගිණුම්",
+      prajamula: "ප්‍රජාමූල",
+      sales: "අලෙවි",
+      socialDevelopment: "සමාජ සංවර්ධන",
+      banks: "බැංකු"
+    };
+
+    async function openSubject(subject, bankName = "") {
+      const title = subjectNames[subject] || "අංශයේ තොරතුරු";
+      openDetails(bankName || title, "දත්ත ලබාගනිමින් පවතී...");
+
+      try {
+        const snapshot = await getDocs(collection(db, subject));
+        const content = document.createElement("div");
+
+        let found = 0;
+
+        snapshot.forEach(item => {
+          const data = item.data();
+          const itemTitle = data.title || data.name || data.caption || "තොරතුරු";
+          const description = data.description || data.content ||
+            data.excerpt || data.designation || data.position || "";
+
+          if (bankName && subject === "banks") {
+            const searchable = String(itemTitle).toLowerCase();
+            if (!searchable.includes(bankName.toLowerCase().replace(" ප්‍රජාමූල බැංකුව", ""))) {
+              return;
+            }
+          }
+
+          addEntry(content, itemTitle, description, data.url || data.fileUrl || data.link);
+          found++;
+        });
+
+        if (!found) {
+          addText(content, "p", "මෙම අංශය සඳහා දැනට ප්‍රසිද්ධ කිරීමට තොරතුරු ඇතුළත් කර නොමැත.");
+        }
+
+        openDetails(bankName || title, content);
+      } catch (error) {
+        console.error("Subject loading error:", error);
+        openDetails(title, "තොරතුරු ලබාගැනීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.");
+      }
+    }
+
+    document.querySelectorAll("[data-subject]").forEach(button => {
+      button.addEventListener("click", () => {
+        const subject = button.dataset.subject;
+
+        if (subject === "headOffice" || subject === "mahaSangamaya") {
+          const branchTitle = button.dataset.title;
+          const content = document.createElement("div");
+          addText(content, "p", "මෙම ආයතනික කොටසට අදාළ විෂයයන් පහතින් තෝරන්න.");
+
+          const names = Object.entries(subjectNames);
+          names.forEach(([key, name]) => {
+            const row = document.createElement("div");
+            row.className = "detail-entry";
+            const link = document.createElement("button");
+            link.type = "button";
+            link.className = "primary-button";
+            link.textContent = name;
+            link.addEventListener("click", () => openSubject(key));
+            row.appendChild(link);
+            content.appendChild(row);
+          });
+
+          openDetails(branchTitle, content);
+          return;
+        }
+
+        openSubject(subject, button.dataset.bank || "");
+      });
+    });
+
+    // NEWS
     const newsList = document.getElementById("news-list");
 
     onSnapshot(collection(db, "news"), snapshot => {
@@ -465,10 +728,29 @@
         const data = item.data();
         const card = document.createElement("article");
         card.className = "card news-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", (data.title || "පුවත") + " කියවන්න");
 
         addText(card, "span", data.date || "", "news-date");
         addText(card, "h3", data.title || "පුවත", "news-title");
         addText(card, "p", data.description || data.excerpt || data.content || "", "news-excerpt");
+        addText(card, "span", "සම්පූර්ණ පුවත කියවන්න →", "click-hint");
+
+        const showNews = () => {
+          const content = document.createElement("div");
+          if (data.date) addText(content, "p", "දිනය: " + data.date);
+          addText(content, "p", data.content || data.description || data.excerpt || "විස්තර ඇතුළත් කර නොමැත.");
+          openDetails(data.title || "පුවත", content);
+        };
+
+        card.addEventListener("click", showNews);
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            showNews();
+          }
+        });
 
         newsList.appendChild(card);
       });
@@ -477,7 +759,7 @@
       console.error("News loading error:", error);
     });
 
-    // Firebase Downloads
+    // DOWNLOADS
     const downloadsList = document.getElementById("downloads-list");
 
     onSnapshot(collection(db, "downloads"), snapshot => {
@@ -494,19 +776,19 @@
         card.className = "card download-card";
 
         addText(card, "h3", data.title || data.name || "ලේඛනය");
-        const description = data.description || "";
+        if (data.description) addText(card, "p", data.description);
 
-        if (description) addText(card, "p", description);
+        const fileUrl = safeExternalUrl(data.url || data.fileUrl || data.link);
 
-        const fileUrl = data.url || data.fileUrl || data.link;
-
-        if (fileUrl && /^https?:\/\//i.test(fileUrl)) {
+        if (fileUrl) {
           const link = document.createElement("a");
           link.href = fileUrl;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = "ලේඛනය බාගත කරන්න";
+          link.textContent = "ලේඛනය විවෘත කරන්න / බාගත කරන්න";
           card.appendChild(link);
+        } else {
+          addText(card, "p", "බාගත කිරීමේ සබැඳිය තවම ඇතුළත් කර නැත.");
         }
 
         downloadsList.appendChild(card);
@@ -516,7 +798,7 @@
       console.error("Downloads loading error:", error);
     });
 
-    // Firebase Staff
+    // STAFF
     const staffList = document.getElementById("staff-list");
 
     onSnapshot(collection(db, "staff"), snapshot => {
@@ -531,10 +813,12 @@
         const data = item.data();
         const card = document.createElement("article");
         card.className = "card staff-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
 
-        const photoUrl = data.photo || data.image;
+        const photoUrl = safeExternalUrl(data.photo || data.image);
 
-        if (photoUrl && /^https?:\/\//i.test(photoUrl)) {
+        if (photoUrl) {
           const image = document.createElement("img");
           image.src = photoUrl;
           image.alt = data.name || "නිලධාරී ඡායාරූපය";
@@ -544,7 +828,20 @@
 
         addText(card, "h3", data.name || "නිලධාරී නම");
         addText(card, "p", data.designation || data.position || "");
-        if (data.phone) addText(card, "p", "දුරකථන: " + data.phone);
+        addText(card, "span", "තොරතුරු බලන්න →", "click-hint");
+
+        const showStaff = () => {
+          const content = document.createElement("div");
+          if (data.designation || data.position) addEntry(content, "තනතුර", data.designation || data.position);
+          if (data.phone) addEntry(content, "දුරකථනය", data.phone);
+          if (data.email) addEntry(content, "විද්‍යුත් තැපෑල", data.email);
+          openDetails(data.name || "නිලධාරී තොරතුරු", content);
+        };
+
+        card.addEventListener("click", showStaff);
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter") showStaff();
+        });
 
         staffList.appendChild(card);
       });
@@ -553,7 +850,7 @@
       console.error("Staff loading error:", error);
     });
 
-    // Firebase Gallery
+    // GALLERY
     const galleryList = document.getElementById("gallery-list");
 
     onSnapshot(collection(db, "gallery"), snapshot => {
@@ -568,10 +865,12 @@
         const data = item.data();
         const card = document.createElement("article");
         card.className = "card gallery-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
 
-        const imageUrl = data.image || data.photo || data.url;
+        const imageUrl = safeExternalUrl(data.image || data.photo || data.url);
 
-        if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
+        if (imageUrl) {
           const image = document.createElement("img");
           image.src = imageUrl;
           image.alt = data.caption || "සමෘද්ධි වැඩසටහන";
@@ -580,6 +879,33 @@
         }
 
         addText(card, "p", data.caption || data.title || "");
+        addText(card, "span", "විශාලව බලන්න →", "click-hint");
+
+        const showImage = () => {
+          const content = document.createElement("div");
+
+          if (imageUrl) {
+            const image = document.createElement("img");
+            image.src = imageUrl;
+            image.alt = data.caption || "ගැලරි ඡායාරූපය";
+            image.style.width = "100%";
+            image.style.height = "auto";
+            image.style.borderRadius = "10px";
+            content.appendChild(image);
+          }
+
+          if (data.caption || data.title) {
+            addText(content, "p", data.caption || data.title);
+          }
+
+          openDetails("ඡායාරූප ගැලරිය", content);
+        };
+
+        card.addEventListener("click", showImage);
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter") showImage();
+        });
+
         galleryList.appendChild(card);
       });
     }, error => {
@@ -587,6 +913,7 @@
       console.error("Gallery loading error:", error);
     });
   </script>
+
   <!-- LIVE WEBSITE SETTINGS -->
   <script type="module" src="site-settings.js"></script>
 </body>
