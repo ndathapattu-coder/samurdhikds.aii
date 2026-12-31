@@ -1,4 +1,4 @@
-```javascript
+
 /* =====================================================
    SAMURDHI KAMBURUPITIYA
    Compact Language / Dark Mode / Admin Controls
@@ -364,4 +364,4 @@
   changeLanguage(savedLanguage);
 
 })();
-```
+
