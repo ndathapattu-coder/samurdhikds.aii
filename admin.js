@@ -1,3 +1,4 @@
+
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -135,6 +136,186 @@ function subjectTitle(key) {
 }
 
 /* =========================================
+   SINHALA VOICE TYPING
+   ========================================= */
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let activeRecognition = null;
+let activeMicButton = null;
+
+function stopVoiceTyping() {
+  if (activeRecognition) {
+    try {
+      activeRecognition.stop();
+    } catch (error) {
+      console.log("Voice stop:", error);
+    }
+  }
+}
+
+function startVoiceTyping(field, button) {
+  if (!SpeechRecognition) {
+    showMessage(
+      "මෙම Browser එකේ Voice Typing පහසුකම නැහැ. Android Chrome භාවිතා කරන්න.",
+      true
+    );
+    return;
+  }
+
+  if (activeRecognition) {
+    if (activeMicButton === button) {
+      stopVoiceTyping();
+      return;
+    }
+    stopVoiceTyping();
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "si-LK";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  activeRecognition = recognition;
+  activeMicButton = button;
+
+  button.classList.add("voice-recording");
+  button.textContent = "⏹ නවත්වන්න";
+  button.setAttribute("aria-label", "හඬ පටිගත කිරීම නවත්වන්න");
+
+  showMessage("🎙️ දැන් සිංහලෙන් කතා කරන්න...");
+
+  recognition.onresult = event => {
+    const transcript = event.results?.[0]?.[0]?.transcript || "";
+
+    if (transcript.trim()) {
+      const existing = field.value.trim();
+      field.value = existing
+        ? existing + " " + transcript.trim()
+        : transcript.trim();
+
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+
+      showMessage("හඬින් ඇතුළත් කළ වචන සාර්ථකයි.");
+    }
+  };
+
+  recognition.onerror = event => {
+    console.error("Voice typing error:", event.error);
+
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      showMessage(
+        "Microphone අවසරය ලබා දෙන්න. Browser Settings තුළ Microphone Allow කරන්න.",
+        true
+      );
+    } else if (event.error === "no-speech") {
+      showMessage("හඬක් හඳුනාගත්තේ නැහැ. නැවත උත්සාහ කරන්න.", true);
+    } else if (event.error === "network") {
+      showMessage("Voice Typing සඳහා Internet සම්බන්ධතාවය පරීක්ෂා කරන්න.", true);
+    } else {
+      showMessage("Voice Typing ක්‍රියාත්මක නොවුණා. නැවත උත්සාහ කරන්න.", true);
+    }
+  };
+
+  recognition.onend = () => {
+    button.classList.remove("voice-recording");
+    button.textContent = "🎙️ කතා කරන්න";
+    button.setAttribute("aria-label", "සිංහලෙන් කතා කර දත්ත ඇතුළත් කරන්න");
+
+    if (activeRecognition === recognition) {
+      activeRecognition = null;
+      activeMicButton = null;
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error(error);
+    button.classList.remove("voice-recording");
+    button.textContent = "🎙️ කතා කරන්න";
+    activeRecognition = null;
+    activeMicButton = null;
+    showMessage("Microphone ආරම්භ කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.", true);
+  }
+}
+
+/* =========================================
+   ADD VOICE BUTTONS TO TEXT FIELDS
+   ========================================= */
+
+function enhanceVoiceInputs(root) {
+  if (!root) return;
+
+  const fields = root.querySelectorAll(
+    ".admin-field input:not([type]), " +
+    ".admin-field input[type='text'], " +
+    ".admin-field textarea, " +
+    ".admin-category-row input:not([type]), " +
+    ".admin-category-row input[type='text']"
+  );
+
+  fields.forEach(field => {
+    if (field.dataset.voiceEnabled === "true") return;
+
+    if (
+      field.type === "email" ||
+      field.type === "url" ||
+      field.type === "tel" ||
+      field.type === "date" ||
+      field.type === "number" ||
+      field.type === "hidden" ||
+      field.type === "password"
+    ) return;
+
+    field.dataset.voiceEnabled = "true";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "voice-field-wrap";
+
+    field.parentNode.insertBefore(wrapper, field);
+    wrapper.appendChild(field);
+
+    const micButton = document.createElement("button");
+    micButton.type = "button";
+    micButton.className = "voice-input-button";
+    micButton.textContent = "🎙️ කතා කරන්න";
+    micButton.title = "සිංහලෙන් කතා කර දත්ත ඇතුළත් කරන්න";
+    micButton.setAttribute(
+      "aria-label",
+      "සිංහලෙන් කතා කර දත්ත ඇතුළත් කරන්න"
+    );
+
+    micButton.addEventListener("click", () => {
+      startVoiceTyping(field, micButton);
+    });
+
+    wrapper.appendChild(micButton);
+  });
+}
+
+function setupVoiceTyping(root) {
+  if (!root || root.dataset.voiceObserver === "true") return;
+
+  root.dataset.voiceObserver = "true";
+
+  enhanceVoiceInputs(root);
+
+  const observer = new MutationObserver(() => {
+    enhanceVoiceInputs(root);
+  });
+
+  observer.observe(root, {
+    childList: true,
+    subtree: true
+  });
+}
+
+/* =========================================
    SINHALA FONT AND DASHBOARD STYLE
    ========================================= */
 
@@ -156,6 +337,13 @@ function addDashboardStyles() {
   style.textContent = `
     body, button, input, textarea, select {
       font-family: "Noto Sans Sinhala", Arial, sans-serif !important;
+    }
+
+    /* Iskoola Potha ප්‍රමුඛ සිංහල දත්ත ඇතුළත් කිරීම */
+    .admin-field input:not([type="date"]),
+    .admin-field textarea,
+    .admin-category-row input {
+      font-family: "Iskoola Potha", "Noto Sans Sinhala", sans-serif !important;
     }
 
     .admin-layout {
@@ -261,6 +449,51 @@ function addDashboardStyles() {
       resize:vertical;
     }
 
+    /* Voice Typing field layout */
+    .voice-field-wrap {
+      display:flex;
+      align-items:stretch;
+      gap:7px;
+      width:100%;
+      min-width:0;
+    }
+
+    .voice-field-wrap input,
+    .voice-field-wrap textarea {
+      flex:1;
+      min-width:0;
+    }
+
+    .voice-input-button {
+      flex:0 0 auto;
+      align-self:stretch;
+      border:1px solid #b8d8c4;
+      border-radius:8px;
+      padding:8px 10px;
+      background:#e8f5ed;
+      color:#145c36;
+      font-size:12px;
+      font-weight:600;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+
+    .voice-input-button:hover {
+      background:#d5eddf;
+    }
+
+    .voice-input-button.voice-recording {
+      background:#b42318;
+      color:white;
+      border-color:#b42318;
+      animation:voicePulse 1.2s infinite;
+    }
+
+    @keyframes voicePulse {
+      0%,100% { opacity:1; }
+      50% { opacity:.65; }
+    }
+
     .admin-form-card,
     .admin-category-card {
       background:#f7faf7;
@@ -357,6 +590,17 @@ function addDashboardStyles() {
       gap:10px;
     }
 
+    @media(max-width:600px) {
+      .voice-field-wrap {
+        flex-wrap:wrap;
+      }
+
+      .voice-input-button {
+        min-height:42px;
+        width:100%;
+      }
+    }
+
     @media(max-width:800px) {
       .admin-layout { grid-template-columns:1fr; }
       .admin-sidebar { position:static; }
@@ -376,6 +620,7 @@ function buildDashboard() {
   addDashboardStyles();
 
   const main = document.querySelector(".admin-main");
+
   if (!main) {
     showMessage("admin.html තුළ .admin-main කොටස හමු වුණේ නැහැ.", true);
     return;
@@ -436,6 +681,8 @@ function buildDashboard() {
       openSection(button.dataset.section);
     });
   });
+
+  setupVoiceTyping(main);
 }
 
 /* =========================================
@@ -740,7 +987,6 @@ async function saveSubject(event, key) {
   optionalFields.forEach(field => {
     const value = String(formData.get(field.name) || "").trim();
 
-    // හිස් අමතර ක්ෂේත්‍ර Firestore වෙත යවන්නේ නැහැ.
     if (value) data[field.name] = value;
   });
 
@@ -906,7 +1152,6 @@ function renderCategoryManager(key) {
       if (!isSuperAdmin()) return;
 
       const categoryId = button.dataset.deleteCategory;
-
       const used = savedData[key].some(item => item.subcategoryId === categoryId);
 
       if (used) {
@@ -1035,9 +1280,9 @@ async function savePublicItem(event, key) {
     if (value || field.required) data[field.name] = value;
   });
 
-  // පරණ වෙබ් අඩවියේ දත්ත ව්‍යුහය සමඟ ගැළපීම.
   if (key === "staff") data.position = data.designation || "";
   if (key === "downloads") data.title = data.name || "";
+
   if (key === "gallery") {
     data.title = data.caption || "";
     data.imageUrl = data.image || "";
@@ -1081,12 +1326,15 @@ function editPublicItem(key, id) {
     if (key === "staff" && field.name === "designation") {
       value = item.designation || item.position || "";
     }
+
     if (key === "downloads" && field.name === "name") {
       value = item.name || item.title || "";
     }
+
     if (key === "gallery" && field.name === "caption") {
       value = item.caption || item.title || "";
     }
+
     if (key === "gallery" && field.name === "image") {
       value = item.image || item.imageUrl || "";
     }
@@ -1218,6 +1466,7 @@ const logoutButton = document.getElementById("logout-button");
 if (logoutButton) {
   logoutButton.addEventListener("click", async () => {
     try {
+      stopVoiceTyping();
       await signOut(auth);
       window.location.replace("login.html");
     } catch (error) {
