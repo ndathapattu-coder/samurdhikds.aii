@@ -1884,3 +1884,97 @@ textarea:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+/* =========================================
+   SAMURDHI OFFICIAL GREEN HEADER THEME
+   ========================================= */
+
+.main-header {
+    background: linear-gradient(
+        110deg,
+        #064b2c 0%,
+        #087443 55%,
+        #0b6339 100%
+    ) !important;
+    border-bottom: 4px solid #e6b84a !important;
+    box-shadow: 0 5px 18px rgba(0, 50, 25, 0.22);
+}
+
+.main-header .header-container {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.main-header .portal-title {
+    color: #ffffff !important;
+    font-weight: 800;
+}
+
+.main-header .portal-subtitle {
+    color: #e5f5e9 !important;
+}
+
+.main-header .nav-menu a {
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.main-header .nav-menu a:hover,
+.main-header .nav-menu a.active {
+    color: #ffdc83 !important;
+}
+
+.main-header .nav-menu a::after {
+    background-color: #f4c65e !important;
+}
+
+.main-header .mobile-nav-toggle {
+    color: #ffffff !important;
+}
+
+.main-header .hamburger-bar,
+.main-header .hamburger-bar::before,
+.main-header .hamburger-bar::after {
+    background-color: #ffffff;
+}
+
+/* Logo appearance */
+.main-header .branding img {
+    max-height: 62px;
+    width: auto;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 4px;
+    border-radius: 9px;
+}
+
+/* Mobile navigation */
+@media (max-width: 900px) {
+    .main-header .nav-menu {
+        background: #075c37 !important;
+        border-top: 2px solid #e6b84a;
+    }
+
+    .main-header .nav-menu a {
+        color: #ffffff !important;
+    }
+}
+
+@media (max-width: 650px) {
+    .main-header .header-container {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .main-header .branding img {
+        max-height: 48px;
+    }
+
+    .main-header .portal-title {
+        font-size: 1.05rem;
+    }
+
+    .main-header .portal-subtitle {
+        font-size: 0.72rem;
+    }
+}
