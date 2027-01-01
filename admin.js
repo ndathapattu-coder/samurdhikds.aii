@@ -1,4 +1,3 @@
-
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -18,9 +17,9 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-// ======================================
-// 1. USER PERMISSIONS
-// ======================================
+/* =========================================
+   SAMURDHI KAMBURUPITIYA ADMIN
+   ========================================= */
 
 const ADMIN_UID = "FAjdCLTXxPhUVcFI9g4hvtW39mR2";
 const ADMIN_EMAIL = "ndathapattu@gmail.com";
@@ -28,103 +27,26 @@ const ADMIN_EMAIL = "ndathapattu@gmail.com";
 const OFFICER_UID = "kveRSr0Z3RO0JFouP5xXAhofNf83";
 const OFFICER_EMAIL = "samurdhikambu@gmail.com";
 
-let currentRole = null;
+let currentRole = "";
+let currentUser = null;
+let activeSection = "projects";
+let activeCategory = "all";
 
-const savedData = {};
+const subjectNames = {
+  projects: "ව්‍යාපෘති",
+  institutions: "ආයතන",
+  accounts: "ගිණුම්",
+  prajamula: "ප්‍රජාමූල",
+  sales: "අලෙවි",
+  socialDevelopment: "සමාජ සංවර්ධන",
+  banks: "බැංකු"
+};
 
-// ======================================
-// 2. COLLECTION CONFIGURATION
-// ======================================
+const subjectKeys = Object.keys(subjectNames);
 
-const collections = {
-  projects: {
-    title: "ව්‍යාපෘති",
-    icon: "📊",
-    description: "ව්‍යාපෘති තොරතුරු කළමනාකරණය",
-    fields: [
-      { name: "title", label: "ව්‍යාපෘතියේ නම", required: true },
-      { name: "description", label: "විස්තරය", type: "textarea" },
-      { name: "date", label: "දිනය", type: "date" },
-      { name: "status", label: "තත්ත්වය" }
-    ]
-  },
-
-  institutions: {
-    title: "ආයතන",
-    icon: "🏢",
-    description: "ආයතන සම්බන්ධ තොරතුරු",
-    fields: [
-      { name: "title", label: "ආයතනයේ නම", required: true },
-      { name: "description", label: "විස්තරය", type: "textarea" },
-      { name: "officer", label: "භාර නිලධාරියා" },
-      { name: "phone", label: "දුරකථන අංකය" }
-    ]
-  },
-
-  accounts: {
-    title: "ගිණුම්",
-    icon: "📒",
-    description: "ගිණුම් අංශයේ තොරතුරු",
-    fields: [
-      { name: "title", label: "මාතෘකාව", required: true },
-      { name: "description", label: "විස්තරය", type: "textarea" },
-      { name: "date", label: "දිනය", type: "date" },
-      { name: "reference", label: "යොමු අංකය" }
-    ]
-  },
-
-  prajamula: {
-    title: "ප්‍රජාමූල",
-    icon: "🤝",
-    description: "ප්‍රජාමූල අංශයේ තොරතුරු",
-    fields: [
-      { name: "title", label: "මාතෘකාව", required: true },
-      { name: "description", label: "විස්තරය", type: "textarea" },
-      { name: "date", label: "දිනය", type: "date" },
-      { name: "location", label: "ස්ථානය" }
-    ]
-  },
-
-  sales: {
-    title: "අලෙවි",
-    icon: "🛒",
-    description: "අලෙවි අංශයේ තොරතුරු",
-    fields: [
-      { name: "title", label: "මාතෘකාව", required: true },
-      { name: "description", label: "විස්තරය", type: "textarea" },
-      { name: "date", label: "දිනය", type: "date" },
-      { name: "amount", label: "මුදල" }
-    ]
-  },
-
-  socialDevelopment: {
-    title: "සමාජ සංවර්ධන",
-    icon: "🌱",
-    description: "සමාජ සංවර්ධන අංශයේ තොරතුරු",
-    fields: [
-      { name: "title", label: "වැඩසටහනේ නම", required: true },
-      { name: "description", label: "විස්තරය", type: "textarea" },
-      { name: "date", label: "දිනය", type: "date" },
-      { name: "location", label: "ස්ථානය" }
-    ]
-  },
-
-  banks: {
-    title: "බැංකු",
-    icon: "🏦",
-    description: "ප්‍රජාමූල බැංකු තොරතුරු",
-    fields: [
-      { name: "title", label: "බැංකුවේ නම", required: true },
-      { name: "description", label: "විස්තරය", type: "textarea" },
-      { name: "phone", label: "දුරකථන අංකය" },
-      { name: "address", label: "ලිපිනය" }
-    ]
-  },
-
+const publicCollections = {
   news: {
     title: "පුවත්",
-    icon: "📰",
-    description: "වෙබ් අඩවියේ පුවත් කළමනාකරණය",
     fields: [
       { name: "title", label: "පුවත් මාතෘකාව", required: true },
       { name: "category", label: "වර්ගය" },
@@ -133,1063 +55,1216 @@ const collections = {
       { name: "content", label: "සම්පූර්ණ විස්තරය", type: "textarea" }
     ]
   },
-
   staff: {
     title: "නිලධාරීන්",
-    icon: "👥",
-    description: "නිලධාරී තොරතුරු කළමනාකරණය",
     fields: [
       { name: "name", label: "නම", required: true },
       { name: "designation", label: "තනතුර" },
       { name: "phone", label: "දුරකථන අංකය" },
       { name: "email", label: "Email" },
-      { name: "photo", label: "ඡායාරූප URL" }
+      { name: "photo", label: "ඡායාරූප URL", type: "url" }
     ]
   },
-
   downloads: {
-    title: "ලේඛන",
-    icon: "📁",
-    description: "බාගත කිරීමට ලබාදෙන ලේඛන",
+    title: "බාගත කිරීම්",
     fields: [
       { name: "name", label: "ලේඛනයේ නම", required: true },
       { name: "type", label: "ලේඛන වර්ගය" },
       { name: "date", label: "දිනය", type: "date" },
-      { name: "url", label: "බාගත කිරීමේ URL", type: "url", required: true }
+      { name: "url", label: "බාගත කිරීමේ URL", type: "url" }
     ]
   },
-
   gallery: {
-    title: "ඡායාරූප",
-    icon: "🖼️",
-    description: "ඡායාරූප ගැලරිය කළමනාකරණය",
+    title: "ඡායාරූප ගැලරිය",
     fields: [
       { name: "caption", label: "ඡායාරූප විස්තරය", required: true },
-      { name: "image", label: "ඡායාරූප URL", type: "url", required: true }
+      { name: "image", label: "ඡායාරූප URL", type: "url" }
     ]
   }
 };
 
-// ======================================
-// 3. WEBSITE SETTINGS - SUPER ADMIN ONLY
-// ======================================
-
-const settingFields = [
-  { name: "siteTitle", label: "වෙබ් අඩවියේ නම" },
-  { name: "slider1", label: "Slider පළමු ඡායාරූප URL", type: "url" },
-  { name: "slider2", label: "Slider දෙවන ඡායාරූප URL", type: "url" },
-  { name: "slider3", label: "Slider තෙවන ඡායාරූප URL", type: "url" },
-  { name: "homeTitle", label: "මුල් පිටුවේ ප්‍රධාන මාතෘකාව" },
-  { name: "homeDescription", label: "මුල් පිටුවේ විස්තරය", type: "textarea" },
-  { name: "phone", label: "දුරකථන අංකය" },
-  { name: "email", label: "Email ලිපිනය" },
+const optionalFields = [
+  { name: "recordId", label: "හැඳුනුම් අංකය / යොමු අංකය" },
+  { name: "date", label: "දිනය", type: "date" },
+  { name: "officer", label: "අදාළ නිලධාරියා" },
+  { name: "phone", label: "දුරකථන අංකය", type: "tel" },
+  { name: "email", label: "Email", type: "email" },
   { name: "address", label: "ලිපිනය" },
-  { name: "vision", label: "දැක්ම", type: "textarea" },
-  { name: "mission", label: "මෙහෙවර", type: "textarea" },
-  { name: "facebook", label: "Facebook URL", type: "url" },
-  { name: "youtube", label: "YouTube URL", type: "url" },
-  { name: "mapUrl", label: "Google Map URL", type: "url" },
-  { name: "themeColor", label: "ප්‍රධාන වර්ණය (උදා: #147a3d)" }
+  { name: "imageUrl", label: "රූපයේ URL", type: "url" },
+  { name: "attachmentUrl", label: "ගොනුව / ඇමුණුමේ URL", type: "url" },
+  { name: "attachmentName", label: "ඇමුණුමේ නම" },
+  { name: "linkUrl", label: "වෙබ් ලින්ක් එක", type: "url" },
+  { name: "notes", label: "වෙනත් සටහන්", type: "textarea" }
 ];
 
-// ======================================
-// 4. DESIGN
-// ======================================
+const savedData = {};
+const categoryData = {};
 
-const style = document.createElement("style");
+[...subjectKeys, ...Object.keys(publicCollections)].forEach(key => {
+  savedData[key] = [];
+});
 
-style.textContent = `
-:root {
-  --green:#147a3d;
-  --dark:#09552b;
-  --light:#eaf6ee;
-  --page:#f5f8f5;
-  --border:#e3ebe5;
-  --text:#26372c;
-  --muted:#748078;
-}
-
-body {
-  margin:0;
-  background:var(--page);
-  color:var(--text);
-  font-family:Arial,"Noto Sans Sinhala",sans-serif;
-}
-
-.admin-header {
-  background:linear-gradient(120deg,#09552b,#16834b);
-  color:white;
-  padding:22px 30px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:12px;
-}
-
-.admin-header h1 { margin:0; font-size:23px; }
-.admin-header p { margin:4px 0; }
-
-#logout-button {
-  background:white;
-  color:var(--dark);
-  border:0;
-  border-radius:8px;
-  padding:11px 18px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.admin-main {
-  max-width:1500px;
-  margin:auto;
-  padding:24px;
-}
-
-.dashboard-layout {
-  display:grid;
-  grid-template-columns:245px minmax(0,1fr);
-  gap:20px;
-  align-items:start;
-}
-
-.dashboard-sidebar {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:15px 10px;
-  position:sticky;
-  top:12px;
-}
-
-.sidebar-heading {
-  color:var(--green);
-  font-weight:bold;
-  padding:10px;
-  font-size:14px;
-}
-
-.sidebar-link {
-  display:block;
-  text-decoration:none;
-  color:#526258;
-  padding:12px;
-  border-radius:8px;
-  margin:3px 0;
-  font-size:14px;
-  font-weight:600;
-  cursor:pointer;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-  background:var(--light);
-  color:var(--dark);
-}
-
-.dashboard-content { min-width:0; }
-
-.admin-welcome,
-.account-card,
-.admin-section,
-.overview-card,
-.stat-card {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:20px;
-  margin-bottom:18px;
-  box-shadow:0 4px 15px #123c2010;
-}
-
-.admin-welcome h2 { color:var(--dark); margin-top:0; }
-.admin-welcome p { color:var(--muted); }
-
-.account-card {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  background:#f0f8f2;
-}
-
-.account-card strong { display:block; margin-bottom:6px; }
-.account-card small { color:var(--muted); }
-
-.role-label {
-  background:#d8efdf;
-  color:var(--dark);
-  padding:8px 13px;
-  border-radius:20px;
-  font-size:12px;
-  font-weight:bold;
-}
-
-#admin-message {
-  padding:13px 16px;
-  background:white;
-  border:1px solid var(--border);
-  border-left:4px solid var(--green);
-  border-radius:8px;
-  margin-bottom:18px;
-  font-size:14px;
-}
-
-.page-section { display:none; }
-.page-section.active { display:block; }
-
-.section-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:18px;
-}
-
-.section-top h2 { margin:0 0 7px; color:var(--dark); }
-.section-top p { margin:0; color:var(--muted); font-size:13px; }
-
-.primary-button,
-.save-button {
-  background:var(--green);
-  color:white;
-  border:0;
-  border-radius:8px;
-  padding:11px 16px;
-  cursor:pointer;
-  font-weight:bold;
-}
-
-.primary-button:hover,
-.save-button:hover { background:var(--dark); }
-
-.secondary-button {
-  background:#edf2ee;
-  color:#405449;
-  border:0;
-  border-radius:8px;
-  padding:11px 16px;
-  cursor:pointer;
-}
-
-.admin-form {
-  display:none;
-  background:#f7fbf8;
-  border:1px solid #dcebe0;
-  border-radius:11px;
-  padding:18px;
-  margin:18px 0;
-}
-
-.admin-form.open { display:block; }
-
-.admin-form label {
-  display:block;
-  font-size:13px;
-  font-weight:bold;
-  margin:13px 0 7px;
-  color:#365443;
-}
-
-.admin-form input,
-.admin-form textarea {
-  width:100%;
-  box-sizing:border-box;
-  border:1px solid #d5e2d9;
-  border-radius:8px;
-  background:white;
-  padding:12px;
-  font:inherit;
-}
-
-.admin-form textarea { min-height:100px; resize:vertical; }
-
-.form-actions,
-.item-actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-top:15px;
-}
-
-.admin-items {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-  margin-top:18px;
-}
-
-.admin-item {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:16px;
-  min-width:0;
-}
-
-.admin-item h3 {
-  margin:0 0 8px;
-  color:var(--dark);
-  font-size:15px;
-  overflow-wrap:anywhere;
-}
-
-.admin-item p {
-  color:var(--muted);
-  font-size:13px;
-  overflow-wrap:anywhere;
-}
-
-.edit-button,
-.delete-button {
-  border:0;
-  border-radius:7px;
-  padding:9px 12px;
-  cursor:pointer;
-}
-
-.edit-button { background:#e7f3eb; color:#126b3a; }
-.delete-button { background:#fff0ef; color:#b42318; }
-
-.empty-message {
-  background:#f7faf8;
-  color:var(--muted);
-  padding:17px;
-  border-radius:8px;
-  font-size:13px;
-}
-
-.stats-grid {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-}
-
-.stat-number {
-  font-size:27px;
-  color:var(--dark);
-  font-weight:bold;
-}
-
-.stat-label { color:var(--muted); font-size:13px; }
-
-.overview-title { color:var(--dark); }
-
-.chart-row {
-  display:grid;
-  grid-template-columns:110px 1fr 30px;
-  gap:9px;
-  align-items:center;
-  margin:13px 0;
-  font-size:12px;
-}
-
-.chart-track {
-  background:#edf3ee;
-  height:10px;
-  border-radius:20px;
-  overflow:hidden;
-}
-
-.chart-fill {
-  height:100%;
-  background:linear-gradient(90deg,#16834b,#77c98d);
-}
-
-.overview-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
-}
-
-.recent-item {
-  padding:10px 0;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-}
-
-.recent-item small { display:block; color:var(--muted); margin-top:5px; }
-
-.public-link { color:var(--green); font-weight:bold; }
-
-@media(max-width:950px) {
-  .stats-grid { grid-template-columns:repeat(2,1fr); }
-  .overview-grid { grid-template-columns:1fr; }
-}
-
-@media(max-width:700px) {
-  .admin-main { padding:12px; }
-  .dashboard-layout { grid-template-columns:1fr; }
-  .dashboard-sidebar {
-    position:static;
-    display:flex;
-    flex-wrap:wrap;
-    gap:3px;
-  }
-  .sidebar-heading { width:100%; }
-  .sidebar-link { padding:9px; font-size:12px; }
-  .admin-items { grid-template-columns:1fr; }
-  .admin-header { padding:17px; }
-  .admin-header h1 { font-size:20px; }
-}
-`;
-
-document.head.appendChild(style);
-
-// ======================================
-// 5. HELPERS
-// ======================================
+/* =========================================
+   COMMON HELPERS
+   ========================================= */
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
   })[char]);
 }
 
-function showMessage(message, error = false) {
-  const box = document.getElementById("admin-message");
-  if (!box) return;
+function showMessage(message, isError = false) {
+  const el = document.getElementById("admin-message");
+  if (!el) return;
 
-  box.textContent = message;
-  box.style.color = error ? "#b42318" : "#087a43";
-  box.style.borderLeftColor = error ? "#b42318" : "#16834b";
+  el.textContent = message;
+  el.style.color = isError ? "#b42318" : "#137547";
 }
 
-function getTitle(key, item) {
-  if (key === "staff") return item.name || "නමක් නැත";
-  if (key === "downloads") return item.name || item.title || "ලේඛනයක්";
-  if (key === "gallery") return item.caption || item.title || "ඡායාරූපයක්";
-  return item.title || "මාතෘකාවක් නැත";
+function isSuperAdmin() {
+  return currentRole === "superadmin";
 }
 
-function getDescription(item) {
-  return item.description ||
-    item.excerpt ||
-    item.designation ||
-    item.position ||
-    item.type ||
-    item.phone ||
-    item.url ||
-    item.image ||
-    "";
+function subjectTitle(key) {
+  return subjectNames[key] || publicCollections[key]?.title || key;
 }
 
-// ======================================
-// 6. BUILD DASHBOARD
-// ======================================
+/* =========================================
+   SINHALA FONT AND DASHBOARD STYLE
+   ========================================= */
 
-function buildDashboard() {
-  const main = document.querySelector(".admin-main");
-  if (!main) return;
-
-  const isAdmin = currentRole === "superadmin";
-
-  const menu = [
-    ["overview","📊","Dashboard"],
-    ["projects","📊","ව්‍යාපෘති"],
-    ["institutions","🏢","ආයතන"],
-    ["accounts","📒","ගිණුම්"],
-    ["prajamula","🤝","ප්‍රජාමූල"],
-    ["sales","🛒","අලෙවි"],
-    ["socialDevelopment","🌱","සමාජ සංවර්ධන"],
-    ["banks","🏦","බැංකු"],
-    ["news","📰","පුවත්"],
-    ["staff","👥","නිලධාරීන්"],
-    ["downloads","📁","ලේඛන"],
-    ["gallery","🖼️","ඡායාරූප"]
-  ];
-
-  if (isAdmin) {
-    menu.push(["settings","⚙️","Website Settings"]);
+function addDashboardStyles() {
+  if (!document.getElementById("admin-font-link")) {
+    const font = document.createElement("link");
+    font.id = "admin-font-link";
+    font.rel = "stylesheet";
+    font.href =
+      "https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&display=swap";
+    document.head.appendChild(font);
   }
 
-  menu.push(["account","👤","ගිණුම් තොරතුරු"]);
+  if (document.getElementById("new-admin-styles")) return;
 
-  main.innerHTML = `
-    <div class="dashboard-layout">
+  const style = document.createElement("style");
+  style.id = "new-admin-styles";
 
-      <aside class="dashboard-sidebar">
-        <div class="sidebar-heading">පරිපාලන මෙනුව</div>
-        ${menu.map((item,index) => `
-          <a href="#${item[0]}"
-             class="sidebar-link ${index===0?"active":""}"
-             data-page="${item[0]}">
-             ${item[1]} ${item[2]}
-          </a>
-        `).join("")}
-      </aside>
+  style.textContent = `
+    body, button, input, textarea, select {
+      font-family: "Noto Sans Sinhala", Arial, sans-serif !important;
+    }
 
-      <div class="dashboard-content">
+    .admin-layout {
+      display:grid;
+      grid-template-columns:250px minmax(0,1fr);
+      gap:22px;
+      max-width:1400px;
+      margin:25px auto;
+      padding:0 16px;
+    }
 
-        <section class="admin-welcome">
-          <h2>පරිපාලන පුවරුවට සාදරයෙන් පිළිගනිමු</h2>
-          <p>අදාළ අංශය තෝරාගෙන තොරතුරු කළමනාකරණය කරන්න.</p>
-        </section>
+    .admin-sidebar {
+      background:#123d2b;
+      color:white;
+      padding:18px;
+      border-radius:14px;
+      height:max-content;
+      position:sticky;
+      top:15px;
+    }
 
-        <div id="admin-message">දත්ත ලබාගනිමින් පවතී...</div>
+    .admin-sidebar h3 {
+      margin:8px 0 14px;
+      font-size:17px;
+    }
 
-        <section id="account" class="page-section">
-          <div class="admin-section">
-            <h2>👤 ගිණුම් තොරතුරු</h2>
-            <p id="account-email"></p>
-            <p id="account-role"></p>
-          </div>
-        </section>
+    .admin-nav-button {
+      display:block;
+      width:100%;
+      text-align:left;
+      padding:11px 12px;
+      margin:5px 0;
+      border:0;
+      border-radius:8px;
+      background:transparent;
+      color:white;
+      cursor:pointer;
+      font-size:14px;
+    }
 
-        <section id="overview" class="page-section active">
-          <h2 class="overview-title">Dashboard සාරාංශය</h2>
+    .admin-nav-button:hover,
+    .admin-nav-button.active {
+      background:#247b4d;
+    }
 
-          <div class="stats-grid">
-            ${Object.entries(collections).map(([key,config]) => `
-              <div class="stat-card">
-                <div>${config.icon}</div>
-                <div class="stat-number" id="count-${key}">0</div>
-                <div class="stat-label">${config.title}</div>
-              </div>
-            `).join("")}
-          </div>
+    .admin-content {
+      min-width:0;
+      background:#fff;
+      border-radius:14px;
+      padding:22px;
+      box-shadow:0 3px 18px #0000000d;
+    }
 
-          <div class="overview-grid">
-            <div class="overview-card">
-              <h3>දත්ත සාරාංශය</h3>
-              <div id="analytics-chart"></div>
-            </div>
-            <div class="overview-card">
-              <h3>අලුතින් එකතු කළ දත්ත</h3>
-              <div id="recent-activity"></div>
-            </div>
-          </div>
-        </section>
+    .admin-panel-title {
+      margin:0 0 8px;
+      color:#145c36;
+      font-size:23px;
+    }
 
-        ${Object.entries(collections).map(([key,config]) => `
-          <section id="${key}" class="page-section">
-            <div class="admin-section">
-              <div class="section-top">
-                <div>
-                  <h2>${config.icon} ${config.title} කළමනාකරණය</h2>
-                  <p>${config.description}</p>
-                </div>
-                <button class="primary-button"
-                  data-action="add"
-                  data-collection="${key}">
-                  ＋ අලුතින් එකතු කරන්න
-                </button>
-              </div>
+    .admin-help {
+      color:#647067;
+      font-size:13px;
+      margin-bottom:18px;
+    }
 
-              <form class="admin-form" data-collection="${key}">
-                <input type="hidden" name="editId">
-                <h3 class="form-heading">නව තොරතුරු ඇතුළත් කරන්න</h3>
+    .admin-form-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:13px;
+    }
 
-                ${config.fields.map(field => `
-                  <label>${escapeHTML(field.label)}</label>
-                  ${field.type === "textarea"
-                    ? `<textarea name="${field.name}" ${field.required?"required":""}></textarea>`
-                    : `<input type="${field.type || "text"}"
-                              name="${field.name}"
-                              ${field.required?"required":""}>`
-                  }
-                `).join("")}
+    .admin-field {
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
 
-                <div class="form-actions">
-                  <button class="save-button" type="submit">
-                    💾 සුරකින්න
-                  </button>
-                  <button class="secondary-button" type="button"
-                    data-action="cancel"
-                    data-collection="${key}">
-                    අවලංගු කරන්න
-                  </button>
-                </div>
-              </form>
+    .admin-field.full {
+      grid-column:1/-1;
+    }
 
-              <div class="admin-items" id="${key}-items">
-                <div class="empty-message">දත්ත ලබාගනිමින් පවතී...</div>
-              </div>
-            </div>
-          </section>
-        `).join("")}
+    .admin-field label {
+      font-size:13px;
+      font-weight:600;
+      color:#34483a;
+    }
 
-        ${isAdmin ? `
-          <section id="settings" class="page-section">
-            <div class="admin-section">
-              <h2>⚙️ Website Settings</h2>
-              <p>වෙබ් අඩවියේ ප්‍රධාන තොරතුරු මෙතැනින් කළමනාකරණය කළ හැකිය.</p>
+    .admin-field input,
+    .admin-field textarea,
+    .admin-field select {
+      width:100%;
+      box-sizing:border-box;
+      padding:11px;
+      border:1px solid #cbd5ce;
+      border-radius:8px;
+      background:#fff;
+      font-size:14px;
+    }
 
-              <form id="settings-form" class="admin-form open">
-                ${settingFields.map(field => `
-                  <label>${escapeHTML(field.label)}</label>
-                  ${field.type === "textarea"
-                    ? `<textarea name="${field.name}"></textarea>`
-                    : `<input type="${field.type || "text"}" name="${field.name}">`
-                  }
-                `).join("")}
+    .admin-field textarea {
+      min-height:95px;
+      resize:vertical;
+    }
 
-                <div class="form-actions">
-                  <button type="submit" class="save-button">
-                    💾 Website Settings සුරකින්න
-                  </button>
-                </div>
-              </form>
-            </div>
-          </section>
-        ` : ""}
+    .admin-form-card,
+    .admin-category-card {
+      background:#f7faf7;
+      border:1px solid #e1e9e2;
+      border-radius:12px;
+      padding:17px;
+      margin:15px 0;
+    }
 
-        <p><a class="public-link" href="index.html">← Public Website එකට යන්න</a></p>
+    .admin-extra-title {
+      margin:20px 0 12px;
+      padding-top:14px;
+      border-top:1px solid #dce6de;
+      color:#286344;
+      font-size:16px;
+    }
 
-      </div>
-    </div>
+    .admin-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:9px;
+      margin-top:16px;
+    }
+
+    .admin-btn {
+      border:0;
+      border-radius:8px;
+      padding:10px 15px;
+      cursor:pointer;
+      background:#176b40;
+      color:white;
+      font-size:13px;
+    }
+
+    .admin-btn.secondary { background:#65756a; }
+    .admin-btn.danger { background:#b42318; }
+    .admin-btn.light { background:#e8f2eb; color:#175b36; }
+
+    .admin-item {
+      border:1px solid #e1e8e2;
+      border-radius:10px;
+      padding:14px;
+      margin:10px 0;
+      background:white;
+    }
+
+    .admin-item h3 {
+      margin:0 0 7px;
+      color:#174e31;
+      font-size:17px;
+    }
+
+    .admin-item p {
+      margin:5px 0;
+      color:#59665d;
+      font-size:13px;
+      overflow-wrap:anywhere;
+    }
+
+    .admin-item-actions {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .admin-category-row {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin:10px 0;
+    }
+
+    .admin-category-row select {
+      padding:10px;
+      border:1px solid #cbd5ce;
+      border-radius:8px;
+      min-width:180px;
+    }
+
+    .admin-empty {
+      padding:18px;
+      color:#68766d;
+      background:#f7faf7;
+      border-radius:9px;
+    }
+
+    .admin-topline {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    @media(max-width:800px) {
+      .admin-layout { grid-template-columns:1fr; }
+      .admin-sidebar { position:static; }
+      .admin-form-grid { grid-template-columns:1fr; }
+      .admin-content { padding:15px; }
+    }
   `;
 
-  document.getElementById("account-email").textContent =
-    auth.currentUser?.email || "";
+  document.head.appendChild(style);
+}
 
-  document.getElementById("account-role").textContent =
-    isAdmin ? "Super Admin - සම්පූර්ණ අවසර" : "Officer - Add / Edit අවසර";
+/* =========================================
+   BUILD DASHBOARD
+   ========================================= */
 
-  main.querySelectorAll(".sidebar-link").forEach(link => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
+function buildDashboard() {
+  addDashboardStyles();
 
-      const page = link.dataset.page;
+  const main = document.querySelector(".admin-main");
+  if (!main) {
+    showMessage("admin.html තුළ .admin-main කොටස හමු වුණේ නැහැ.", true);
+    return;
+  }
 
-      main.querySelectorAll(".page-section").forEach(section => {
-        section.classList.remove("active");
-      });
+  main.innerHTML = `
+    <section class="admin-welcome">
+      <h2>පරිපාලන පුවරුවට සාදරයෙන් පිළිගනිමු</h2>
+      <p>අදාළ විෂය තෝරා තොරතුරු එකතු කිරීම සහ සංස්කරණය කිරීම සිදු කරන්න.</p>
+    </section>
 
-      main.querySelectorAll(".sidebar-link").forEach(item => {
-        item.classList.remove("active");
-      });
+    <section id="admin-message" role="status"
+      style="padding:10px 0;font-weight:600">
+      දත්ත ලබාගනිමින් පවතී...
+    </section>
 
-      document.getElementById(page)?.classList.add("active");
-      link.classList.add("active");
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <h3>📂 විෂයයන්</h3>
+        <div id="subject-navigation"></div>
 
-      history.replaceState(null, "", "#" + page);
+        <h3>🌐 වෙබ් අඩවිය</h3>
+        <div id="public-navigation"></div>
+
+        <h3>⚙️ පරිපාලනය</h3>
+        <button class="admin-nav-button" data-section="settings">
+          වෙබ් අඩවි සැකසුම්
+        </button>
+      </aside>
+
+      <section class="admin-content" id="admin-work-area">
+        <h2 class="admin-panel-title">දත්ත කළමනාකරණය</h2>
+        <p class="admin-help">වම් පසින් අවශ්‍ය විෂය තෝරන්න.</p>
+      </section>
+    </div>
+
+    <p style="text-align:center;margin:20px">
+      <a href="index.html">← මහජන වෙබ් අඩවියට යන්න</a>
+    </p>
+  `;
+
+  document.getElementById("subject-navigation").innerHTML =
+    subjectKeys.map(key => `
+      <button class="admin-nav-button" data-section="${key}">
+        ${escapeHTML(subjectNames[key])}
+      </button>
+    `).join("");
+
+  document.getElementById("public-navigation").innerHTML =
+    Object.entries(publicCollections).map(([key, config]) => `
+      <button class="admin-nav-button" data-section="${key}">
+        ${escapeHTML(config.title)}
+      </button>
+    `).join("");
+
+  document.querySelectorAll("[data-section]").forEach(button => {
+    button.addEventListener("click", () => {
+      openSection(button.dataset.section);
     });
   });
 }
 
-// ======================================
-// 7. LOAD AND DISPLAY DATA
-// ======================================
+/* =========================================
+   LOAD DATA
+   ========================================= */
 
-async function loadData() {
+async function loadCollection(key) {
+  const snapshot = await getDocs(collection(db, key));
+
+  savedData[key] = snapshot.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+}
+
+async function loadCategories() {
+  const snapshot = await getDocs(collection(db, "subjectCategories"));
+
+  Object.keys(categoryData).forEach(key => delete categoryData[key]);
+
+  subjectKeys.forEach(key => {
+    categoryData[key] = [];
+  });
+
+  snapshot.forEach(item => {
+    const data = item.data();
+
+    if (categoryData[data.subjectKey]) {
+      categoryData[data.subjectKey].push({
+        id: item.id,
+        ...data
+      });
+    }
+  });
+}
+
+async function loadAllData() {
   try {
-    for (const key of Object.keys(collections)) {
-      const snapshot = await getDocs(collection(db,key));
-
-      savedData[key] = snapshot.docs.map(item => ({
-        id:item.id,
-        ...item.data()
-      }));
-
-      renderItems(key);
+    for (const key of [...subjectKeys, ...Object.keys(publicCollections)]) {
+      await loadCollection(key);
     }
 
-    renderAnalytics();
-    showMessage("දත්ත සාර්ථකව ලබාගත්තා.");
+    await loadCategories();
 
-  } catch(error) {
-    console.error(error);
+    showMessage("දත්ත සාර්ථකව ලබාගත්තා.");
+    openSection(activeSection);
+  } catch (error) {
+    console.error("Loading error:", error);
     showMessage(
-      "දත්ත ලබාගැනීමට නොහැකියි. Firestore Rules පරීක්ෂා කරන්න.",
+      "දත්ත ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",
       true
     );
   }
 }
 
-function renderItems(key) {
-  const container = document.getElementById(key + "-items");
-  if (!container) return;
+/* =========================================
+   SUBJECT PAGE
+   ========================================= */
 
-  const items = savedData[key] || [];
-
-  if (!items.length) {
-    container.innerHTML = `<div class="empty-message">දැනට තොරතුරු ඇතුළත් කර නැත.</div>`;
+function openSection(key) {
+  if (!subjectNames[key] && !publicCollections[key] && key !== "settings") {
     return;
   }
 
-  container.innerHTML = items.map(item => `
-    <article class="admin-item">
-      <h3>${escapeHTML(getTitle(key,item))}</h3>
-      <p>${escapeHTML(getDescription(item))}</p>
+  activeSection = key;
+  activeCategory = "all";
 
-      <div class="item-actions">
-        <button class="edit-button"
-          data-action="edit"
-          data-collection="${key}"
-          data-id="${escapeHTML(item.id)}">
-          ✏️ සංස්කරණය
-        </button>
-
-        ${currentRole === "superadmin" ? `
-          <button class="delete-button"
-            data-action="delete"
-            data-collection="${key}"
-            data-id="${escapeHTML(item.id)}">
-            🗑️ මකන්න
-          </button>
-        ` : ""}
-      </div>
-    </article>
-  `).join("");
-}
-
-// ======================================
-// 8. DASHBOARD ANALYTICS
-// ======================================
-
-function renderAnalytics() {
-  const counts = Object.keys(collections).map(key => ({
-    key,
-    count:(savedData[key] || []).length
-  }));
-
-  counts.forEach(item => {
-    const element = document.getElementById("count-" + item.key);
-    if (element) element.textContent = item.count;
+  document.querySelectorAll(".admin-nav-button").forEach(button => {
+    button.classList.toggle("active", button.dataset.section === key);
   });
 
-  const max = Math.max(...counts.map(item => item.count),1);
-
-  const chart = document.getElementById("analytics-chart");
-
-  if (chart) {
-    chart.innerHTML = counts.map(item => `
-      <div class="chart-row">
-        <span>${escapeHTML(collections[item.key].title)}</span>
-        <div class="chart-track">
-          <div class="chart-fill" style="width:${item.count/max*100}%"></div>
-        </div>
-        <strong>${item.count}</strong>
-      </div>
-    `).join("");
-  }
-
-  const recent = Object.entries(savedData).flatMap(([key,items]) =>
-    (items || []).map(item => ({
-      title:getTitle(key,item),
-      section:collections[key].title,
-      time:item.createdAt?.toMillis?.() || 0
-    }))
-  ).sort((a,b) => b.time-a.time).slice(0,6);
-
-  const recentBox = document.getElementById("recent-activity");
-
-  if (recentBox) {
-    recentBox.innerHTML = recent.length
-      ? recent.map(item => `
-          <div class="recent-item">
-            <strong>${escapeHTML(item.title)}</strong>
-            <small>${escapeHTML(item.section)}</small>
-          </div>
-        `).join("")
-      : `<div class="empty-message">තවම දත්ත ඇතුළත් කර නැත.</div>`;
-  }
-}
-
-// ======================================
-// 9. OPEN AND CLOSE FORMS
-// ======================================
-
-function openForm(key,item=null) {
-  const form = document.querySelector(
-    `.admin-form[data-collection="${key}"]`
-  );
-
-  if (!form) return;
-
-  form.reset();
-  form.elements.editId.value = "";
-
-  if (item) {
-    form.elements.editId.value = item.id;
-
-    collections[key].fields.forEach(field => {
-      let value = item[field.name] ?? "";
-
-      if (key === "staff" && field.name === "designation") {
-        value = item.designation || item.position || "";
-      }
-
-      if (key === "downloads" && field.name === "name") {
-        value = item.name || item.title || "";
-      }
-
-      if (key === "gallery" && field.name === "caption") {
-        value = item.caption || item.title || "";
-      }
-
-      if (key === "gallery" && field.name === "image") {
-        value = item.image || item.imageUrl || "";
-      }
-
-      if (form.elements[field.name]) {
-        form.elements[field.name].value = value;
-      }
-    });
-
-    form.querySelector(".form-heading").textContent =
-      "තොරතුරු සංස්කරණය කරන්න";
+  if (key === "settings") {
+    renderSettings();
+  } else if (subjectNames[key]) {
+    renderSubjectPage(key);
   } else {
-    form.querySelector(".form-heading").textContent =
-      "නව තොරතුරු ඇතුළත් කරන්න";
+    renderPublicPage(key);
   }
-
-  form.classList.add("open");
-  form.scrollIntoView({behavior:"smooth",block:"center"});
 }
 
-function closeForm(key) {
-  const form = document.querySelector(
-    `.admin-form[data-collection="${key}"]`
+function renderSubjectPage(key) {
+  const area = document.getElementById("admin-work-area");
+  const categories = categoryData[key] || [];
+
+  area.innerHTML = `
+    <div class="admin-topline">
+      <div>
+        <h2 class="admin-panel-title">${escapeHTML(subjectNames[key])}</h2>
+        <p class="admin-help">
+          මෙම විෂයට අදාළ තොරතුරු සහ උපකාණ්ඩ කළමනාකරණය කරන්න.
+        </p>
+      </div>
+      <button class="admin-btn light" id="manage-categories">
+        + උපකාණ්ඩ කළමනාකරණය
+      </button>
+    </div>
+
+    <div class="admin-category-row">
+      <label for="category-filter">උපකාණ්ඩය:</label>
+      <select id="category-filter">
+        <option value="all">සියලුම උපකාණ්ඩ</option>
+        ${categories.map(cat => `
+          <option value="${escapeHTML(cat.id)}">
+            ${escapeHTML(cat.name)}
+          </option>
+        `).join("")}
+      </select>
+    </div>
+
+    <div id="category-manager" style="display:none"></div>
+
+    <div class="admin-form-card">
+      <h3 id="subject-form-heading">නව තොරතුරක් ඇතුළත් කරන්න</h3>
+
+      <form id="subject-form">
+        <input type="hidden" name="editId">
+
+        <div class="admin-form-grid">
+          <div class="admin-field full">
+            <label>මාතෘකාව / නම *</label>
+            <input name="title" required maxlength="250"
+              placeholder="මෙහි නම හෝ මාතෘකාව ලියන්න">
+          </div>
+
+          <div class="admin-field full">
+            <label>උපකාණ්ඩය</label>
+            <select name="subcategoryId">
+              <option value="">උපකාණ්ඩයක් තෝරන්න (අවශ්‍ය නම්)</option>
+              ${categories.map(cat => `
+                <option value="${escapeHTML(cat.id)}">
+                  ${escapeHTML(cat.name)}
+                </option>
+              `).join("")}
+            </select>
+          </div>
+
+          <div class="admin-field full">
+            <label>විස්තරය</label>
+            <textarea name="description"
+              placeholder="අදාළ විස්තර සිංහලෙන් ලියන්න"></textarea>
+          </div>
+        </div>
+
+        <h3 class="admin-extra-title">
+          අමතර විස්තර (අවශ්‍ය නම් පමණක්)
+        </h3>
+
+        <div class="admin-form-grid">
+          ${optionalFields.map(field => `
+            <div class="admin-field ${field.type === "textarea" ? "full" : ""}">
+              <label>${escapeHTML(field.label)}</label>
+              ${
+                field.type === "textarea"
+                ? `<textarea name="${field.name}"></textarea>`
+                : `<input type="${field.type || "text"}" name="${field.name}">`
+              }
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="admin-actions">
+          <button class="admin-btn" type="submit">දත්ත සුරකින්න</button>
+          <button class="admin-btn secondary" type="button" id="cancel-subject-edit">
+            අවලංගු කරන්න
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <h3>ඇතුළත් කර ඇති තොරතුරු</h3>
+    <div id="subject-items"></div>
+  `;
+
+  document.getElementById("category-filter").addEventListener("change", event => {
+    activeCategory = event.target.value;
+    renderSubjectItems(key);
+  });
+
+  document.getElementById("manage-categories").addEventListener("click", () => {
+    toggleCategoryManager(key);
+  });
+
+  document.getElementById("cancel-subject-edit").addEventListener("click", () => {
+    resetSubjectForm();
+  });
+
+  document.getElementById("subject-form").addEventListener("submit", event => {
+    saveSubject(event, key);
+  });
+
+  renderSubjectItems(key);
+}
+
+function renderSubjectItems(key) {
+  const container = document.getElementById("subject-items");
+  if (!container) return;
+
+  const items = savedData[key].filter(item =>
+    activeCategory === "all" ||
+    item.subcategoryId === activeCategory
   );
 
-  if (!form) return;
+  if (!items.length) {
+    container.innerHTML = `
+      <div class="admin-empty">මෙම විෂයට තොරතුරු ඇතුළත් කර නැත.</div>
+    `;
+    return;
+  }
 
-  form.reset();
-  form.elements.editId.value = "";
-  form.classList.remove("open");
+  container.innerHTML = items.map(item => {
+    const category = (categoryData[key] || []).find(
+      cat => cat.id === item.subcategoryId
+    );
+
+    const extra = [
+      item.recordId && `යොමු අංකය: ${item.recordId}`,
+      item.date && `දිනය: ${item.date}`,
+      item.officer && `නිලධාරියා: ${item.officer}`,
+      item.phone && `දුරකථන: ${item.phone}`,
+      item.address && `ලිපිනය: ${item.address}`
+    ].filter(Boolean).join(" | ");
+
+    return `
+      <article class="admin-item">
+        <h3>${escapeHTML(item.title || "නමක් නැත")}</h3>
+        ${category ? `<p>උපකාණ්ඩය: ${escapeHTML(category.name)}</p>` : ""}
+        ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ""}
+        ${extra ? `<p>${escapeHTML(extra)}</p>` : ""}
+
+        ${item.imageUrl ? `
+          <p><a href="${escapeHTML(item.imageUrl)}" target="_blank" rel="noopener">
+            රූපය විවෘත කරන්න
+          </a></p>` : ""}
+
+        ${item.attachmentUrl ? `
+          <p><a href="${escapeHTML(item.attachmentUrl)}" target="_blank" rel="noopener">
+            ${escapeHTML(item.attachmentName || "ඇමුණුම විවෘත කරන්න")}
+          </a></p>` : ""}
+
+        ${item.linkUrl ? `
+          <p><a href="${escapeHTML(item.linkUrl)}" target="_blank" rel="noopener">
+            අදාළ ලින්ක් එක
+          </a></p>` : ""}
+
+        ${item.notes ? `<p>සටහන්: ${escapeHTML(item.notes)}</p>` : ""}
+
+        <div class="admin-item-actions">
+          <button class="admin-btn light" data-edit-subject="${key}"
+            data-id="${escapeHTML(item.id)}">සංස්කරණය</button>
+          ${isSuperAdmin() ? `
+            <button class="admin-btn danger" data-delete-subject="${key}"
+              data-id="${escapeHTML(item.id)}">මකන්න</button>
+          ` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  container.querySelectorAll("[data-edit-subject]").forEach(button => {
+    button.addEventListener("click", () => {
+      editSubject(key, button.dataset.id);
+    });
+  });
+
+  container.querySelectorAll("[data-delete-subject]").forEach(button => {
+    button.addEventListener("click", () => {
+      deleteSubject(key, button.dataset.id);
+    });
+  });
 }
 
-// ======================================
-// 10. SAVE COLLECTION DATA
-// ======================================
+/* =========================================
+   SAVE / EDIT SUBJECT DATA
+   ========================================= */
 
-document.addEventListener("submit",async event => {
-  const form = event.target.closest(".admin-form[data-collection]");
-  if (!form) return;
-
+async function saveSubject(event, key) {
   event.preventDefault();
 
-  const key = form.dataset.collection;
-  const config = collections[key];
+  const form = event.currentTarget;
+  const formData = new FormData(form);
+  const editId = formData.get("editId");
 
-  if (!config || !currentRole) return;
+  const title = String(formData.get("title") || "").trim();
 
-  const data = {};
-  const editId = form.elements.editId.value;
-
-  config.fields.forEach(field => {
-    data[field.name] = form.elements[field.name].value.trim();
-  });
-
-  // Keep compatibility with existing website fields
-  if (key === "staff") data.position = data.designation;
-  if (key === "downloads") data.title = data.name;
-  if (key === "gallery") {
-    data.title = data.caption;
-    data.imageUrl = data.image;
+  if (!title) {
+    showMessage("මාතෘකාව ඇතුළත් කරන්න.", true);
+    return;
   }
 
-  const button = form.querySelector(".save-button");
-  button.disabled = true;
-  button.textContent = "සුරකිමින්...";
+  const subcategoryId = String(formData.get("subcategoryId") || "");
+  const category = (categoryData[key] || []).find(
+    item => item.id === subcategoryId
+  );
+
+  const data = {
+    title,
+    description: String(formData.get("description") || "").trim(),
+    subcategoryId,
+    subcategoryName: category?.name || ""
+  };
+
+  optionalFields.forEach(field => {
+    const value = String(formData.get(field.name) || "").trim();
+
+    // හිස් අමතර ක්ෂේත්‍ර Firestore වෙත යවන්නේ නැහැ.
+    if (value) data[field.name] = value;
+  });
 
   try {
     if (editId) {
-      await updateDoc(doc(db,key,editId),{
+      await updateDoc(doc(db, key, editId), {
         ...data,
-        updatedAt:serverTimestamp()
+        updatedAt: serverTimestamp()
       });
-
-      showMessage("තොරතුරු යාවත්කාලීන කළා.");
+      showMessage("දත්ත සාර්ථකව සංස්කරණය කළා.");
     } else {
-      await addDoc(collection(db,key),{
+      await addDoc(collection(db, key), {
         ...data,
-        createdAt:serverTimestamp()
+        createdAt: serverTimestamp()
       });
-
-      showMessage("නව තොරතුරු එකතු කළා.");
+      showMessage("නව දත්ත සාර්ථකව එකතු කළා.");
     }
 
-    closeForm(key);
-    await loadData();
-
-  } catch(error) {
-    console.error(error);
-    showMessage("සුරැකීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "💾 සුරකින්න";
-  }
-});
-
-// ======================================
-// 11. BUTTON ACTIONS
-// ======================================
-
-document.addEventListener("click",async event => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
-
-  const action = button.dataset.action;
-  const key = button.dataset.collection;
-
-  if (!collections[key]) return;
-
-  if (action === "add") {
-    openForm(key);
-    return;
-  }
-
-  if (action === "cancel") {
-    closeForm(key);
-    return;
-  }
-
-  const id = button.dataset.id;
-  const item = (savedData[key] || []).find(x => x.id === id);
-
-  if (!item) return;
-
-  if (action === "edit") {
-    openForm(key,item);
-    return;
-  }
-
-  if (action === "delete") {
-    if (currentRole !== "superadmin") {
-      showMessage("මකා දැමීමට Super Admin අවසර අවශ්‍යයි.",true);
-      return;
-    }
-
-    if (!confirm("මෙම තොරතුර මකා දැමීමට විශ්වාසද?")) return;
-
-    try {
-      await deleteDoc(doc(db,key,id));
-      showMessage("තොරතුර මකා දැමුවා.");
-      await loadData();
-    } catch(error) {
-      console.error(error);
-      showMessage("මකා දැමීමට නොහැකි වුණා.",true);
-    }
-  }
-});
-
-// ======================================
-// 12. WEBSITE SETTINGS
-// ======================================
-
-async function loadSettings() {
-  if (currentRole !== "superadmin") return;
-
-  try {
-    const snapshot = await getDoc(doc(db,"siteSettings","main"));
-
-    if (!snapshot.exists()) return;
-
-    const data = snapshot.data();
-    const form = document.getElementById("settings-form");
-
-    settingFields.forEach(field => {
-      if (form.elements[field.name]) {
-        form.elements[field.name].value = data[field.name] || "";
-      }
-    });
-
-  } catch(error) {
-    console.error(error);
-    showMessage("Website Settings ලබාගැනීමට නොහැකි වුණා.",true);
+    resetSubjectForm();
+    await loadCollection(key);
+    renderSubjectItems(key);
+  } catch (error) {
+    console.error("Subject save error:", error);
+    showMessage("දත්ත සුරැකීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.", true);
   }
 }
 
-document.addEventListener("submit",async event => {
-  if (event.target.id !== "settings-form") return;
+function editSubject(key, id) {
+  const item = savedData[key].find(row => row.id === id);
+  const form = document.getElementById("subject-form");
+  if (!item || !form) return;
 
-  event.preventDefault();
+  form.elements.editId.value = id;
+  form.elements.title.value = item.title || "";
+  form.elements.subcategoryId.value = item.subcategoryId || "";
+  form.elements.description.value = item.description || "";
 
-  if (currentRole !== "superadmin") {
-    showMessage("මෙම සැකසුම් වෙනස් කළ හැක්කේ Super Admin ට පමණයි.",true);
-    return;
-  }
-
-  const form = event.target;
-  const data = {};
-
-  settingFields.forEach(field => {
-    data[field.name] = form.elements[field.name].value.trim();
+  optionalFields.forEach(field => {
+    form.elements[field.name].value = item[field.name] || "";
   });
 
-  const button = form.querySelector("button[type=submit]");
-  button.disabled = true;
-  button.textContent = "සුරකිමින්...";
+  document.getElementById("subject-form-heading").textContent =
+    "තොරතුරු සංස්කරණය කරන්න";
+
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function resetSubjectForm() {
+  const form = document.getElementById("subject-form");
+  if (!form) return;
+
+  form.reset();
+  form.elements.editId.value = "";
+  document.getElementById("subject-form-heading").textContent =
+    "නව තොරතුරක් ඇතුළත් කරන්න";
+}
+
+async function deleteSubject(key, id) {
+  if (!isSuperAdmin()) return;
+
+  if (!confirm("මෙම තොරතුර මකා දැමීමට ඔබට විශ්වාසද?")) return;
 
   try {
-    await setDoc(doc(db,"siteSettings","main"),{
-      ...data,
-      updatedAt:serverTimestamp()
-    },{merge:true});
-
-    showMessage("Website Settings සාර්ථකව සුරැකුවා.");
-
-  } catch(error) {
+    await deleteDoc(doc(db, key, id));
+    await loadCollection(key);
+    renderSubjectItems(key);
+    showMessage("තොරතුර මකා දැමුවා.");
+  } catch (error) {
     console.error(error);
-    showMessage("Settings සුරැකීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "💾 Website Settings සුරකින්න";
+    showMessage("මකා දැමීමට නොහැකි වුණා.", true);
   }
-});
+}
 
-// ======================================
-// 13. LOGOUT
-// ======================================
+/* =========================================
+   SUBCATEGORY MANAGEMENT
+   ========================================= */
 
-document.getElementById("logout-button")?.addEventListener("click",async () => {
+function toggleCategoryManager(key) {
+  const box = document.getElementById("category-manager");
+  if (!box) return;
+
+  if (box.style.display === "block") {
+    box.style.display = "none";
+    return;
+  }
+
+  box.style.display = "block";
+  renderCategoryManager(key);
+}
+
+function renderCategoryManager(key) {
+  const box = document.getElementById("category-manager");
+  const categories = categoryData[key] || [];
+
+  box.innerHTML = `
+    <div class="admin-category-card">
+      <h3>${escapeHTML(subjectNames[key])} - උපකාණ්ඩ</h3>
+
+      <form id="category-form" class="admin-category-row">
+        <input name="categoryName" required maxlength="120"
+          placeholder="නව උපකාණ්ඩයේ නම"
+          style="padding:10px;border:1px solid #cbd5ce;border-radius:8px;flex:1;min-width:180px">
+        <button class="admin-btn" type="submit">උපකාණ්ඩය එකතු කරන්න</button>
+      </form>
+
+      <div>
+        ${
+          categories.length
+          ? categories.map(cat => `
+            <div class="admin-category-row">
+              <strong>${escapeHTML(cat.name)}</strong>
+              ${
+                isSuperAdmin()
+                ? `<button class="admin-btn danger" data-delete-category="${escapeHTML(cat.id)}">
+                    මකන්න
+                   </button>`
+                : ""
+              }
+            </div>
+          `).join("")
+          : `<p>තවම උපකාණ්ඩ නැහැ.</p>`
+        }
+      </div>
+    </div>
+  `;
+
+  document.getElementById("category-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const name = String(new FormData(event.currentTarget).get("categoryName") || "").trim();
+    if (!name) return;
+
+    const duplicate = (categoryData[key] || []).some(
+      item => item.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (duplicate) {
+      showMessage("මෙම උපකාණ්ඩය දැනටමත් තිබෙනවා.", true);
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "subjectCategories"), {
+        subjectKey: key,
+        name,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      await loadCategories();
+      renderSubjectPage(key);
+      document.getElementById("category-manager").style.display = "block";
+      renderCategoryManager(key);
+      showMessage("නව උපකාණ්ඩය එකතු කළා.");
+    } catch (error) {
+      console.error(error);
+      showMessage("උපකාණ්ඩය එකතු කළ නොහැකියි. Firestore Rules පරීක්ෂා කරන්න.", true);
+    }
+  });
+
+  box.querySelectorAll("[data-delete-category]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!isSuperAdmin()) return;
+
+      const categoryId = button.dataset.deleteCategory;
+
+      const used = savedData[key].some(item => item.subcategoryId === categoryId);
+
+      if (used) {
+        showMessage(
+          "මෙම උපකාණ්ඩය යටතේ තොරතුරු තිබෙනවා. පළමුව ඒවා වෙනත් උපකාණ්ඩයකට මාරු කරන්න.",
+          true
+        );
+        return;
+      }
+
+      if (!confirm("මෙම උපකාණ්ඩය මකා දමන්නද?")) return;
+
+      try {
+        await deleteDoc(doc(db, "subjectCategories", categoryId));
+        await loadCategories();
+        renderSubjectPage(key);
+        document.getElementById("category-manager").style.display = "block";
+        renderCategoryManager(key);
+        showMessage("උපකාණ්ඩය මකා දැමුවා.");
+      } catch (error) {
+        console.error(error);
+        showMessage("උපකාණ්ඩය මකා දැමීමට නොහැකි වුණා.", true);
+      }
+    });
+  });
+}
+
+/* =========================================
+   PUBLIC WEBSITE CONTENT
+   ========================================= */
+
+function renderPublicPage(key) {
+  const config = publicCollections[key];
+  const area = document.getElementById("admin-work-area");
+
+  area.innerHTML = `
+    <h2 class="admin-panel-title">${escapeHTML(config.title)}</h2>
+    <p class="admin-help">මෙහි දත්ත වෙබ් අඩවියේ අදාළ කොටසට සම්බන්ධ වේ.</p>
+
+    <div class="admin-form-card">
+      <form id="public-form">
+        <input type="hidden" name="editId">
+        <div class="admin-form-grid">
+          ${config.fields.map(field => `
+            <div class="admin-field ${field.type === "textarea" ? "full" : ""}">
+              <label>${escapeHTML(field.label)}${field.required ? " *" : ""}</label>
+              ${
+                field.type === "textarea"
+                ? `<textarea name="${field.name}" ${field.required ? "required" : ""}></textarea>`
+                : `<input name="${field.name}" type="${field.type || "text"}"
+                    ${field.required ? "required" : ""}>`
+              }
+            </div>
+          `).join("")}
+        </div>
+        <div class="admin-actions">
+          <button class="admin-btn" type="submit">සුරකින්න</button>
+          <button class="admin-btn secondary" type="button" id="cancel-public-edit">අවලංගු කරන්න</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="public-items"></div>
+  `;
+
+  document.getElementById("public-form").addEventListener("submit", event => {
+    savePublicItem(event, key);
+  });
+
+  document.getElementById("cancel-public-edit").addEventListener("click", () => {
+    document.getElementById("public-form").reset();
+    document.querySelector('#public-form [name="editId"]').value = "";
+  });
+
+  renderPublicItems(key);
+}
+
+function renderPublicItems(key) {
+  const container = document.getElementById("public-items");
+  if (!container) return;
+
+  if (!savedData[key].length) {
+    container.innerHTML = `<div class="admin-empty">දත්ත ඇතුළත් කර නැත.</div>`;
+    return;
+  }
+
+  container.innerHTML = savedData[key].map(item => {
+    const title = item.title || item.name || item.caption || "තොරතුරු";
+    const description = item.excerpt || item.content || item.designation || item.position || "";
+
+    return `
+      <article class="admin-item">
+        <h3>${escapeHTML(title)}</h3>
+        <p>${escapeHTML(description)}</p>
+        <div class="admin-item-actions">
+          <button class="admin-btn light" data-edit-public="${key}"
+            data-id="${escapeHTML(item.id)}">සංස්කරණය</button>
+          ${isSuperAdmin() ? `
+            <button class="admin-btn danger" data-delete-public="${key}"
+              data-id="${escapeHTML(item.id)}">මකන්න</button>
+          ` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  container.querySelectorAll("[data-edit-public]").forEach(button => {
+    button.addEventListener("click", () => editPublicItem(key, button.dataset.id));
+  });
+
+  container.querySelectorAll("[data-delete-public]").forEach(button => {
+    button.addEventListener("click", () => deletePublicItem(key, button.dataset.id));
+  });
+}
+
+async function savePublicItem(event, key) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const formData = new FormData(form);
+  const editId = formData.get("editId");
+  const data = {};
+
+  publicCollections[key].fields.forEach(field => {
+    const value = String(formData.get(field.name) || "").trim();
+    if (value || field.required) data[field.name] = value;
+  });
+
+  // පරණ වෙබ් අඩවියේ දත්ත ව්‍යුහය සමඟ ගැළපීම.
+  if (key === "staff") data.position = data.designation || "";
+  if (key === "downloads") data.title = data.name || "";
+  if (key === "gallery") {
+    data.title = data.caption || "";
+    data.imageUrl = data.image || "";
+  }
+
   try {
-    await signOut(auth);
-    window.location.replace("login.html");
-  } catch(error) {
+    if (editId) {
+      await updateDoc(doc(db, key, editId), {
+        ...data,
+        updatedAt: serverTimestamp()
+      });
+      showMessage("දත්ත සංස්කරණය කළා.");
+    } else {
+      await addDoc(collection(db, key), {
+        ...data,
+        createdAt: serverTimestamp()
+      });
+      showMessage("නව දත්ත එකතු කළා.");
+    }
+
+    form.reset();
+    form.elements.editId.value = "";
+    await loadCollection(key);
+    renderPublicItems(key);
+  } catch (error) {
     console.error(error);
-    showMessage("Logout කිරීමට නොහැකි වුණා.",true);
+    showMessage("දත්ත සුරැකීමට නොහැකි වුණා.", true);
   }
-});
+}
 
-// ======================================
-// 14. AUTHENTICATION
-// ======================================
+function editPublicItem(key, id) {
+  const item = savedData[key].find(row => row.id === id);
+  const form = document.getElementById("public-form");
+  if (!item || !form) return;
 
-onAuthStateChanged(auth,async user => {
+  form.elements.editId.value = id;
+
+  publicCollections[key].fields.forEach(field => {
+    let value = item[field.name] ?? "";
+
+    if (key === "staff" && field.name === "designation") {
+      value = item.designation || item.position || "";
+    }
+    if (key === "downloads" && field.name === "name") {
+      value = item.name || item.title || "";
+    }
+    if (key === "gallery" && field.name === "caption") {
+      value = item.caption || item.title || "";
+    }
+    if (key === "gallery" && field.name === "image") {
+      value = item.image || item.imageUrl || "";
+    }
+
+    form.elements[field.name].value = value;
+  });
+
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function deletePublicItem(key, id) {
+  if (!isSuperAdmin()) return;
+  if (!confirm("මෙම දත්ත මකා දැමීමට විශ්වාසද?")) return;
+
+  try {
+    await deleteDoc(doc(db, key, id));
+    await loadCollection(key);
+    renderPublicItems(key);
+    showMessage("දත්ත මකා දැමුවා.");
+  } catch (error) {
+    console.error(error);
+    showMessage("දත්ත මකා දැමීමට නොහැකි වුණා.", true);
+  }
+}
+
+/* =========================================
+   WEBSITE SETTINGS
+   ========================================= */
+
+const settingFields = [
+  { name: "siteTitle", label: "වෙබ් අඩවියේ නම" },
+  { name: "homeTitle", label: "මුල් පිටුවේ මාතෘකාව" },
+  { name: "homeDescription", label: "මුල් පිටුවේ විස්තරය", type: "textarea" },
+  { name: "phone", label: "දුරකථන අංකය" },
+  { name: "email", label: "Email", type: "email" },
+  { name: "address", label: "ලිපිනය" },
+  { name: "vision", label: "දැක්ම", type: "textarea" },
+  { name: "mission", label: "මෙහෙවර", type: "textarea" },
+  { name: "facebook", label: "Facebook ලින්ක්", type: "url" },
+  { name: "youtube", label: "YouTube ලින්ක්", type: "url" },
+  { name: "mapUrl", label: "Google Map ලින්ක්", type: "url" },
+  { name: "slider1", label: "Slider රූප 1 URL", type: "url" },
+  { name: "slider2", label: "Slider රූප 2 URL", type: "url" },
+  { name: "slider3", label: "Slider රූප 3 URL", type: "url" }
+];
+
+async function renderSettings() {
+  const area = document.getElementById("admin-work-area");
+
+  if (!isSuperAdmin()) {
+    area.innerHTML = `
+      <h2 class="admin-panel-title">වෙබ් අඩවි සැකසුම්</h2>
+      <div class="admin-empty">මෙම සැකසුම් වෙනස් කළ හැක්කේ Super Adminට පමණයි.</div>
+    `;
+    return;
+  }
+
+  area.innerHTML = `
+    <h2 class="admin-panel-title">වෙබ් අඩවි සැකසුම්</h2>
+    <p class="admin-help">මහජන වෙබ් අඩවියේ පෙන්වන තොරතුරු වෙනස් කරන්න.</p>
+    <div class="admin-form-card">
+      <form id="settings-form">
+        <div class="admin-form-grid">
+          ${settingFields.map(field => `
+            <div class="admin-field ${field.type === "textarea" ? "full" : ""}">
+              <label>${escapeHTML(field.label)}</label>
+              ${
+                field.type === "textarea"
+                ? `<textarea name="${field.name}"></textarea>`
+                : `<input type="${field.type || "text"}" name="${field.name}">`
+              }
+            </div>
+          `).join("")}
+        </div>
+        <div class="admin-actions">
+          <button class="admin-btn" type="submit">සැකසුම් සුරකින්න</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  try {
+    const snapshot = await getDoc(doc(db, "siteSettings", "main"));
+
+    if (snapshot.exists()) {
+      const data = snapshot.data();
+      const form = document.getElementById("settings-form");
+
+      settingFields.forEach(field => {
+        form.elements[field.name].value = data[field.name] || "";
+      });
+    }
+  } catch (error) {
+    console.error(error);
+    showMessage("සැකසුම් ලබාගැනීමට නොහැකි වුණා.", true);
+  }
+
+  document.getElementById("settings-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const data = {};
+
+    settingFields.forEach(field => {
+      const value = form.elements[field.name].value.trim();
+      if (value) data[field.name] = value;
+    });
+
+    try {
+      await setDoc(doc(db, "siteSettings", "main"), {
+        ...data,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      showMessage("වෙබ් අඩවි සැකසුම් සුරැකුවා.");
+    } catch (error) {
+      console.error(error);
+      showMessage("සැකසුම් සුරැකීමට නොහැකි වුණා.", true);
+    }
+  });
+}
+
+/* =========================================
+   LOGOUT
+   ========================================= */
+
+const logoutButton = document.getElementById("logout-button");
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      window.location.replace("login.html");
+    } catch (error) {
+      console.error(error);
+      showMessage("Logout කිරීමට නොහැකි වුණා.", true);
+    }
+  });
+}
+
+/* =========================================
+   AUTHENTICATION
+   ========================================= */
+
+onAuthStateChanged(auth, async user => {
   if (!user) {
-    currentRole = null;
     window.location.replace("login.html");
     return;
   }
 
-  const email = user.email?.toLowerCase();
+  const email = user.email?.toLowerCase() || "";
 
-  const isSuperAdmin =
-    user.uid === ADMIN_UID && email === ADMIN_EMAIL;
+  if (user.uid === ADMIN_UID && email === ADMIN_EMAIL) {
+    currentRole = "superadmin";
+  } else if (user.uid === OFFICER_UID && email === OFFICER_EMAIL) {
+    currentRole = "officer";
+  } else {
+    alert("මෙම Google Account එකට පරිපාලන අවසර නැත.");
 
-  const isOfficer =
-    user.uid === OFFICER_UID && email === OFFICER_EMAIL;
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error(error);
+    }
 
-  if (!isSuperAdmin && !isOfficer) {
-    alert("මෙම ගිණුමට Admin අවසර නැත.");
-    await signOut(auth);
     window.location.replace("login.html");
     return;
   }
 
-  currentRole = isSuperAdmin ? "superadmin" : "officer";
+  currentUser = user;
 
   buildDashboard();
 
-  if (isSuperAdmin) {
-    showMessage("Super Admin ලෙස පිවිස ඇත. සියලුම අවසර ලබාදී ඇත.");
-  } else {
-    showMessage("නිලධාරී ගිණුමෙන් පිවිස ඇත. Add සහ Edit අවසර ලබාදී ඇත.");
-  }
+  showMessage(
+    currentRole === "superadmin"
+      ? "Super Admin ලෙස පිවිසී ඇත."
+      : "නිලධාරී ගිණුමෙන් පිවිසී ඇත."
+  );
 
-  await loadData();
-
-  if (isSuperAdmin) {
-    await loadSettings();
-  }
+  await loadAllData();
 });
