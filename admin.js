@@ -1,6 +1,7 @@
 
 import { auth, db } from "./firebase-config.js";
-import { initProjectExcelDashboard } from "./excel-dashboard.js";
+import { initSubjectExcelDashboard } from "./excel-dashboard.js";
+
 import {
   onAuthStateChanged,
   signOut
@@ -20,7 +21,7 @@ import {
 
 /* =========================================
    SAMURDHI KAMBURUPITIYA ADMIN
-   ========================================= */
+========================================= */
 
 const ADMIN_UID = "FAjdCLTXxPhUVcFI9g4hvtW39mR2";
 const ADMIN_EMAIL = "ndathapattu@gmail.com";
@@ -43,7 +44,7 @@ const subjectNames = {
   banks: "බැංකු"
 };
 
-const subjectKeys = Object.keys(subjectNames);
+let subjectKeys = Object.keys(subjectNames);
 
 const publicCollections = {
   news: {
@@ -101,13 +102,18 @@ const optionalFields = [
 const savedData = {};
 const categoryData = {};
 
-[...subjectKeys, ...Object.keys(publicCollections)].forEach(key => {
-  savedData[key] = [];
-});
+function initializeSubjectMemory(key) {
+  if (!savedData[key]) savedData[key] = [];
+  if (!categoryData[key]) categoryData[key] = [];
+}
+
+[...subjectKeys, ...Object.keys(publicCollections)].forEach(
+  initializeSubjectMemory
+);
 
 /* =========================================
    COMMON HELPERS
-   ========================================= */
+========================================= */
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -137,7 +143,7 @@ function subjectTitle(key) {
 
 /* =========================================
    SINHALA VOICE TYPING
-   ========================================= */
+========================================= */
 
 const SpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -193,6 +199,7 @@ function startVoiceTyping(field, button) {
 
     if (transcript.trim()) {
       const existing = field.value.trim();
+
       field.value = existing
         ? existing + " " + transcript.trim()
         : transcript.trim();
@@ -207,7 +214,10 @@ function startVoiceTyping(field, button) {
   recognition.onerror = event => {
     console.error("Voice typing error:", event.error);
 
-    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+    if (
+      event.error === "not-allowed" ||
+      event.error === "service-not-allowed"
+    ) {
       showMessage(
         "Microphone අවසරය ලබා දෙන්න. Browser Settings තුළ Microphone Allow කරන්න.",
         true
@@ -224,7 +234,10 @@ function startVoiceTyping(field, button) {
   recognition.onend = () => {
     button.classList.remove("voice-recording");
     button.textContent = "🎙️ කතා කරන්න";
-    button.setAttribute("aria-label", "සිංහලෙන් කතා කර දත්ත ඇතුළත් කරන්න");
+    button.setAttribute(
+      "aria-label",
+      "සිංහලෙන් කතා කර දත්ත ඇතුළත් කරන්න"
+    );
 
     if (activeRecognition === recognition) {
       activeRecognition = null;
@@ -236,17 +249,19 @@ function startVoiceTyping(field, button) {
     recognition.start();
   } catch (error) {
     console.error(error);
+
     button.classList.remove("voice-recording");
     button.textContent = "🎙️ කතා කරන්න";
+
     activeRecognition = null;
     activeMicButton = null;
-    showMessage("Microphone ආරම්භ කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.", true);
+
+    showMessage(
+      "Microphone ආරම්භ කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.",
+      true
+    );
   }
 }
-
-/* =========================================
-   ADD VOICE BUTTONS TO TEXT FIELDS
-   ========================================= */
 
 function enhanceVoiceInputs(root) {
   if (!root) return;
@@ -285,10 +300,6 @@ function enhanceVoiceInputs(root) {
     micButton.className = "voice-input-button";
     micButton.textContent = "🎙️ කතා කරන්න";
     micButton.title = "සිංහලෙන් කතා කර දත්ත ඇතුළත් කරන්න";
-    micButton.setAttribute(
-      "aria-label",
-      "සිංහලෙන් කතා කර දත්ත ඇතුළත් කරන්න"
-    );
 
     micButton.addEventListener("click", () => {
       startVoiceTyping(field, micButton);
@@ -302,7 +313,6 @@ function setupVoiceTyping(root) {
   if (!root || root.dataset.voiceObserver === "true") return;
 
   root.dataset.voiceObserver = "true";
-
   enhanceVoiceInputs(root);
 
   const observer = new MutationObserver(() => {
@@ -316,8 +326,8 @@ function setupVoiceTyping(root) {
 }
 
 /* =========================================
-   SINHALA FONT AND DASHBOARD STYLE
-   ========================================= */
+   DASHBOARD STYLES
+========================================= */
 
 function addDashboardStyles() {
   if (!document.getElementById("admin-font-link")) {
@@ -326,6 +336,7 @@ function addDashboardStyles() {
     font.rel = "stylesheet";
     font.href =
       "https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&display=swap";
+
     document.head.appendChild(font);
   }
 
@@ -336,14 +347,13 @@ function addDashboardStyles() {
 
   style.textContent = `
     body, button, input, textarea, select {
-      font-family: "Noto Sans Sinhala", Arial, sans-serif !important;
+      font-family:"Noto Sans Sinhala",Arial,sans-serif !important;
     }
 
-    /* Iskoola Potha ප්‍රමුඛ සිංහල දත්ත ඇතුළත් කිරීම */
     .admin-field input:not([type="date"]),
     .admin-field textarea,
     .admin-category-row input {
-      font-family: "Iskoola Potha", "Noto Sans Sinhala", sans-serif !important;
+      font-family:"Iskoola Potha","Noto Sans Sinhala",sans-serif !important;
     }
 
     .admin-layout {
@@ -449,7 +459,6 @@ function addDashboardStyles() {
       resize:vertical;
     }
 
-    /* Voice Typing field layout */
     .voice-field-wrap {
       display:flex;
       align-items:stretch;
@@ -530,7 +539,7 @@ function addDashboardStyles() {
 
     .admin-btn.secondary { background:#65756a; }
     .admin-btn.danger { background:#b42318; }
-    .admin-btn.light { background:#e8f2eb; color:#175b36; }
+    .admin-btn.light { background:#e8f2eb;color:#175b36; }
 
     .admin-item {
       border:1px solid #e1e8e2;
@@ -590,15 +599,28 @@ function addDashboardStyles() {
       gap:10px;
     }
 
-    @media(max-width:600px) {
-      .voice-field-wrap {
-        flex-wrap:wrap;
-      }
+    .admin-add-subject {
+      display:block;
+      width:100%;
+      padding:11px 12px;
+      margin:8px 0 15px;
+      border:1px dashed #a9d6b9;
+      border-radius:9px;
+      background:#e8f5ed;
+      color:#fff;
+      font-size:13px;
+      font-weight:700;
+      text-align:left;
+      cursor:pointer;
+    }
 
-      .voice-input-button {
-        min-height:42px;
-        width:100%;
-      }
+    .admin-add-subject:hover {
+      background:#247b4d;
+    }
+
+    @media(max-width:600px) {
+      .voice-field-wrap { flex-wrap:wrap; }
+      .voice-input-button { min-height:42px;width:100%; }
     }
 
     @media(max-width:800px) {
@@ -613,8 +635,83 @@ function addDashboardStyles() {
 }
 
 /* =========================================
+   DYNAMIC SUBJECTS
+========================================= */
+
+function createSubjectKey(name) {
+  const randomPart = Math.random().toString(36).slice(2, 9);
+  return `custom_${Date.now()}_${randomPart}`;
+}
+
+async function loadCustomSubjects() {
+  const snapshot = await getDocs(collection(db, "customSubjects"));
+
+  snapshot.forEach(item => {
+    const data = item.data();
+    const key = item.id;
+
+    if (!data.name || !key.startsWith("custom_")) return;
+
+    subjectNames[key] = data.name;
+    initializeSubjectMemory(key);
+  });
+
+  subjectKeys = Object.keys(subjectNames);
+}
+
+async function addCustomSubject() {
+  if (!isSuperAdmin()) return;
+
+  const name = prompt("අලුත් ප්‍රධාන විෂයයේ නම ඇතුළත් කරන්න:");
+  if (name === null) return;
+
+  const cleanName = name.trim();
+
+  if (!cleanName) {
+    showMessage("විෂයයේ නම ඇතුළත් කරන්න.", true);
+    return;
+  }
+
+  const duplicate = Object.values(subjectNames).some(
+    existing => existing.trim().toLowerCase() === cleanName.toLowerCase()
+  );
+
+  if (duplicate) {
+    showMessage("මෙම විෂයය දැනටමත් තිබෙනවා.", true);
+    return;
+  }
+
+  const key = createSubjectKey(cleanName);
+
+  try {
+    await setDoc(doc(db, "customSubjects", key), {
+      name: cleanName,
+      key,
+      createdAt: serverTimestamp(),
+      createdBy: currentUser?.uid || ""
+    });
+
+    subjectNames[key] = cleanName;
+    initializeSubjectMemory(key);
+    subjectKeys = Object.keys(subjectNames);
+
+    buildDashboard();
+    await loadAllData();
+
+    openSection(key);
+    showMessage(`"${cleanName}" විෂයය සාර්ථකව එකතු කළා.`);
+  } catch (error) {
+    console.error("Add custom subject:", error);
+    showMessage(
+      "අලුත් විෂයය එකතු කළ නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",
+      true
+    );
+  }
+}
+
+/* =========================================
    BUILD DASHBOARD
-   ========================================= */
+========================================= */
 
 function buildDashboard() {
   addDashboardStyles();
@@ -642,6 +739,14 @@ function buildDashboard() {
         <h3>📂 විෂයයන්</h3>
         <div id="subject-navigation"></div>
 
+        ${
+          isSuperAdmin()
+            ? `<button class="admin-add-subject" id="add-custom-subject">
+                ＋ අලුත් ප්‍රධාන විෂයයක් එකතු කරන්න
+              </button>`
+            : ""
+        }
+
         <h3>🌐 වෙබ් අඩවිය</h3>
         <div id="public-navigation"></div>
 
@@ -664,7 +769,7 @@ function buildDashboard() {
 
   document.getElementById("subject-navigation").innerHTML =
     subjectKeys.map(key => `
-      <button class="admin-nav-button" data-section="${key}">
+      <button class="admin-nav-button" data-section="${escapeHTML(key)}">
         ${escapeHTML(subjectNames[key])}
       </button>
     `).join("");
@@ -682,14 +787,22 @@ function buildDashboard() {
     });
   });
 
+  const addButton = document.getElementById("add-custom-subject");
+
+  if (addButton) {
+    addButton.addEventListener("click", addCustomSubject);
+  }
+
   setupVoiceTyping(main);
 }
 
 /* =========================================
    LOAD DATA
-   ========================================= */
+========================================= */
 
 async function loadCollection(key) {
+  initializeSubjectMemory(key);
+
   const snapshot = await getDocs(collection(db, key));
 
   savedData[key] = snapshot.docs.map(item => ({
@@ -701,11 +814,11 @@ async function loadCollection(key) {
 async function loadCategories() {
   const snapshot = await getDocs(collection(db, "subjectCategories"));
 
-  Object.keys(categoryData).forEach(key => delete categoryData[key]);
-
-  subjectKeys.forEach(key => {
+  Object.keys(categoryData).forEach(key => {
     categoryData[key] = [];
   });
+
+  subjectKeys.forEach(initializeSubjectMemory);
 
   snapshot.forEach(item => {
     const data = item.data();
@@ -721,16 +834,21 @@ async function loadCategories() {
 
 async function loadAllData() {
   try {
+    await loadCustomSubjects();
+
     for (const key of [...subjectKeys, ...Object.keys(publicCollections)]) {
       await loadCollection(key);
     }
 
     await loadCategories();
 
+    buildDashboard();
+
     showMessage("දත්ත සාර්ථකව ලබාගත්තා.");
-    openSection(activeSection);
+    openSection(subjectNames[activeSection] ? activeSection : "projects");
   } catch (error) {
     console.error("Loading error:", error);
+
     showMessage(
       "දත්ත ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",
       true
@@ -740,18 +858,23 @@ async function loadAllData() {
 
 /* =========================================
    SUBJECT PAGE
-   ========================================= */
+========================================= */
 
 function openSection(key) {
-  if (!subjectNames[key] && !publicCollections[key] && key !== "settings") {
-    return;
-  }
+  if (
+    !subjectNames[key] &&
+    !publicCollections[key] &&
+    key !== "settings"
+  ) return;
 
   activeSection = key;
   activeCategory = "all";
 
   document.querySelectorAll(".admin-nav-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.section === key);
+    button.classList.toggle(
+      "active",
+      button.dataset.section === key
+    );
   });
 
   if (key === "settings") {
@@ -765,6 +888,8 @@ function openSection(key) {
 
 function renderSubjectPage(key) {
   const area = document.getElementById("admin-work-area");
+  if (!area) return;
+
   const categories = categoryData[key] || [];
 
   area.innerHTML = `
@@ -775,6 +900,7 @@ function renderSubjectPage(key) {
           මෙම විෂයට අදාළ තොරතුරු සහ උපකාණ්ඩ කළමනාකරණය කරන්න.
         </p>
       </div>
+
       <button class="admin-btn light" id="manage-categories">
         + උපකාණ්ඩ කළමනාකරණය
       </button>
@@ -836,8 +962,8 @@ function renderSubjectPage(key) {
               <label>${escapeHTML(field.label)}</label>
               ${
                 field.type === "textarea"
-                ? `<textarea name="${field.name}"></textarea>`
-                : `<input type="${field.type || "text"}" name="${field.name}">`
+                  ? `<textarea name="${field.name}"></textarea>`
+                  : `<input type="${field.type || "text"}" name="${field.name}">`
               }
             </div>
           `).join("")}
@@ -854,6 +980,8 @@ function renderSubjectPage(key) {
 
     <h3>ඇතුළත් කර ඇති තොරතුරු</h3>
     <div id="subject-items"></div>
+
+    <div id="universal-excel-dashboard"></div>
   `;
 
   document.getElementById("category-filter").addEventListener("change", event => {
@@ -874,13 +1002,25 @@ function renderSubjectPage(key) {
   });
 
   renderSubjectItems(key);
+
+  initSubjectExcelDashboard({
+    db,
+    user: currentUser,
+    subjectKey: key,
+    subjectTitle: subjectNames[key]
+  }).catch(error => {
+    console.error("Excel dashboard error:", error);
+    showMessage("Excel Dashboard එක විවෘත කිරීමට නොහැකි වුණා.", true);
+  });
+
+  setupVoiceTyping(area);
 }
 
 function renderSubjectItems(key) {
   const container = document.getElementById("subject-items");
   if (!container) return;
 
-  const items = savedData[key].filter(item =>
+  const items = (savedData[key] || []).filter(item =>
     activeCategory === "all" ||
     item.subcategoryId === activeCategory
   );
@@ -907,7 +1047,8 @@ function renderSubjectItems(key) {
 
     return `
       <article class="admin-item">
-        <h3>${escapeHTML(item.title || "නමක් නැත")}</h3>
+        <h3>${escapeHTML(item.title || item.name || "නමක් නැත")}</h3>
+
         ${category ? `<p>උපකාණ්ඩය: ${escapeHTML(category.name)}</p>` : ""}
         ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ""}
         ${extra ? `<p>${escapeHTML(extra)}</p>` : ""}
@@ -930,12 +1071,21 @@ function renderSubjectItems(key) {
         ${item.notes ? `<p>සටහන්: ${escapeHTML(item.notes)}</p>` : ""}
 
         <div class="admin-item-actions">
-          <button class="admin-btn light" data-edit-subject="${key}"
-            data-id="${escapeHTML(item.id)}">සංස්කරණය</button>
-          ${isSuperAdmin() ? `
-            <button class="admin-btn danger" data-delete-subject="${key}"
-              data-id="${escapeHTML(item.id)}">මකන්න</button>
-          ` : ""}
+          ${
+            !item.dataType
+              ? `<button class="admin-btn light"
+                  data-edit-subject="${escapeHTML(key)}"
+                  data-id="${escapeHTML(item.id)}">සංස්කරණය</button>`
+              : ""
+          }
+
+          ${
+            isSuperAdmin() && !item.dataType
+              ? `<button class="admin-btn danger"
+                  data-delete-subject="${escapeHTML(key)}"
+                  data-id="${escapeHTML(item.id)}">මකන්න</button>`
+              : ""
+          }
         </div>
       </article>
     `;
@@ -956,7 +1106,7 @@ function renderSubjectItems(key) {
 
 /* =========================================
    SAVE / EDIT SUBJECT DATA
-   ========================================= */
+========================================= */
 
 async function saveSubject(event, key) {
   event.preventDefault();
@@ -973,6 +1123,7 @@ async function saveSubject(event, key) {
   }
 
   const subcategoryId = String(formData.get("subcategoryId") || "");
+
   const category = (categoryData[key] || []).find(
     item => item.id === subcategoryId
   );
@@ -986,7 +1137,6 @@ async function saveSubject(event, key) {
 
   optionalFields.forEach(field => {
     const value = String(formData.get(field.name) || "").trim();
-
     if (value) data[field.name] = value;
   });
 
@@ -996,12 +1146,14 @@ async function saveSubject(event, key) {
         ...data,
         updatedAt: serverTimestamp()
       });
+
       showMessage("දත්ත සාර්ථකව සංස්කරණය කළා.");
     } else {
       await addDoc(collection(db, key), {
         ...data,
         createdAt: serverTimestamp()
       });
+
       showMessage("නව දත්ත සාර්ථකව එකතු කළා.");
     }
 
@@ -1010,13 +1162,18 @@ async function saveSubject(event, key) {
     renderSubjectItems(key);
   } catch (error) {
     console.error("Subject save error:", error);
-    showMessage("දත්ත සුරැකීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.", true);
+
+    showMessage(
+      "දත්ත සුරැකීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",
+      true
+    );
   }
 }
 
 function editSubject(key, id) {
   const item = savedData[key].find(row => row.id === id);
   const form = document.getElementById("subject-form");
+
   if (!item || !form) return;
 
   form.elements.editId.value = id;
@@ -1040,6 +1197,7 @@ function resetSubjectForm() {
 
   form.reset();
   form.elements.editId.value = "";
+
   document.getElementById("subject-form-heading").textContent =
     "නව තොරතුරක් ඇතුළත් කරන්න";
 }
@@ -1062,7 +1220,7 @@ async function deleteSubject(key, id) {
 
 /* =========================================
    SUBCATEGORY MANAGEMENT
-   ========================================= */
+========================================= */
 
 function toggleCategoryManager(key) {
   const box = document.getElementById("category-manager");
@@ -1079,6 +1237,8 @@ function toggleCategoryManager(key) {
 
 function renderCategoryManager(key) {
   const box = document.getElementById("category-manager");
+  if (!box) return;
+
   const categories = categoryData[key] || [];
 
   box.innerHTML = `
@@ -1089,25 +1249,27 @@ function renderCategoryManager(key) {
         <input name="categoryName" required maxlength="120"
           placeholder="නව උපකාණ්ඩයේ නම"
           style="padding:10px;border:1px solid #cbd5ce;border-radius:8px;flex:1;min-width:180px">
+
         <button class="admin-btn" type="submit">උපකාණ්ඩය එකතු කරන්න</button>
       </form>
 
       <div>
         ${
           categories.length
-          ? categories.map(cat => `
-            <div class="admin-category-row">
-              <strong>${escapeHTML(cat.name)}</strong>
-              ${
-                isSuperAdmin()
-                ? `<button class="admin-btn danger" data-delete-category="${escapeHTML(cat.id)}">
-                    මකන්න
-                   </button>`
-                : ""
-              }
-            </div>
-          `).join("")
-          : `<p>තවම උපකාණ්ඩ නැහැ.</p>`
+            ? categories.map(cat => `
+                <div class="admin-category-row">
+                  <strong>${escapeHTML(cat.name)}</strong>
+                  ${
+                    isSuperAdmin()
+                      ? `<button class="admin-btn danger"
+                          data-delete-category="${escapeHTML(cat.id)}">
+                          මකන්න
+                        </button>`
+                      : ""
+                  }
+                </div>
+              `).join("")
+            : `<p>තවම උපකාණ්ඩ නැහැ.</p>`
         }
       </div>
     </div>
@@ -1116,10 +1278,13 @@ function renderCategoryManager(key) {
   document.getElementById("category-form").addEventListener("submit", async event => {
     event.preventDefault();
 
-    const name = String(new FormData(event.currentTarget).get("categoryName") || "").trim();
+    const name = String(
+      new FormData(event.currentTarget).get("categoryName") || ""
+    ).trim();
+
     if (!name) return;
 
-    const duplicate = (categoryData[key] || []).some(
+    const duplicate = categories.some(
       item => item.name.toLowerCase() === name.toLowerCase()
     );
 
@@ -1138,12 +1303,20 @@ function renderCategoryManager(key) {
 
       await loadCategories();
       renderSubjectPage(key);
-      document.getElementById("category-manager").style.display = "block";
-      renderCategoryManager(key);
+
+      const manager = document.getElementById("category-manager");
+      if (manager) {
+        manager.style.display = "block";
+        renderCategoryManager(key);
+      }
+
       showMessage("නව උපකාණ්ඩය එකතු කළා.");
     } catch (error) {
       console.error(error);
-      showMessage("උපකාණ්ඩය එකතු කළ නොහැකියි. Firestore Rules පරීක්ෂා කරන්න.", true);
+      showMessage(
+        "උපකාණ්ඩය එකතු කළ නොහැකියි. Firestore Rules පරීක්ෂා කරන්න.",
+        true
+      );
     }
   });
 
@@ -1152,7 +1325,10 @@ function renderCategoryManager(key) {
       if (!isSuperAdmin()) return;
 
       const categoryId = button.dataset.deleteCategory;
-      const used = savedData[key].some(item => item.subcategoryId === categoryId);
+
+      const used = savedData[key].some(
+        item => item.subcategoryId === categoryId
+      );
 
       if (used) {
         showMessage(
@@ -1162,14 +1338,21 @@ function renderCategoryManager(key) {
         return;
       }
 
-      if (!confirm("මෙම උපකාණ්ඩය මකා දමන්නද?")) return;
+      if (!confirm("මෙම උපකාණ්ඩය මකා දැමන්නද?")) return;
 
       try {
         await deleteDoc(doc(db, "subjectCategories", categoryId));
+
         await loadCategories();
         renderSubjectPage(key);
-        document.getElementById("category-manager").style.display = "block";
-        renderCategoryManager(key);
+
+        const manager = document.getElementById("category-manager");
+
+        if (manager) {
+          manager.style.display = "block";
+          renderCategoryManager(key);
+        }
+
         showMessage("උපකාණ්ඩය මකා දැමුවා.");
       } catch (error) {
         console.error(error);
@@ -1181,7 +1364,7 @@ function renderCategoryManager(key) {
 
 /* =========================================
    PUBLIC WEBSITE CONTENT
-   ========================================= */
+========================================= */
 
 function renderPublicPage(key) {
   const config = publicCollections[key];
@@ -1194,22 +1377,29 @@ function renderPublicPage(key) {
     <div class="admin-form-card">
       <form id="public-form">
         <input type="hidden" name="editId">
+
         <div class="admin-form-grid">
           ${config.fields.map(field => `
             <div class="admin-field ${field.type === "textarea" ? "full" : ""}">
-              <label>${escapeHTML(field.label)}${field.required ? " *" : ""}</label>
+              <label>
+                ${escapeHTML(field.label)}${field.required ? " *" : ""}
+              </label>
+
               ${
                 field.type === "textarea"
-                ? `<textarea name="${field.name}" ${field.required ? "required" : ""}></textarea>`
-                : `<input name="${field.name}" type="${field.type || "text"}"
-                    ${field.required ? "required" : ""}>`
+                  ? `<textarea name="${field.name}" ${field.required ? "required" : ""}></textarea>`
+                  : `<input name="${field.name}" type="${field.type || "text"}"
+                      ${field.required ? "required" : ""}>`
               }
             </div>
           `).join("")}
         </div>
+
         <div class="admin-actions">
           <button class="admin-btn" type="submit">සුරකින්න</button>
-          <button class="admin-btn secondary" type="button" id="cancel-public-edit">අවලංගු කරන්න</button>
+          <button class="admin-btn secondary" type="button" id="cancel-public-edit">
+            අවලංගු කරන්න
+          </button>
         </div>
       </form>
     </div>
@@ -1222,8 +1412,9 @@ function renderPublicPage(key) {
   });
 
   document.getElementById("cancel-public-edit").addEventListener("click", () => {
-    document.getElementById("public-form").reset();
-    document.querySelector('#public-form [name="editId"]').value = "";
+    const form = document.getElementById("public-form");
+    form.reset();
+    form.elements.editId.value = "";
   });
 
   renderPublicItems(key);
@@ -1240,30 +1431,42 @@ function renderPublicItems(key) {
 
   container.innerHTML = savedData[key].map(item => {
     const title = item.title || item.name || item.caption || "තොරතුරු";
-    const description = item.excerpt || item.content || item.designation || item.position || "";
+
+    const description =
+      item.excerpt || item.content || item.designation || item.position || "";
 
     return `
       <article class="admin-item">
         <h3>${escapeHTML(title)}</h3>
         <p>${escapeHTML(description)}</p>
+
         <div class="admin-item-actions">
-          <button class="admin-btn light" data-edit-public="${key}"
+          <button class="admin-btn light"
+            data-edit-public="${key}"
             data-id="${escapeHTML(item.id)}">සංස්කරණය</button>
-          ${isSuperAdmin() ? `
-            <button class="admin-btn danger" data-delete-public="${key}"
-              data-id="${escapeHTML(item.id)}">මකන්න</button>
-          ` : ""}
+
+          ${
+            isSuperAdmin()
+              ? `<button class="admin-btn danger"
+                  data-delete-public="${key}"
+                  data-id="${escapeHTML(item.id)}">මකන්න</button>`
+              : ""
+          }
         </div>
       </article>
     `;
   }).join("");
 
   container.querySelectorAll("[data-edit-public]").forEach(button => {
-    button.addEventListener("click", () => editPublicItem(key, button.dataset.id));
+    button.addEventListener("click", () => {
+      editPublicItem(key, button.dataset.id);
+    });
   });
 
   container.querySelectorAll("[data-delete-public]").forEach(button => {
-    button.addEventListener("click", () => deletePublicItem(key, button.dataset.id));
+    button.addEventListener("click", () => {
+      deletePublicItem(key, button.dataset.id);
+    });
   });
 }
 
@@ -1277,7 +1480,10 @@ async function savePublicItem(event, key) {
 
   publicCollections[key].fields.forEach(field => {
     const value = String(formData.get(field.name) || "").trim();
-    if (value || field.required) data[field.name] = value;
+
+    if (value || field.required) {
+      data[field.name] = value;
+    }
   });
 
   if (key === "staff") data.position = data.designation || "";
@@ -1294,17 +1500,20 @@ async function savePublicItem(event, key) {
         ...data,
         updatedAt: serverTimestamp()
       });
+
       showMessage("දත්ත සංස්කරණය කළා.");
     } else {
       await addDoc(collection(db, key), {
         ...data,
         createdAt: serverTimestamp()
       });
+
       showMessage("නව දත්ත එකතු කළා.");
     }
 
     form.reset();
     form.elements.editId.value = "";
+
     await loadCollection(key);
     renderPublicItems(key);
   } catch (error) {
@@ -1316,6 +1525,7 @@ async function savePublicItem(event, key) {
 function editPublicItem(key, id) {
   const item = savedData[key].find(row => row.id === id);
   const form = document.getElementById("public-form");
+
   if (!item || !form) return;
 
   form.elements.editId.value = id;
@@ -1347,12 +1557,15 @@ function editPublicItem(key, id) {
 
 async function deletePublicItem(key, id) {
   if (!isSuperAdmin()) return;
+
   if (!confirm("මෙම දත්ත මකා දැමීමට විශ්වාසද?")) return;
 
   try {
     await deleteDoc(doc(db, key, id));
+
     await loadCollection(key);
     renderPublicItems(key);
+
     showMessage("දත්ත මකා දැමුවා.");
   } catch (error) {
     console.error(error);
@@ -1362,7 +1575,7 @@ async function deletePublicItem(key, id) {
 
 /* =========================================
    WEBSITE SETTINGS
-   ========================================= */
+========================================= */
 
 const settingFields = [
   { name: "siteTitle", label: "වෙබ් අඩවියේ නම" },
@@ -1387,28 +1600,35 @@ async function renderSettings() {
   if (!isSuperAdmin()) {
     area.innerHTML = `
       <h2 class="admin-panel-title">වෙබ් අඩවි සැකසුම්</h2>
-      <div class="admin-empty">මෙම සැකසුම් වෙනස් කළ හැක්කේ Super Adminට පමණයි.</div>
+      <div class="admin-empty">
+        මෙම සැකසුම් වෙනස් කළ හැක්කේ Super Adminට පමණයි.
+      </div>
     `;
     return;
   }
 
   area.innerHTML = `
     <h2 class="admin-panel-title">වෙබ් අඩවි සැකසුම්</h2>
-    <p class="admin-help">මහජන වෙබ් අඩවියේ පෙන්වන තොරතුරු වෙනස් කරන්න.</p>
+    <p class="admin-help">
+      මහජන වෙබ් අඩවියේ පෙන්වන තොරතුරු වෙනස් කරන්න.
+    </p>
+
     <div class="admin-form-card">
       <form id="settings-form">
         <div class="admin-form-grid">
           ${settingFields.map(field => `
             <div class="admin-field ${field.type === "textarea" ? "full" : ""}">
               <label>${escapeHTML(field.label)}</label>
+
               ${
                 field.type === "textarea"
-                ? `<textarea name="${field.name}"></textarea>`
-                : `<input type="${field.type || "text"}" name="${field.name}">`
+                  ? `<textarea name="${field.name}"></textarea>`
+                  : `<input type="${field.type || "text"}" name="${field.name}">`
               }
             </div>
           `).join("")}
         </div>
+
         <div class="admin-actions">
           <button class="admin-btn" type="submit">සැකසුම් සුරකින්න</button>
         </div>
@@ -1423,16 +1643,21 @@ async function renderSettings() {
       const data = snapshot.data();
       const form = document.getElementById("settings-form");
 
-      settingFields.forEach(field => {
-        form.elements[field.name].value = data[field.name] || "";
-      });
+      if (form) {
+        settingFields.forEach(field => {
+          form.elements[field.name].value = data[field.name] || "";
+        });
+      }
     }
   } catch (error) {
     console.error(error);
     showMessage("සැකසුම් ලබාගැනීමට නොහැකි වුණා.", true);
   }
 
-  document.getElementById("settings-form").addEventListener("submit", async event => {
+  const settingsForm = document.getElementById("settings-form");
+  if (!settingsForm) return;
+
+  settingsForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -1459,7 +1684,7 @@ async function renderSettings() {
 
 /* =========================================
    LOGOUT
-   ========================================= */
+========================================= */
 
 const logoutButton = document.getElementById("logout-button");
 
@@ -1478,7 +1703,7 @@ if (logoutButton) {
 
 /* =========================================
    AUTHENTICATION
-   ========================================= */
+========================================= */
 
 onAuthStateChanged(auth, async user => {
   if (!user) {
@@ -1490,7 +1715,10 @@ onAuthStateChanged(auth, async user => {
 
   if (user.uid === ADMIN_UID && email === ADMIN_EMAIL) {
     currentRole = "superadmin";
-  } else if (user.uid === OFFICER_UID && email === OFFICER_EMAIL) {
+  } else if (
+    user.uid === OFFICER_UID &&
+    email === OFFICER_EMAIL
+  ) {
     currentRole = "officer";
   } else {
     alert("මෙම Google Account එකට පරිපාලන අවසර නැත.");
