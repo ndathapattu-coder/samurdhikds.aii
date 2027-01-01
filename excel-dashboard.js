@@ -1,3 +1,10 @@
+/* =====================================================
+   SAMURDHI KAMBURUPITIYA
+   EXCEL IMPORT + VISUAL DASHBOARD
+   Subject 07 - Projects
+===================================================== */
+
+import { db } from "./firebase-config.js";
 
 import {
   collection,
@@ -6,583 +13,897 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-/*
-  SAMURDHI - EXCEL DATA DASHBOARD
-  Excel beneficiary records are stored in the projects collection.
-  Existing records are never overwritten or deleted.
-*/
+const SUBJECT_KEY = "projects";
+const DASHBOARD_ID = "project-excel-dashboard";
 
-const ADMIN_UID = "FAjdCLTXxPhUVcFI9g4hvtW39mR2";
-const OFFICER_UID = "kveRSr0Z3RO0JFouP5xXAhofNf83";
+let observerStarted = false;
+let currentRecords = [];
+let importedPreview = [];
+let selectedFileName = "";
 
-let selectedRows = [];
-let previewRows = [];
-let importedRecords = [];
-let excelReady = false;
+/* ---------- HELPERS ---------- */
 
-const $ = (id) => document.getElementById(id);
+function safeText(value) {
+  return String(value ?? "").trim();
+}
 
-function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
+function html(value) {
+  return safeText(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#039;"
-  })[c]);
+  })[char]);
 }
 
 function normalize(value) {
-  return String(value ?? "")
-    .replace(/\s+/g, "")
-    .trim()
-    .toLowerCase();
-}
-
-function clean(value) {
-  return String(value ?? "").trim();
+  return safeText(value).replace(/\s+/g, "").toLowerCase();
 }
 
 function showExcelMessage(message, error = false) {
-  const el = $("excel-message");
-  if (!el) return;
-  el.textContent = message;
-  el.style.color = error ? "#b42318" : "#137547";
+  const box = document.getElementById("excel-message");
+  if (!box) return;
+
+  box.textContent = message;
+  box.style.color = error ? "#b42318" : "#137547";
 }
 
+/* ---------- STYLES ---------- */
+
 function addExcelStyles() {
-  if ($("excel-dashboard-styles")) return;
+  if (document.getElementById("excel-dashboard-styles")) return;
 
   const style = document.createElement("style");
   style.id = "excel-dashboard-styles";
+
   style.textContent = `
-    .excel-dashboard { margin-top:22px; }
-    .excel-hero {
-      padding:22px;
-      border-radius:18px;
-      color:#fff;
-      background:linear-gradient(120deg,#075c37,#087b68,#176b9b);
+    .excel-dashboard {
+      margin-top:28px;
+      padding:20px;
+      border:1px solid #dce9df;
+      border-radius:16px;
+      background:linear-gradient(145deg,#f7fcf8,#edf7f0);
+    }
+
+    .excel-heading {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:12px;
       margin-bottom:18px;
     }
-    .excel-hero h2 { margin:0 0 7px; font-size:22px; }
-    .excel-hero p { margin:0; opacity:.9; font-size:13px; }
-    .excel-stat-grid {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:12px;
-      margin:15px 0;
-    }
-    .excel-stat {
-      padding:17px;
-      border:1px solid #e1ebe4;
-      border-radius:14px;
-      background:linear-gradient(145deg,#fff,#f3faf5);
-      min-width:0;
-    }
-    .excel-stat span { display:block; color:#64756a; font-size:12px; }
-    .excel-stat strong {
-      display:block;
-      margin-top:7px;
+
+    .excel-heading h3 {
+      margin:0;
       color:#145c36;
-      font-size:27px;
-      overflow-wrap:anywhere;
+      font-size:20px;
     }
-    .excel-panel {
-      padding:17px;
-      margin:15px 0;
-      border:1px solid #e1e9e2;
-      border-radius:14px;
-      background:#fff;
+
+    .excel-heading p {
+      margin:5px 0 0;
+      color:#65756a;
+      font-size:13px;
     }
-    .excel-panel h3 { margin:0 0 13px; color:#145c36; }
-    .excel-upload {
-      border:2px dashed #9bc8aa;
+
+    .excel-upload-area {
+      padding:18px;
+      border:2px dashed #9ac9a9;
       border-radius:13px;
-      padding:20px;
-      background:#f5fbf6;
+      background:#fff;
       text-align:center;
     }
-    .excel-upload input { max-width:100%; margin:10px auto; }
-    .excel-btn {
-      border:0; border-radius:9px; padding:10px 15px;
-      background:#176b40; color:#fff; cursor:pointer;
-      font:inherit; font-size:13px; margin:4px;
+
+    .excel-upload-area input {
+      display:block;
+      max-width:100%;
+      margin:12px auto;
     }
-    .excel-btn.secondary { background:#e8f2eb; color:#175b36; }
-    .excel-btn:disabled { opacity:.5; cursor:not-allowed; }
-    .excel-search {
-      width:100%; box-sizing:border-box; padding:12px;
-      border:1px solid #cbd5ce; border-radius:9px; font:inherit;
-      margin:8px 0 13px;
+
+    .excel-stats {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+      margin:18px 0;
     }
-    .excel-chart-row { margin:12px 0; }
-    .excel-chart-label {
-      display:flex; justify-content:space-between; gap:8px;
-      font-size:12px; margin-bottom:5px; color:#34483a;
+
+    .excel-stat {
+      padding:16px;
+      background:white;
+      border:1px solid #e2ece4;
+      border-radius:12px;
+      min-width:0;
     }
-    .excel-bar-bg {
-      height:11px; background:#e9f1eb; border-radius:20px; overflow:hidden;
+
+    .excel-stat span {
+      display:block;
+      color:#68766d;
+      font-size:12px;
     }
-    .excel-bar {
-      height:100%; border-radius:20px;
-      background:linear-gradient(90deg,#087b48,#31b878);
+
+    .excel-stat strong {
+      display:block;
+      color:#145c36;
+      font-size:25px;
+      margin-top:5px;
+      overflow-wrap:anywhere;
     }
-    .excel-record-grid {
-      display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:11px;
+
+    .excel-tools {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin:16px 0;
     }
+
+    .excel-tools input,
+    .excel-tools select {
+      width:100%;
+      box-sizing:border-box;
+      padding:11px;
+      border:1px solid #cbd9ce;
+      border-radius:9px;
+      background:white;
+      font:inherit;
+    }
+
+    .excel-breakdowns {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:15px;
+      margin:18px 0;
+    }
+
+    .excel-breakdown {
+      background:white;
+      border:1px solid #e2ece4;
+      border-radius:12px;
+      padding:15px;
+      min-width:0;
+    }
+
+    .excel-breakdown h4 {
+      margin:0 0 12px;
+      color:#245b39;
+    }
+
+    .excel-bar-row {
+      margin:10px 0;
+    }
+
+    .excel-bar-label {
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      font-size:12px;
+      margin-bottom:5px;
+      color:#4b5b50;
+    }
+
+    .excel-bar-track {
+      height:9px;
+      border-radius:20px;
+      background:#e9f0eb;
+      overflow:hidden;
+    }
+
+    .excel-bar-fill {
+      height:100%;
+      border-radius:20px;
+      background:linear-gradient(90deg,#087b48,#d0a33b);
+    }
+
+    .excel-records {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+      margin-top:14px;
+    }
+
     .excel-record {
-      border:1px solid #e2ebe4; border-radius:12px;
-      padding:14px; background:#fbfdfb; min-width:0;
+      background:#fff;
+      border:1px solid #e0e9e2;
+      border-radius:12px;
+      padding:14px;
+      min-width:0;
     }
-    .excel-record h4 { margin:0 0 9px; color:#145c36; font-size:15px; }
-    .excel-record p { margin:5px 0; font-size:12px; color:#58665d; overflow-wrap:anywhere; }
-    .excel-preview-wrap { overflow-x:auto; }
+
+    .excel-record h4 {
+      margin:0 0 9px;
+      color:#145c36;
+      font-size:16px;
+      overflow-wrap:anywhere;
+    }
+
+    .excel-record p {
+      margin:5px 0;
+      color:#5c6a60;
+      font-size:12px;
+      overflow-wrap:anywhere;
+    }
+
+    .excel-tag {
+      display:inline-block;
+      padding:4px 9px;
+      margin:3px 3px 3px 0;
+      border-radius:20px;
+      background:#e7f4eb;
+      color:#176b40;
+      font-size:11px;
+    }
+
+    .excel-message {
+      margin-top:12px;
+      font-size:13px;
+      font-weight:600;
+    }
+
     .excel-preview {
-      width:100%; border-collapse:collapse; font-size:12px;
-      min-width:650px;
+      margin-top:15px;
+      padding:14px;
+      background:#fff;
+      border:1px solid #e0e9e2;
+      border-radius:12px;
     }
-    .excel-preview th,.excel-preview td {
-      padding:9px; border-bottom:1px solid #e5ece6;
-      text-align:left; white-space:normal;
+
+    .excel-preview-list {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+      margin-top:12px;
     }
-    .excel-preview th { background:#eff7f1; color:#145c36; }
-    .excel-status {
-      padding:11px; border-radius:9px; background:#f3f8f4;
-      margin:10px 0; font-size:13px;
+
+    .excel-preview-item {
+      padding:10px;
+      border-radius:8px;
+      background:#f5f9f6;
+      font-size:12px;
+      overflow-wrap:anywhere;
     }
-    .excel-detail {
-      display:none; margin-top:10px; padding:11px;
-      background:#eef7f0; border-radius:9px;
+
+    .excel-button {
+      border:0;
+      border-radius:8px;
+      padding:10px 15px;
+      background:#176b40;
+      color:white;
+      font:inherit;
+      font-size:13px;
+      cursor:pointer;
     }
-    .excel-record.open .excel-detail { display:block; }
-    .excel-muted { color:#68766d; font-size:12px; }
-    @media(max-width:650px) {
-      .excel-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .excel-record-grid { grid-template-columns:1fr; }
-      .excel-stat strong { font-size:23px; }
+
+    .excel-button:disabled {
+      opacity:.5;
+      cursor:not-allowed;
+    }
+
+    .excel-button.alt {
+      background:#66766b;
+    }
+
+    .excel-empty {
+      padding:18px;
+      border-radius:10px;
+      background:#fff;
+      color:#68766d;
+      text-align:center;
+      grid-column:1/-1;
+    }
+
+    @media(max-width:700px) {
+      .excel-stats {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+
+      .excel-breakdowns,
+      .excel-records,
+      .excel-preview-list,
+      .excel-tools {
+        grid-template-columns:1fr;
+      }
+
+      .excel-dashboard {
+        padding:13px;
+      }
     }
   `;
+
   document.head.appendChild(style);
 }
 
-async function loadSheetJS() {
-  if (window.XLSX) return window.XLSX;
+/* ---------- LOAD EXISTING EXCEL RECORDS ---------- */
 
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[data-sheetjs="true"]');
+async function loadExcelRecords() {
+  const snapshot = await getDocs(collection(db, SUBJECT_KEY));
 
-    if (existing) {
-      existing.addEventListener("load", () => resolve(window.XLSX), { once: true });
-      existing.addEventListener("error", reject, { once: true });
-      if (window.XLSX) resolve(window.XLSX);
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
-    script.dataset.sheetjs = "true";
-    script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("Excel library unavailable"));
-    script.onerror = () => reject(new Error("Excel library could not load"));
-    document.head.appendChild(script);
-  });
-}
-
-function findHeaderRow(rows) {
-  return rows.findIndex(row =>
-    row.some(cell => {
-      const value = normalize(cell);
-      return value === normalize("නම") || value === "name";
-    })
-  );
-}
-
-function headerIndex(headers, candidates) {
-  return headers.findIndex(header =>
-    candidates.some(candidate => normalize(header) === normalize(candidate))
-  );
-}
-
-function mapExcelRows(rows) {
-  const headerRowIndex = findHeaderRow(rows);
-
-  if (headerRowIndex < 0) {
-    throw new Error("Excel ගොනුවේ 'නම' යන තීරුව සොයාගත නොහැකියි.");
-  }
-
-  const headers = rows[headerRowIndex].map(clean);
-
-  const columns = {
-    serial: headerIndex(headers, ["අනු අංකය", "අංකය", "Serial", "No"]),
-    name: headerIndex(headers, ["නම", "සම්පූර්ණ නම", "Name"]),
-    address: headerIndex(headers, ["ලිපිනය", "Address"]),
-    division: headerIndex(headers, ["වසම", "ග්‍රාම නිලධාරී වසම", "GN Division", "Division"]),
-    nic: headerIndex(headers, ["ජා.හැ.අංක", "ජා.හැ.අංකය", "ජාතික හැඳුනුම්පත් අංකය", "NIC", "NIC Number"]),
-    project: headerIndex(headers, ["ව්‍යාපෘතිය", "ව්‍යාපෘති", "Project"]),
-    category: headerIndex(headers, ["අස්වැසුම කාණ්ඩය", "අස්වැසුම කාණ්ඩ", "Aswesuma Category", "Category"])
-  };
-
-  if (columns.name < 0) {
-    throw new Error("නම තීරුව හඳුනාගත නොහැකියි.");
-  }
-
-  const result = [];
-
-  rows.slice(headerRowIndex + 1).forEach(row => {
-    const name = clean(row[columns.name]);
-    if (!name) return;
-
-    result.push({
-      serial: columns.serial >= 0 ? clean(row[columns.serial]) : "",
-      name,
-      address: columns.address >= 0 ? clean(row[columns.address]) : "",
-      division: columns.division >= 0 ? clean(row[columns.division]) : "",
-      nic: columns.nic >= 0 ? clean(row[columns.nic]) : "",
-      project: columns.project >= 0 ? clean(row[columns.project]) : "",
-      category: columns.category >= 0 ? clean(row[columns.category]) : ""
-    });
-  });
-
-  return result;
-}
-
-async function readExcelFile(file) {
-  if (!file) throw new Error("Excel ගොනුවක් තෝරන්න.");
-
-  const XLSX = await loadSheetJS();
-  const buffer = await file.arrayBuffer();
-  const workbook = XLSX.read(buffer, { type: "array" });
-  const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-
-  const rows = XLSX.utils.sheet_to_json(firstSheet, {
-    header: 1,
-    defval: "",
-    raw: false
-  });
-
-  return mapExcelRows(rows);
-}
-
-async function getExistingBeneficiaries(db) {
-  const snapshot = await getDocs(collection(db, "projects"));
-
-  return snapshot.docs
+  currentRecords = snapshot.docs
     .map(item => ({ id: item.id, ...item.data() }))
     .filter(item => item.dataType === "excelBeneficiary");
+
+  renderExcelDashboard();
 }
 
-function getNicKey(value) {
-  return normalize(value).replace(/-/g, "");
-}
+/* ---------- SUMMARY ---------- */
 
-function getImportCheck(existing, rows) {
-  const existingNic = new Set(
-    existing.map(item => getNicKey(item.nic)).filter(Boolean)
-  );
+function countValues(field) {
+  const counts = {};
 
-  const seen = new Set();
-  const valid = [];
-  const duplicates = [];
-  const missingNic = [];
-
-  rows.forEach(row => {
-    const nic = getNicKey(row.nic);
-
-    if (!nic) {
-      missingNic.push(row);
-      return;
-    }
-
-    if (existingNic.has(nic) || seen.has(nic)) {
-      duplicates.push(row);
-      return;
-    }
-
-    seen.add(nic);
-    valid.push(row);
+  currentRecords.forEach(item => {
+    const value = safeText(item[field]) || "සඳහන් කර නැත";
+    counts[value] = (counts[value] || 0) + 1;
   });
 
-  return { valid, duplicates, missingNic };
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1]);
 }
 
-function renderPreview() {
-  const box = $("excel-preview-area");
-  if (!box) return;
+function renderBars(field, title) {
+  const entries = countValues(field).slice(0, 7);
+  const max = Math.max(1, ...entries.map(item => item[1]));
 
-  const check = getImportCheck(importedRecords, previewRows);
-  selectedRows = check.valid;
-
-  box.innerHTML = `
-    <div class="excel-status">
-      <strong>ගොනුවේ දත්ත: ${previewRows.length}</strong><br>
-      <span>අලුතින් ඇතුළත් කළ හැකි: ${check.valid.length}</span><br>
-      <span>අනුපිටපත්: ${check.duplicates.length}</span><br>
-      <span>ජා.හැ.අංකය නොමැති: ${check.missingNic.length}</span>
+  return `
+    <div class="excel-breakdown">
+      <h4>${title}</h4>
+      ${
+        entries.length
+          ? entries.map(([name, count]) => `
+              <div class="excel-bar-row">
+                <div class="excel-bar-label">
+                  <span>${html(name)}</span>
+                  <strong>${count}</strong>
+                </div>
+                <div class="excel-bar-track">
+                  <div class="excel-bar-fill"
+                    style="width:${Math.round(count / max * 100)}%">
+                  </div>
+                </div>
+              </div>
+            `).join("")
+          : `<p>දත්ත තවම නැහැ.</p>`
+      }
     </div>
-    <p class="excel-muted">
-      අනුපිටපත් සහ ජා.හැ.අංකය නොමැති පේළි ආරක්ෂාව සඳහා ස්වයංක්‍රීයව ඇතුළත් නොවේ.
-    </p>
-    <div class="excel-preview-wrap">
-      <table class="excel-preview">
-        <thead><tr>
-          <th>නම</th><th>ලිපිනය</th><th>වසම</th>
-          <th>ව්‍යාපෘතිය</th><th>අස්වැසුම</th><th>තත්ත්වය</th>
-        </tr></thead>
-        <tbody>
-          ${previewRows.slice(0, 100).map(row => {
-            const nic = getNicKey(row.nic);
-            const duplicate = check.duplicates.includes(row);
-            const missing = !nic;
-            const status = duplicate ? "අනුපිටපත" : missing ? "NIC නැත" : "ඇතුළත් කළ හැක";
-            return `<tr>
-              <td>${safe(row.name)}</td>
-              <td>${safe(row.address)}</td>
-              <td>${safe(row.division)}</td>
-              <td>${safe(row.project)}</td>
-              <td>${safe(row.category)}</td>
-              <td>${status}</td>
-            </tr>`;
-          }).join("")}
-        </tbody>
-      </table>
-    </div>
-    ${previewRows.length > 100 ? `<p class="excel-muted">පෙරදසුනේ පළමු 100 පේළි පමණක් පෙන්වයි. සියලුම සුදුසු දත්ත ආනයනය කළ හැකිය.</p>` : ""}
-    <button class="excel-btn" id="excel-import-button"
-      ${check.valid.length ? "" : "disabled"}>
-      සුදුසු දත්ත ${check.valid.length} ආනයනය කරන්න
-    </button>
   `;
-
-  $("excel-import-button")?.addEventListener("click", () => importRows());
 }
 
-async function importRows() {
-  const button = $("excel-import-button");
-  if (!selectedRows.length || !button) return;
+/* ---------- RECORD CARDS ---------- */
 
-  if (!confirm(`අලුත් වාර්තා ${selectedRows.length} ක් Firebase වෙත ඇතුළත් කරන්නද? පැරණි දත්ත මකා දැමීමක් හෝ යාවත්කාලීන කිරීමක් සිදු නොවේ.`)) {
+function renderRecordCards(records) {
+  const container = document.getElementById("excel-record-list");
+  if (!container) return;
+
+  if (!records.length) {
+    container.innerHTML = `
+      <div class="excel-empty">ගැළපෙන තොරතුරු හමු වුණේ නැහැ.</div>
+    `;
     return;
   }
 
-  button.disabled = true;
-  showExcelMessage("දත්ත Firebase වෙත ඇතුළත් කරමින් පවතී...");
+  container.innerHTML = records.map(item => `
+    <article class="excel-record">
+      <h4>${html(item.personName || item.title || "නම සඳහන් නැත")}</h4>
 
-  let success = 0;
-  let failed = 0;
+      ${item.recordId
+        ? `<span class="excel-tag">අනු අංකය: ${html(item.recordId)}</span>`
+        : ""}
 
-  for (const row of selectedRows) {
-    try {
-      await addDoc(collection(window.__samurdhiExcelDB, "projects"), {
-        dataType: "excelBeneficiary",
-        title: row.name,
-        description: row.project,
-        address: row.address,
-        division: row.division,
-        nic: row.nic,
-        projectName: row.project,
-        aswesumaCategory: row.category,
-        excelSerial: row.serial,
-        source: "Excel Import",
-        createdAt: serverTimestamp(),
-        createdBy: window.__samurdhiExcelUser.uid
-      });
-      success++;
-    } catch (error) {
-      console.error("Excel row import error:", error);
-      failed++;
-    }
-  }
+      ${item.division
+        ? `<span class="excel-tag">වසම: ${html(item.division)}</span>`
+        : ""}
 
-  showExcelMessage(`ආනයනය අවසන්. සාර්ථකයි: ${success} | අසාර්ථකයි: ${failed}`, failed > 0);
-  previewRows = [];
-  selectedRows = [];
-  $("excel-preview-area").innerHTML = "";
-  $("excel-file").value = "";
-  await refreshExcelDashboard(window.__samurdhiExcelDB);
-}
+      ${item.projectName
+        ? `<span class="excel-tag">${html(item.projectName)}</span>`
+        : ""}
 
-function countBy(items, field) {
-  const counts = {};
-  items.forEach(item => {
-    const key = clean(item[field]) || "සඳහන් කර නැත";
-    counts[key] = (counts[key] || 0) + 1;
-  });
-  return Object.entries(counts).sort((a, b) => b[1] - a[1]);
-}
+      ${item.aswesumaCategory
+        ? `<span class="excel-tag">${html(item.aswesumaCategory)}</span>`
+        : ""}
 
-function renderBars(entries) {
-  if (!entries.length) return `<p class="excel-muted">දත්ත නැත.</p>`;
-  const max = Math.max(...entries.map(entry => entry[1]), 1);
+      ${item.address
+        ? `<p>📍 ලිපිනය: ${html(item.address)}</p>`
+        : ""}
 
-  return entries.slice(0, 8).map(([label, count]) => `
-    <div class="excel-chart-row">
-      <div class="excel-chart-label">
-        <span>${safe(label)}</span><strong>${count}</strong>
-      </div>
-      <div class="excel-bar-bg">
-        <div class="excel-bar" style="width:${(count / max) * 100}%"></div>
-      </div>
-    </div>
+      ${item.nic
+        ? `<p>ජා.හැ. අංකය: ${html(item.nic)}</p>`
+        : ""}
+    </article>
   `).join("");
 }
 
-function renderRecords(items) {
-  const box = $("excel-records");
-  if (!box) return;
+/* ---------- DASHBOARD ---------- */
 
-  if (!items.length) {
-    box.innerHTML = `<div class="excel-status">ගැළපෙන තොරතුරු හමු වුණේ නැහැ.</div>`;
+function renderExcelDashboard() {
+  const root = document.getElementById(DASHBOARD_ID);
+  if (!root) return;
+
+  const divisions = new Set(
+    currentRecords.map(item => safeText(item.division)).filter(Boolean)
+  );
+
+  const projects = new Set(
+    currentRecords.map(item => safeText(item.projectName)).filter(Boolean)
+  );
+
+  const categories = new Set(
+    currentRecords.map(item => safeText(item.aswesumaCategory)).filter(Boolean)
+  );
+
+  root.innerHTML = `
+    <div class="excel-heading">
+      <div>
+        <h3>📊 Excel දත්ත කළමනාකරණය</h3>
+        <p>Excel ගොනු එකවර Import කර දත්ත විශ්ලේෂණය කරන්න.</p>
+      </div>
+      <span class="excel-tag">ව්‍යාපෘති - Subject 07</span>
+    </div>
+
+    <div class="excel-upload-area">
+      <strong>📁 Excel ගොනුව තෝරන්න</strong>
+      <p style="font-size:12px;color:#68766d">
+        .xlsx, .xls හෝ .csv ගොනු භාවිතා කරන්න.
+      </p>
+      <input id="excel-file-input" type="file"
+        accept=".xlsx,.xls,.csv">
+      <button class="excel-button" id="excel-preview-button">
+        ගොනුව පරීක්ෂා කරන්න
+      </button>
+      <div class="excel-message" id="excel-message"></div>
+    </div>
+
+    <div id="excel-preview-area"></div>
+
+    <div class="excel-stats">
+      <div class="excel-stat">
+        <span>මුළු පුද්ගලයන්</span>
+        <strong>${currentRecords.length}</strong>
+      </div>
+      <div class="excel-stat">
+        <span>වසම් ගණන</span>
+        <strong>${divisions.size}</strong>
+      </div>
+      <div class="excel-stat">
+        <span>ව්‍යාපෘති ගණන</span>
+        <strong>${projects.size}</strong>
+      </div>
+      <div class="excel-stat">
+        <span>අස්වැසුම කාණ්ඩ</span>
+        <strong>${categories.size}</strong>
+      </div>
+    </div>
+
+    <div class="excel-breakdowns">
+      ${renderBars("division", "📍 වසම් අනුව")}
+      ${renderBars("aswesumaCategory", "📌 අස්වැසුම කාණ්ඩ අනුව")}
+      ${renderBars("projectName", "📂 ව්‍යාපෘති අනුව")}
+    </div>
+
+    <h3 style="color:#145c36">පුද්ගල තොරතුරු</h3>
+
+    <div class="excel-tools">
+      <input id="excel-search" type="search"
+        placeholder="නම, ලිපිනය හෝ NIC සොයන්න...">
+
+      <select id="excel-division-filter">
+        <option value="">සියලුම වසම්</option>
+        ${[...divisions].sort().map(name => `
+          <option value="${html(name)}">${html(name)}</option>
+        `).join("")}
+      </select>
+
+      <select id="excel-project-filter">
+        <option value="">සියලුම ව්‍යාපෘති</option>
+        ${[...projects].sort().map(name => `
+          <option value="${html(name)}">${html(name)}</option>
+        `).join("")}
+      </select>
+
+      <select id="excel-category-filter">
+        <option value="">සියලුම අස්වැසුම කාණ්ඩ</option>
+        ${[...categories].sort().map(name => `
+          <option value="${html(name)}">${html(name)}</option>
+        `).join("")}
+      </select>
+    </div>
+
+    <div id="excel-record-list" class="excel-records"></div>
+  `;
+
+  document.getElementById("excel-preview-button")
+    .addEventListener("click", previewExcelFile);
+
+  [
+    "excel-search",
+    "excel-division-filter",
+    "excel-project-filter",
+    "excel-category-filter"
+  ].forEach(id => {
+    document.getElementById(id).addEventListener("input", filterExcelRecords);
+    document.getElementById(id).addEventListener("change", filterExcelRecords);
+  });
+
+  renderRecordCards(currentRecords);
+}
+
+/* ---------- EXCEL HEADER DETECTION ---------- */
+
+function findHeaderRow(rows) {
+  return rows.findIndex(row => {
+    const cells = row.map(normalize);
+    return cells.some(value => value.includes("නම")) &&
+      cells.some(value => value.includes("හැ") || value.includes("nic"));
+  });
+}
+
+function mapHeader(header) {
+  const value = normalize(header);
+
+  if (value.includes("අනු") || value.includes("අංකය") && value.includes("අනු")) {
+    return "recordId";
+  }
+  if (value === "නම" || value.includes("නම")) return "personName";
+  if (value.includes("ලිපිනය")) return "address";
+  if (value.includes("වසම")) return "division";
+  if (value.includes("ජා.හැ") || value.includes("හැඳුනුම්") || value === "nic") return "nic";
+  if (value.includes("ව්‍යාපෘතිය") || value.includes("ව්යාපෘතිය")) return "projectName";
+  if (value.includes("අස්වැසුම")) return "aswesumaCategory";
+
+  return "";
+}
+
+/* ---------- PREVIEW FILE ---------- */
+
+async function previewExcelFile() {
+  const input = document.getElementById("excel-file-input");
+  const file = input?.files?.[0];
+
+  if (!file) {
+    showExcelMessage("පළමුව Excel ගොනුවක් තෝරන්න.", true);
     return;
   }
 
-  box.innerHTML = `
-    <div class="excel-record-grid">
-      ${items.slice(0, 100).map((item, index) => `
-        <article class="excel-record" data-record="${index}">
-          <h4>${safe(item.title || item.name)}</h4>
-          <p><strong>වසම:</strong> ${safe(item.division || "සඳහන් කර නැත")}</p>
-          <p><strong>ව්‍යාපෘතිය:</strong> ${safe(item.projectName || item.description || "සඳහන් කර නැත")}</p>
-          <p><strong>අස්වැසුම:</strong> ${safe(item.aswesumaCategory || "සඳහන් කර නැත")}</p>
-          <button type="button" class="excel-btn secondary" data-show-detail="${index}">
-            සම්පූර්ණ විස්තර
-          </button>
-          <div class="excel-detail">
-            <p><strong>ලිපිනය:</strong> ${safe(item.address || "සඳහන් කර නැත")}</p>
-            <p><strong>ජා.හැ.අංකය:</strong> ${safe(item.nic || "සඳහන් කර නැත")}</p>
-            <p><strong>යොමු අංකය:</strong> ${safe(item.excelSerial || "—")}</p>
-          </div>
-        </article>
-      `).join("")}
-    </div>
-    ${items.length > 100 ? `<p class="excel-muted">ගැළපෙන වාර්තා ${items.length} ක් ඇත. පළමු 100 පෙන්වයි. සෙවුමෙන් තවදුරටත් සොයන්න.</p>` : ""}
-  `;
-
-  box.querySelectorAll("[data-show-detail]").forEach(button => {
-    button.addEventListener("click", () => {
-      button.closest(".excel-record")?.classList.toggle("open");
-    });
-  });
-}
-
-function renderAnalytics(items) {
-  const total = items.length;
-  const divisions = new Set(items.map(item => clean(item.division)).filter(Boolean)).size;
-  const projects = new Set(items.map(item => clean(item.projectName)).filter(Boolean)).size;
-
-  $("excel-stat-total").textContent = total;
-  $("excel-stat-divisions").textContent = divisions;
-  $("excel-stat-projects").textContent = projects;
-
-  $("excel-division-chart").innerHTML = renderBars(countBy(items, "division"));
-  $("excel-category-chart").innerHTML = renderBars(countBy(items, "aswesumaCategory"));
-}
-
-function filterRecords() {
-  const query = normalize($("excel-search")?.value || "");
-  const filtered = importedRecords.filter(item => {
-    const text = normalize([
-      item.title, item.name, item.nic, item.address,
-      item.division, item.projectName, item.aswesumaCategory
-    ].join(" "));
-    return text.includes(query);
-  });
-  renderRecords(filtered);
-}
-
-async function refreshExcelDashboard(db) {
   try {
-    const existing = await getExistingBeneficiaries(db);
-    importedRecords = existing;
-    renderAnalytics(existing);
-    filterRecords();
-    showExcelMessage(`දත්ත යාවත්කාලීනයි. වාර්තා ${existing.length} ක් ඇත.`);
+    showExcelMessage("Excel ගොනුව කියවමින් පවතී...");
+
+    const XLSX = await import(
+      "https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs"
+    );
+
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: "array" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+    const rows = XLSX.utils.sheet_to_json(sheet, {
+      header: 1,
+      defval: "",
+      raw: false
+    });
+
+    const headerIndex = findHeaderRow(rows);
+
+    if (headerIndex < 0) {
+      showExcelMessage(
+        "Excel ගොනුවේ 'නම' සහ 'ජා.හැ.අංක' ඇතුළත් Header පේළිය හමු වුණේ නැහැ.",
+        true
+      );
+      return;
+    }
+
+    const headers = rows[headerIndex].map(mapHeader);
+    const records = [];
+
+    rows.slice(headerIndex + 1).forEach(row => {
+      const record = {};
+
+      headers.forEach((field, index) => {
+        if (field) record[field] = safeText(row[index]);
+      });
+
+      if (record.personName) {
+        record.title = record.personName;
+        record.description = record.projectName || "";
+        records.push(record);
+      }
+    });
+
+    if (!records.length) {
+      showExcelMessage("Import කිරීමට නම සහිත දත්ත හමු වුණේ නැහැ.", true);
+      return;
+    }
+
+    selectedFileName = file.name;
+    importedPreview = records;
+
+    renderExcelPreview();
+    showExcelMessage(`${records.length} දත්ත පරීක්ෂා කිරීම සඳහා සූදානම්.`);
   } catch (error) {
-    console.error(error);
-    showExcelMessage("දත්ත ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.", true);
+    console.error("Excel preview error:", error);
+    showExcelMessage(
+      "Excel ගොනුව කියවීමට නොහැකි වුණා. ගොනුව පරීක්ෂා කරන්න.",
+      true
+    );
   }
 }
 
-export function initProjectExcelDashboard({ db, user }) {
-  if (!user || ![ADMIN_UID, OFFICER_UID].includes(user.uid)) return;
+/* ---------- PREVIEW + DUPLICATES ---------- */
 
-  window.__samurdhiExcelDB = db;
-  window.__samurdhiExcelUser = user;
+function renderExcelPreview() {
+  const area = document.getElementById("excel-preview-area");
+  if (!area) return;
+
+  const existingNics = new Set(
+    currentRecords.map(item => normalize(item.nic)).filter(Boolean)
+  );
+
+  const fileNics = new Set();
+  let duplicates = 0;
+
+  importedPreview.forEach(record => {
+    const nic = normalize(record.nic);
+
+    if (nic && (existingNics.has(nic) || fileNics.has(nic))) {
+      record.isDuplicate = true;
+      duplicates++;
+    } else {
+      record.isDuplicate = false;
+    }
+
+    if (nic) fileNics.add(nic);
+  });
+
+  const newRecords = importedPreview.filter(item => !item.isDuplicate);
+
+  area.innerHTML = `
+    <div class="excel-preview">
+      <h4>📋 Import කිරීමට පෙර පරීක්ෂාව</h4>
+      <p>ගොනුව: <strong>${html(selectedFileName)}</strong></p>
+      <p>ගොනුවේ මුළු දත්ත: <strong>${importedPreview.length}</strong></p>
+      <p>අනුපිටපත් දත්ත: <strong>${duplicates}</strong></p>
+      <p>අලුතින් එකතු කළ හැකි දත්ත: <strong>${newRecords.length}</strong></p>
+
+      <div class="excel-preview-list">
+        ${importedPreview.slice(0, 6).map(item => `
+          <div class="excel-preview-item">
+            <strong>${html(item.personName)}</strong>
+            <p>${html(item.division || "වසම සඳහන් නැත")}</p>
+            <p>${html(item.projectName || "ව්‍යාපෘතිය සඳහන් නැත")}</p>
+            ${item.isDuplicate
+              ? `<span style="color:#b42318">අනුපිටපතක්</span>`
+              : `<span style="color:#137547">අලුත් දත්ත</span>`}
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="admin-actions">
+        <button class="excel-button" id="excel-import-button"
+          ${newRecords.length ? "" : "disabled"}>
+          අලුත් දත්ත ${newRecords.length} Import කරන්න
+        </button>
+        <button class="excel-button alt" id="excel-cancel-button">
+          අවලංගු කරන්න
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("excel-import-button")
+    .addEventListener("click", importExcelRecords);
+
+  document.getElementById("excel-cancel-button")
+    .addEventListener("click", () => {
+      importedPreview = [];
+      area.innerHTML = "";
+      showExcelMessage("Import කිරීම අවලංගු කළා.");
+    });
+}
+
+/* ---------- IMPORT ---------- */
+
+async function importExcelRecords() {
+  const button = document.getElementById("excel-import-button");
+  if (!button || !importedPreview.length) return;
+
+  const existingNics = new Set(
+    currentRecords.map(item => normalize(item.nic)).filter(Boolean)
+  );
+
+  const seenNics = new Set(existingNics);
+
+  const newRecords = importedPreview.filter(record => {
+    const nic = normalize(record.nic);
+
+    if (!nic) return true;
+    if (seenNics.has(nic)) return false;
+
+    seenNics.add(nic);
+    return true;
+  });
+
+  if (!newRecords.length) {
+    showExcelMessage("අලුත් දත්ත කිසිවක් නැහැ.", true);
+    return;
+  }
+
+  if (!confirm(
+    `අලුත් දත්ත ${newRecords.length} ක් Firestore වෙත එකතු කරන්නද?`
+  )) return;
+
+  button.disabled = true;
+  button.textContent = "දත්ත Import කරමින්...";
+
+  try {
+    for (const record of newRecords) {
+      await addDoc(collection(db, SUBJECT_KEY), {
+        dataType: "excelBeneficiary",
+        title: record.personName,
+        personName: record.personName,
+        description: record.projectName || "",
+        recordId: record.recordId || "",
+        address: record.address || "",
+        division: record.division || "",
+        nic: record.nic || "",
+        projectName: record.projectName || "",
+        aswesumaCategory: record.aswesumaCategory || "",
+        sourceFile: selectedFileName,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    importedPreview = [];
+    await loadExcelRecords();
+
+    const previewArea = document.getElementById("excel-preview-area");
+    if (previewArea) previewArea.innerHTML = "";
+
+    showExcelMessage(
+      `සාර්ථකයි! නව දත්ත ${newRecords.length} ක් එකතු කළා.`
+    );
+  } catch (error) {
+    console.error("Excel import error:", error);
+    showExcelMessage(
+      "දත්ත Import කිරීමේදී ගැටලුවක් ඇති වුණා. Firestore අවසර පරීක්ෂා කරන්න.",
+      true
+    );
+    button.disabled = false;
+    button.textContent = "නැවත උත්සාහ කරන්න";
+  }
+}
+
+/* ---------- SEARCH + FILTER ---------- */
+
+function filterExcelRecords() {
+  const search = normalize(
+    document.getElementById("excel-search")?.value
+  );
+
+  const division = safeText(
+    document.getElementById("excel-division-filter")?.value
+  );
+
+  const project = safeText(
+    document.getElementById("excel-project-filter")?.value
+  );
+
+  const category = safeText(
+    document.getElementById("excel-category-filter")?.value
+  );
+
+  const filtered = currentRecords.filter(item => {
+    const text = normalize([
+      item.personName,
+      item.title,
+      item.address,
+      item.nic,
+      item.division,
+      item.projectName,
+      item.aswesumaCategory
+    ].join(" "));
+
+    return (!search || text.includes(search)) &&
+      (!division || item.division === division) &&
+      (!project || item.projectName === project) &&
+      (!category || item.aswesumaCategory === category);
+  });
+
+  renderRecordCards(filtered);
+}
+
+/* ---------- AUTO CONNECT TO SUBJECT PAGE ---------- */
+
+export async function initProjectExcelDashboard() {
+  const area = document.getElementById("admin-work-area");
+  if (!area) return;
+
+  const activeButton = document.querySelector(
+    '.admin-nav-button.active[data-section]'
+  );
+
+  if (activeButton?.dataset.section !== SUBJECT_KEY) return;
 
   addExcelStyles();
 
-  const area = document.getElementById("admin-work-area");
-  if (!area || document.getElementById("excel-dashboard")) return;
+  let root = document.getElementById(DASHBOARD_ID);
 
-  const host = document.createElement("section");
-  host.id = "excel-dashboard";
-  host.className = "excel-dashboard";
-  host.innerHTML = `
-    <div class="excel-hero">
-      <h2>📊 ප්‍රතිලාභී දත්ත විශ්ලේෂණය</h2>
-      <p>Excel දත්ත ආනයනය, සෙවීම සහ වසම් අනුව විශ්ලේෂණය</p>
-    </div>
+  if (!root) {
+    root = document.createElement("section");
+    root.id = DASHBOARD_ID;
+    root.className = "excel-dashboard";
 
-    <div class="excel-stat-grid">
-      <div class="excel-stat"><span>මුළු ප්‍රතිලාභීන්</span><strong id="excel-stat-total">0</strong></div>
-      <div class="excel-stat"><span>දත්ත ඇති වසම්</span><strong id="excel-stat-divisions">0</strong></div>
-      <div class="excel-stat"><span>ව්‍යාපෘති වර්ග</span><strong id="excel-stat-projects">0</strong></div>
-    </div>
+    const items = document.getElementById("subject-items");
 
-    <div class="excel-panel">
-      <h3>📥 Excel ගොනුවෙන් දත්ත ඇතුළත් කිරීම</h3>
-      <div class="excel-upload">
-        <p>Excel (.xlsx / .xls) ගොනුව තෝරන්න</p>
-        <input id="excel-file" type="file" accept=".xlsx,.xls">
-        <div><button class="excel-btn" id="excel-preview-button">දත්ත පරීක්ෂා කරන්න</button></div>
-        <p class="excel-muted">පළමුව පෙරදසුන පරීක්ෂා කර පසුව ආනයනය කරන්න.</p>
-      </div>
-      <div id="excel-preview-area"></div>
-      <div id="excel-message" class="excel-status">Excel ගොනුවක් තෝරාගන්න.</div>
-    </div>
-
-    <div class="excel-panel">
-      <h3>📈 වසම අනුව ප්‍රතිලාභීන්</h3>
-      <div id="excel-division-chart"></div>
-    </div>
-
-    <div class="excel-panel">
-      <h3>📊 අස්වැසුම කාණ්ඩ අනුව</h3>
-      <div id="excel-category-chart"></div>
-    </div>
-
-    <div class="excel-panel">
-      <h3>🔎 ප්‍රතිලාභී තොරතුරු සොයන්න</h3>
-      <input class="excel-search" id="excel-search"
-        placeholder="නම / ජා.හැ.අංකය / වසම / ව්‍යාපෘතිය අනුව සොයන්න...">
-      <div id="excel-records"></div>
-    </div>
-  `;
-
-  area.appendChild(host);
-
-  $("excel-preview-button").addEventListener("click", async () => {
-    try {
-      showExcelMessage("Excel ගොනුව කියවමින් පවතී...");
-      const file = $("excel-file").files[0];
-      previewRows = await readExcelFile(file);
-
-      if (!previewRows.length) {
-        throw new Error("Excel ගොනුවේ දත්ත පේළි හමු වුණේ නැහැ.");
-      }
-
-      importedRecords = await getExistingBeneficiaries(db);
-      renderPreview();
-      showExcelMessage("පෙරදසුන සූදානම්. ආනයනයට පෙර දත්ත පරීක්ෂා කරන්න.");
-    } catch (error) {
-      console.error(error);
-      showExcelMessage(error.message || "Excel ගොනුව කියවීමට නොහැකි වුණා.", true);
+    if (items) {
+      items.insertAdjacentElement("afterend", root);
+    } else {
+      area.appendChild(root);
     }
-  });
+  }
 
-  $("excel-search").addEventListener("input", filterRecords);
+  if (root.dataset.loaded === "true") return;
 
-  if (!excelReady) {
-    excelReady = true;
-    refreshExcelDashboard(db);
+  root.dataset.loaded = "true";
+  root.innerHTML = `<p>Excel Dashboard දත්ත ලබාගනිමින්...</p>`;
+
+  try {
+    await loadExcelRecords();
+  } catch (error) {
+    console.error("Excel dashboard loading error:", error);
+    root.innerHTML = `
+      <p style="color:#b42318">
+        Excel Dashboard දත්ත ලබාගැනීමට නොහැකි වුණා.
+        Firestore අවසර පරීක්ෂා කරන්න.
+      </p>
+    `;
   }
 }
+
+/* ---------- WATCH ADMIN PAGE ---------- */
+
+function startExcelDashboardObserver() {
+  if (observerStarted) return;
+  observerStarted = true;
+
+  const tryInit = () => {
+    const activeButton = document.querySelector(
+      '.admin-nav-button.active[data-section]'
+    );
+
+    if (activeButton?.dataset.section === SUBJECT_KEY) {
+      initProjectExcelDashboard();
+    }
+  };
+
+  const startWatching = () => {
+    const area = document.getElementById("admin-work-area");
+    if (!area) return false;
+
+    const observer = new MutationObserver(() => {
+      tryInit();
+    });
+
+    observer.observe(area, {
+      childList: true,
+      subtree: true
+    });
+
+    document.addEventListener("click", event => {
+      if (event.target.closest("[data-section]")) {
+        setTimeout(tryInit, 100);
+      }
+    });
+
+    tryInit();
+    return true;
+  };
+
+  if (startWatching()) return;
+
+  const pageObserver = new MutationObserver(() => {
+    if (startWatching()) pageObserver.disconnect();
+  });
+
+  pageObserver.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+}
+
+startExcelDashboardObserver();
