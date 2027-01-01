@@ -21,7 +21,7 @@
   <meta property="og:url" content="https://ndathapattu-coder.github.io/samurdhikds.aii/">
 
   <!-- Twitter Preview -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය">
   <meta name="twitter:description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවර්ධන තොරතුරු, පුවත් සහ සේවා.">
   <meta name="twitter:image" content="https://i.postimg.cc/c4rRLw8d/samurdhi-logo.jpg">
@@ -283,6 +283,50 @@
 
       .header-title h1 { font-size:14px; }
       .header-title p { font-size:9px; }
+    }
+
+    /* SAMURDHI GREEN HEADER */
+    .main-header {
+      background: linear-gradient(110deg, #064b2c 0%, #087443 55%, #0b6339 100%) !important;
+      border-bottom: 4px solid #e6b84a !important;
+      box-shadow: 0 5px 18px rgba(0, 50, 25, .22);
+    }
+
+    .main-header .header-title h1 {
+      color: #ffffff !important;
+    }
+
+    .main-header .header-title p {
+      color: #e5f5e9 !important;
+    }
+
+    .main-header .nav-menu a {
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .main-header .nav-menu a:hover,
+    .main-header .nav-menu a.active {
+      color: #ffdc83 !important;
+    }
+
+    .main-header .nav-menu a::after {
+      background-color: #f4c65e !important;
+    }
+
+    .main-header .mobile-nav-toggle {
+      color: #ffffff !important;
+    }
+
+    @media (max-width: 900px) {
+      .main-header .nav-menu {
+        background: #075c37 !important;
+        border-top: 2px solid #e6b84a;
+      }
+
+      .main-header .nav-menu a {
+        color: #ffffff !important;
+      }
     }
   </style>
 </head>
