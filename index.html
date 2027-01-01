@@ -1,18 +1,35 @@
-
 <!DOCTYPE html>
 <html lang="si">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි අංශය">
+
+  <meta name="description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවර්ධන තොරතුරු, පුවත් සහ සේවා.">
   <meta name="theme-color" content="#087443">
-  <title>සමෘද්ධි අංශය | කඹුරුපිටිය</title>
+
+  <title>සමෘද්ධි සංවර්ධන අංශය | කඹුරුපිටිය</title>
 
   <meta name="google-site-verification" content="dr1Dj2QgOSs0RkRVNSK-TkS5ZFvpVIfJQ0Vgcm1kMKw">
+
+  <!-- WhatsApp / Facebook Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය">
+  <meta property="og:description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවර්ධන තොරතුරු, පුවත් සහ සේවා.">
+  <meta property="og:image" content="https://i.postimg.cc/c4rRLw8d/samurdhi-logo.jpg">
+  <meta property="og:image:alt" content="සමෘද්ධි සංවර්ධන අංශයේ ලාංඡනය">
+  <meta property="og:site_name" content="සමෘද්ධි සංවර්ධන අංශය | කඹුරුපිටිය">
+  <meta property="og:url" content="https://ndathapattu-coder.github.io/samurdhikds.aii/">
+
+  <!-- Twitter Preview -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය">
+  <meta name="twitter:description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවර්ධන තොරතුරු, පුවත් සහ සේවා.">
+  <meta name="twitter:image" content="https://i.postimg.cc/c4rRLw8d/samurdhi-logo.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -31,14 +48,73 @@
     .org-branch { padding:15px; }
     .org-unit, .org-bank { cursor:pointer; font-family:inherit; }
     .org-branch-title { width:100%; border:0; cursor:pointer; font-family:inherit; }
+
     button.org-unit, button.org-bank {
       width:100%;
       font-family:inherit;
     }
-    .org-unit:focus-visible, .org-bank:focus-visible,
+
+    .org-unit:focus-visible,
+    .org-bank:focus-visible,
     .org-branch-title:focus-visible {
       outline:3px solid #f2c94c;
       outline-offset:3px;
+    }
+
+    /* New Header Logo Layout */
+    .header-container {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+    }
+
+    .header-identity {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      width:100%;
+      min-width:0;
+    }
+
+    .header-government-logo,
+    .header-samurdhi-logo {
+      width:76px;
+      height:76px;
+      object-fit:contain;
+      flex-shrink:0;
+      display:block;
+    }
+
+    .header-title {
+      flex:1;
+      text-align:center;
+      min-width:0;
+    }
+
+    .header-title h1 {
+      color:#075c37;
+      font-size:clamp(18px,2.3vw,27px);
+      font-weight:800;
+      line-height:1.5;
+      margin:0;
+    }
+
+    .header-title p {
+      color:#526258;
+      font-size:13px;
+      line-height:1.7;
+      margin:3px 0 0;
+    }
+
+    /* Navigation */
+    .main-header .header-container {
+      flex-wrap:wrap;
+    }
+
+    .main-header .nav-menu {
+      width:100%;
     }
 
     /* Detail popup */
@@ -52,7 +128,9 @@
       align-items:center;
       justify-content:center;
     }
+
     .detail-modal.open { display:flex; }
+
     .detail-box {
       width:min(680px,100%);
       max-height:85vh;
@@ -63,17 +141,20 @@
       box-shadow:0 15px 50px #0003;
       position:relative;
     }
+
     .detail-box h2 {
       color:#075c37;
       font-size:21px;
       margin:0 35px 15px 0;
     }
+
     .detail-box p {
       color:#526258;
       line-height:1.9;
       white-space:pre-wrap;
       overflow-wrap:anywhere;
     }
+
     .detail-close {
       position:absolute;
       top:12px;
@@ -87,23 +168,29 @@
       background:#edf5ef;
       color:#075c37;
     }
+
     .detail-entry {
       padding:13px 0;
       border-bottom:1px solid #e6eee8;
     }
+
     .detail-entry:last-child { border-bottom:0; }
+
     .detail-entry h3 {
       color:#087b48;
       font-size:16px;
       margin-bottom:6px;
     }
+
     .detail-entry p { font-size:13px; }
+
     .detail-entry a {
       display:inline-block;
       margin-top:8px;
       color:#087b48;
       font-weight:bold;
     }
+
     .click-hint {
       display:block;
       color:#087b48;
@@ -115,34 +202,87 @@
     .news-card, .staff-card, .gallery-card {
       cursor:pointer;
     }
-    .news-card:focus-visible, .staff-card:focus-visible,
+
+    .news-card:focus-visible,
+    .staff-card:focus-visible,
     .gallery-card:focus-visible {
       outline:3px solid #087b48;
       outline-offset:3px;
     }
+
     .gallery-card img { cursor:zoom-in; }
-    .main-footer { display:block; width:100%; clear:both; }
+
+    .main-footer {
+      display:block;
+      width:100%;
+      clear:both;
+    }
+
     .footer-grid { padding-top:35px; }
+
     #dynamic-social-links {
       display:flex;
       flex-direction:column;
       gap:8px;
       margin-top:15px;
     }
+
     #dynamic-social-links h4 { color:#ffe18a; }
 
     @media(max-width:850px) {
       .org-branches { grid-template-columns:1fr; }
       .hero, .hero-slides-container, .hero-content { min-height:390px; }
     }
+
     @media(max-width:650px) {
       .section { padding:42px 0; }
-      .hero, .hero-slides-container, .hero-content { min-height:390px; }
+
+      .hero, .hero-slides-container, .hero-content {
+        min-height:390px;
+      }
+
       .hero-title { font-size:30px; }
       .card { padding:17px; }
       .detail-box { padding:20px; }
       .detail-box h2 { font-size:18px; }
       .footer-grid { grid-template-columns:1fr; gap:25px; }
+
+      .header-container {
+        gap:10px;
+      }
+
+      .header-identity {
+        gap:8px;
+      }
+
+      .header-government-logo,
+      .header-samurdhi-logo {
+        width:49px;
+        height:49px;
+      }
+
+      .header-title h1 {
+        font-size:16px;
+      }
+
+      .header-title p {
+        font-size:10px;
+      }
+
+      .mobile-nav-toggle {
+        flex-shrink:0;
+      }
+    }
+
+    @media(max-width:380px) {
+      .header-government-logo,
+      .header-samurdhi-logo {
+        width:42px;
+        height:42px;
+      }
+
+      .header-title h1 { font-size:14px; }
+      .header-title p { font-size:9px; }
     }
   </style>
 </head>
@@ -166,13 +306,25 @@
   <!-- HEADER -->
   <header class="main-header">
     <div class="container header-container">
-      <a href="#home" class="branding">
-        <div class="branding-mark">ස</div>
-        <div class="branding-text">
-          <h1 class="portal-title">සමෘද්ධි අංශය</h1>
-          <span class="portal-subtitle">ප්‍රාදේශීය ලේකම් කාර්යාලය - කඹුරුපිටිය</span>
+
+      <div class="header-identity">
+        <img
+          src="https://i.postimg.cc/63MZ9pW6/Sri-lanka-logo.png"
+          alt="ශ්‍රී ලංකා රජයේ ලාංඡනය"
+          class="header-government-logo"
+        >
+
+        <div class="header-title">
+          <h1>සමෘද්ධි සංවර්ධන අංශය</h1>
+          <p>ප්‍රාදේශීය ලේකම් කාර්යාලය – කඹුරුපිටිය</p>
         </div>
-      </a>
+
+        <img
+          src="https://i.postimg.cc/c4rRLw8d/samurdhi-logo.jpg"
+          alt="සමෘද්ධි ලාංඡනය"
+          class="header-samurdhi-logo"
+        >
+      </div>
 
       <button class="mobile-nav-toggle" id="menu-toggle"
         aria-label="මෙනුව විවෘත කරන්න" aria-expanded="false">☰</button>
@@ -329,6 +481,7 @@
               </div>
 
               <div class="org-bank-heading">මහසංගමයට අයත් ප්‍රජාමූල බැංකු</div>
+
               <div class="org-banks">
                 <button class="org-bank" data-subject="banks" data-bank="කඹුරුපිටිය ප්‍රජාමූල බැංකුව">කඹුරුපිටිය ප්‍රජාමූල බැංකුව</button>
                 <button class="org-bank" data-subject="banks" data-bank="කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව">කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව</button>
@@ -485,8 +638,8 @@
     <div class="footer-bottom">
       <div class="container">
         <p>© 2026 සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය</p>
-  <p>Developed by <strong>Nuwan Dathapattu</strong></p>
-  <p>All Rights Reserved.</p>
+        <p>Developed by <strong>Nuwan Dathapattu</strong></p>
+        <p>All Rights Reserved.</p>
       </div>
     </div>
   </footer>
@@ -916,11 +1069,11 @@
     });
   </script>
 
-  
   <!-- LANGUAGE / THEME / ADMIN CONTROLS -->
   <script src="language-theme.js"></script>
 
   <!-- LIVE WEBSITE SETTINGS -->
   <script type="module" src="site-settings.js"></script>
+
 </body>
 </html>
