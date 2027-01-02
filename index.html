@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="si">
 <head>
@@ -352,7 +351,6 @@
 
   <main id="main-content">
 
-    <!-- UPDATED FOUR-IMAGE HERO SLIDER -->
     <section id="home" class="hero">
       <div class="hero-slides-container">
 
@@ -432,7 +430,6 @@
         <button class="slider-dot" data-slide="3" aria-label="සිව්වන ස්ලයිඩය"></button>
       </div>
     </section>
-    <!-- END UPDATED HERO SLIDER -->
 
     <section id="about" class="section vision-mission-section">
       <div class="container">
@@ -723,10 +720,13 @@
 
   <script type="module">
     import { db } from "./firebase-config.js";
+
     import {
       collection,
       onSnapshot,
-      getDocs
+      getDocs,
+      query,
+      where
     } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
     // MOBILE NAVIGATION
@@ -745,7 +745,7 @@
       });
     });
 
-    // HERO SLIDER - SUPPORTS ALL FOUR SLIDES
+    // HERO SLIDER
     const slides = [...document.querySelectorAll(".hero-slide")];
     const dots = [...document.querySelectorAll(".slider-dot")];
     let currentSlide = 0;
@@ -753,14 +753,23 @@
 
     function showSlide(index) {
       if (!slides.length) return;
+
       currentSlide = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle("active", i === currentSlide));
-      dots.forEach((dot, i) => dot.classList.toggle("active", i === currentSlide));
+
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === currentSlide);
+      });
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === currentSlide);
+      });
     }
 
     function startSlider() {
       clearInterval(sliderTimer);
-      sliderTimer = setInterval(() => showSlide(currentSlide + 1), 6000);
+      sliderTimer = setInterval(() => {
+        showSlide(currentSlide + 1);
+      }, 6000);
     }
 
     document.getElementById("prev-slide")?.addEventListener("click", () => {
@@ -801,7 +810,10 @@
       }
 
       detailSection.hidden = false;
-      detailSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      detailSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     }
 
     function closeDetails() {
@@ -809,13 +821,18 @@
       detailContent.replaceChildren();
     }
 
-    document.getElementById("detail-close").addEventListener("click", closeDetails);
+    document.getElementById("detail-close")
+      .addEventListener("click", closeDetails);
 
     // SAFE DOM HELPERS
     function addText(parent, tag, value, className = "") {
       const element = document.createElement(tag);
-      element.textContent = value || "";
-      if (className) element.className = className;
+      element.textContent = value ?? "";
+
+      if (className) {
+        element.className = className;
+      }
+
       parent.appendChild(element);
       return element;
     }
@@ -823,7 +840,10 @@
     function safeExternalUrl(value) {
       try {
         const url = new URL(String(value || ""));
-        return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+
+        return ["https:", "http:"].includes(url.protocol)
+          ? url.href
+          : "";
       } catch {
         return "";
       }
@@ -832,11 +852,15 @@
     function addEntry(parent, title, description, linkUrl = "") {
       const entry = document.createElement("div");
       entry.className = "detail-entry";
+
       addText(entry, "h3", title);
 
-      if (description) addText(entry, "p", description);
+      if (description) {
+        addText(entry, "p", description);
+      }
 
       const safeLink = safeExternalUrl(linkUrl);
+
       if (safeLink) {
         const link = document.createElement("a");
         link.href = safeLink;
@@ -860,20 +884,128 @@
       banks: "බැංකු"
     };
 
+    // LEGACY EXCEL DOCUMENT CHECK
+    // පරණ collections තුළ තිබෙන Excel records මහජන පිටුවෙන් නොපෙන්වයි.
+    function isLegacyExcelRecord(data) {
+      return (
+        data.dataType === "excelRecord" ||
+        data.dataType === "excelBeneficiary" ||
+        data.dataType === "excel" ||
+        data.excelData !== undefined ||
+        data.importKey !== undefined
+      );
+    }
+
+    // PUBLIC EXCEL RECORD DISPLAY
+    // publicSubjectRecords හි publicData සහ publicLabels පමණක් භාවිත කරයි.
+    function renderPublicExcelRecord(parent, record) {
+      const publicData = record.publicData || {};
+      const publicLabels = record.publicLabels || [];
+
+      if (
+        !publicData ||
+        typeof publicData !== "object" ||
+        Array.isArray(publicData)
+      ) {
+        return false;
+      }
+
+      const entries = Object.entries(publicData).filter(([key, value]) => {
+        return (
+          value !== null &&
+          value !== undefined &&
+          String(value).trim() !== ""
+        );
+      });
+
+      if (!entries.length) {
+        return false;
+      }
+
+      const titleEntry = entries.find(([key]) => {
+        const normalized = String(key).toLowerCase().replace(/[\s_-]/g, "");
+
+        return [
+          "name",
+          "title",
+          "fullname",
+          "beneficiaryname",
+          "නම",
+          "සම්පූර්ණනම"
+        ].includes(normalized);
+      });
+
+      const recordTitle = titleEntry
+        ? String(titleEntry[1])
+        : (record.name || record.title || record.serial || "දත්ත වාර්තාව");
+
+      const entry = document.createElement("div");
+      entry.className = "detail-entry";
+
+      addText(entry, "h3", recordTitle);
+
+      entries.forEach(([key, value], index) => {
+        const label = Array.isArray(publicLabels)
+          ? (publicLabels[index] || key)
+          : (publicLabels[key] || key);
+
+        // Public data fields only.
+        // privateExcelIds collection is never read here.
+        addText(
+          entry,
+          "p",
+          `${label}: ${String(value)}`
+        );
+      });
+
+      parent.appendChild(entry);
+      return true;
+    }
+
+    // SUBJECT DATA LOADER
     async function openSubject(subject, bankName = "") {
       const title = subjectNames[subject] || "අංශයේ තොරතුරු";
+
       openDetails(bankName || title, "දත්ත ලබාගනිමින් පවතී...");
 
       try {
-        const snapshot = await getDocs(collection(db, subject));
+        // පරණ සාමාන්‍ය CRUD දත්ත සහ අලුත් public Excel දත්ත වෙන වෙනම ලබාගනී.
+        const [normalSnapshot, publicExcelSnapshot] = await Promise.all([
+          getDocs(collection(db, subject)),
+
+          getDocs(
+            query(
+              collection(db, "publicSubjectRecords"),
+              where("subjectKey", "==", subject)
+            )
+          )
+        ]);
+
         const content = document.createElement("div");
         let found = 0;
 
-        snapshot.forEach(item => {
+        // 1. NORMAL CRUD RECORDS
+        // පරණ Excel records මෙතැනින් මඟහරියි.
+        normalSnapshot.forEach(item => {
           const data = item.data();
-          const itemTitle = data.title || data.name || data.caption || "තොරතුරු";
-          const description = data.description || data.content ||
-            data.excerpt || data.designation || data.position || "";
+
+          if (isLegacyExcelRecord(data)) {
+            return;
+          }
+
+          const itemTitle =
+            data.title ||
+            data.name ||
+            data.caption ||
+            "තොරතුරු";
+
+          const description =
+            data.description ||
+            data.content ||
+            data.excerpt ||
+            data.designation ||
+            data.position ||
+            "";
 
           if (bankName && subject === "banks") {
             const searchable = String(
@@ -884,7 +1016,9 @@
               .toLowerCase()
               .replace(" ප්‍රජාමූල බැංකුව", "");
 
-            if (!searchable.includes(searchName)) return;
+            if (!searchable.includes(searchName)) {
+              return;
+            }
           }
 
           addEntry(
@@ -893,30 +1027,79 @@
             description,
             data.url || data.fileUrl || data.link
           );
+
           found++;
         });
 
+        // 2. PUBLIC EXCEL RECORDS
+        // publicSubjectRecords collection එකෙන් පමණක් කියවයි.
+        publicExcelSnapshot.forEach(item => {
+          const data = item.data();
+
+          if (bankName && subject === "banks") {
+            const publicData = data.publicData || {};
+
+            const searchable = String(
+              publicData.bankName ||
+              publicData.bank ||
+              data.bankName ||
+              data.bank ||
+              publicData.name ||
+              data.name ||
+              data.title ||
+              ""
+            ).toLowerCase();
+
+            const searchName = bankName
+              .toLowerCase()
+              .replace(" ප්‍රජාමූල බැංකුව", "");
+
+            if (!searchable.includes(searchName)) {
+              return;
+            }
+          }
+
+          if (renderPublicExcelRecord(content, data)) {
+            found++;
+          }
+        });
+
         if (!found) {
-          addText(content, "p",
-            "මෙම අංශය සඳහා දැනට ප්‍රසිද්ධ කිරීමට තොරතුරු ඇතුළත් කර නොමැත.");
+          addText(
+            content,
+            "p",
+            "මෙම අංශය සඳහා දැනට ප්‍රසිද්ධ කිරීමට තොරතුරු ඇතුළත් කර නොමැත."
+          );
         }
 
         openDetails(bankName || title, content);
+
       } catch (error) {
         console.error("Subject loading error:", error);
-        openDetails(title,
-          "තොරතුරු ලබාගැනීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.");
+
+        openDetails(
+          bankName || title,
+          "තොරතුරු ලබාගැනීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න."
+        );
       }
     }
 
+    // ORGANIZATION BUTTONS
     document.querySelectorAll("[data-subject]").forEach(button => {
       button.addEventListener("click", () => {
         const subject = button.dataset.subject;
 
-        if (subject === "headOffice" || subject === "mahaSangamaya") {
+        if (
+          subject === "headOffice" ||
+          subject === "mahaSangamaya"
+        ) {
           const content = document.createElement("div");
-          addText(content, "p",
-            "මෙම ආයතනික කොටසට අදාළ විෂයයන් පහතින් තෝරන්න.");
+
+          addText(
+            content,
+            "p",
+            "මෙම ආයතනික කොටසට අදාළ විෂයයන් පහතින් තෝරන්න."
+          );
 
           Object.entries(subjectNames).forEach(([key, name]) => {
             const row = document.createElement("div");
@@ -926,13 +1109,20 @@
             link.type = "button";
             link.className = "primary-button";
             link.textContent = name;
-            link.addEventListener("click", () => openSubject(key));
+
+            link.addEventListener("click", () => {
+              openSubject(key);
+            });
 
             row.appendChild(link);
             content.appendChild(row);
           });
 
-          openDetails(button.dataset.title || "විස්තර", content);
+          openDetails(
+            button.dataset.title || "විස්තර",
+            content
+          );
+
           return;
         }
 
@@ -940,6 +1130,7 @@
       });
     });
 
+    // BANK BUTTONS
     document.querySelectorAll("[data-bank-open]").forEach(button => {
       button.addEventListener("click", () => {
         openSubject("banks", button.dataset.bankOpen);
@@ -986,27 +1177,49 @@
       snapshot.forEach(item => {
         const data = item.data();
         const card = document.createElement("article");
+
         card.className = "card news-card";
         card.tabIndex = 0;
         card.setAttribute("role", "button");
 
         addText(card, "span", data.date || "", "news-date");
         addText(card, "h3", data.title || "පුවත", "news-title");
-        addText(card, "p",
+
+        addText(
+          card,
+          "p",
           data.description || data.excerpt || data.content || "",
-          "news-excerpt");
-        addText(card, "span", "සම්පූර්ණ පුවත කියවන්න →", "click-hint");
+          "news-excerpt"
+        );
+
+        addText(
+          card,
+          "span",
+          "සම්පූර්ණ පුවත කියවන්න →",
+          "click-hint"
+        );
 
         const showNews = () => {
           const content = document.createElement("div");
-          if (data.date) addText(content, "p", "දිනය: " + data.date);
-          addText(content, "p",
-            data.content || data.description || data.excerpt ||
-            "විස්තර ඇතුළත් කර නොමැත.");
+
+          if (data.date) {
+            addText(content, "p", "දිනය: " + data.date);
+          }
+
+          addText(
+            content,
+            "p",
+            data.content ||
+            data.description ||
+            data.excerpt ||
+            "විස්තර ඇතුළත් කර නොමැත."
+          );
+
           openDetails(data.title || "පුවත", content);
         };
 
         card.addEventListener("click", showNews);
+
         card.addEventListener("keydown", event => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -1016,6 +1229,7 @@
 
         newsList.appendChild(card);
       });
+
     }, error => {
       newsList.textContent = "පුවත් ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
       console.error("News loading error:", error);
@@ -1028,18 +1242,29 @@
       downloadsList.replaceChildren();
 
       if (snapshot.empty) {
-        addText(downloadsList, "p",
-          "දැනට බාගත කිරීමට ලේඛන ඇතුළත් කර නොමැත.");
+        addText(
+          downloadsList,
+          "p",
+          "දැනට බාගත කිරීමට ලේඛන ඇතුළත් කර නොමැත."
+        );
         return;
       }
 
       snapshot.forEach(item => {
         const data = item.data();
         const card = document.createElement("div");
+
         card.className = "card download-card";
 
-        addText(card, "h3", data.title || data.name || "ලේඛනය");
-        if (data.description) addText(card, "p", data.description);
+        addText(
+          card,
+          "h3",
+          data.title || data.name || "ලේඛනය"
+        );
+
+        if (data.description) {
+          addText(card, "p", data.description);
+        }
 
         const fileUrl = safeExternalUrl(
           data.url || data.fileUrl || data.link
@@ -1047,17 +1272,24 @@
 
         if (fileUrl) {
           const link = document.createElement("a");
+
           link.href = fileUrl;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = "ලේඛනය විවෘත කරන්න / බාගත කරන්න";
+
           card.appendChild(link);
         } else {
-          addText(card, "p", "බාගත කිරීමේ සබැඳිය තවම ඇතුළත් කර නැත.");
+          addText(
+            card,
+            "p",
+            "බාගත කිරීමේ සබැඳිය තවම ඇතුළත් කර නැත."
+          );
         }
 
         downloadsList.appendChild(card);
       });
+
     }, error => {
       downloadsList.textContent = "ලේඛන ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
       console.error("Downloads loading error:", error);
@@ -1078,6 +1310,7 @@
       snapshot.forEach(item => {
         const data = item.data();
         const card = document.createElement("article");
+
         card.className = "card staff-card";
         card.tabIndex = 0;
         card.setAttribute("role", "button");
@@ -1086,45 +1319,67 @@
 
         if (photoUrl) {
           const image = document.createElement("img");
+
           image.src = photoUrl;
           image.alt = data.name || "නිලධාරී ඡායාරූපය";
           image.loading = "lazy";
+
           card.appendChild(image);
         }
 
         addText(card, "h3", data.name || "නිලධාරී නම");
         addText(card, "p", data.designation || data.position || "");
+
         addText(card, "span", "තොරතුරු බලන්න →", "click-hint");
 
         const showStaff = () => {
           const content = document.createElement("div");
 
           if (data.designation || data.position) {
-            addEntry(content, "තනතුර", data.designation || data.position);
+            addEntry(
+              content,
+              "තනතුර",
+              data.designation || data.position
+            );
           }
+
           if (data.phone) {
             addEntry(content, "දුරකථනය", data.phone);
           }
+
           if (data.email) {
             addEntry(content, "විද්‍යුත් තැපෑල", data.email);
           }
+
           if (data.bankName || data.bank) {
-            addEntry(content, "අදාළ බැංකුව", data.bankName || data.bank);
+            addEntry(
+              content,
+              "අදාළ බැංකුව",
+              data.bankName || data.bank
+            );
           }
 
-          openDetails(data.name || "නිලධාරී තොරතුරු", content);
+          openDetails(
+            data.name || "නිලධාරී තොරතුරු",
+            content
+          );
         };
 
         card.addEventListener("click", showStaff);
+
         card.addEventListener("keydown", event => {
-          if (event.key === "Enter") showStaff();
+          if (event.key === "Enter") {
+            showStaff();
+          }
         });
 
         staffList.appendChild(card);
       });
+
     }, error => {
       staffList.textContent =
         "කාර්ය මණ්ඩල තොරතුරු ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
+
       console.error("Staff loading error:", error);
     });
 
@@ -1142,6 +1397,7 @@
       snapshot.forEach(item => {
         const data = item.data();
         const card = document.createElement("article");
+
         card.className = "card gallery-card";
         card.tabIndex = 0;
         card.setAttribute("role", "button");
@@ -1152,9 +1408,11 @@
 
         if (imageUrl) {
           const image = document.createElement("img");
+
           image.src = imageUrl;
           image.alt = data.caption || "සමෘද්ධි වැඩසටහන";
           image.loading = "lazy";
+
           card.appendChild(image);
         }
 
@@ -1166,11 +1424,13 @@
 
           if (imageUrl) {
             const image = document.createElement("img");
+
             image.src = imageUrl;
             image.alt = data.caption || "ගැලරි ඡායාරූපය";
             image.style.width = "100%";
             image.style.height = "auto";
             image.style.borderRadius = "10px";
+
             content.appendChild(image);
           }
 
@@ -1182,12 +1442,16 @@
         };
 
         card.addEventListener("click", showImage);
+
         card.addEventListener("keydown", event => {
-          if (event.key === "Enter") showImage();
+          if (event.key === "Enter") {
+            showImage();
+          }
         });
 
         galleryList.appendChild(card);
       });
+
     }, error => {
       galleryList.textContent = "ඡායාරූප ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
       console.error("Gallery loading error:", error);
