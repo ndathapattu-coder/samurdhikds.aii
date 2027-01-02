@@ -1,3 +1,4 @@
+
 import { auth, db } from "./firebase-config.js";
 import { initSubjectExcelDashboard } from "./excel-dashboard.js";
 
@@ -32,6 +33,7 @@ const OFFICER_EMAIL = "samurdhikambu@gmail.com";
 
 let currentUser = null;
 let currentRole = "";
+
 let activeSection = "projects";
 let activeContentType = "data";
 let activeCategory = "all";
@@ -67,26 +69,11 @@ const optionalFields = [
 ];
 
 const contentTypes = {
-  data: {
-    title: "දත්ත කළමනාකරණය",
-    collection: "data"
-  },
-  news: {
-    title: "පුවත් කළමනාකරණය",
-    collection: "news"
-  },
-  announcements: {
-    title: "නිවේදන කළමනාකරණය",
-    collection: "announcements"
-  },
-  gallery: {
-    title: "ඡායාරූප ගැලරිය",
-    collection: "gallery"
-  },
-  documents: {
-    title: "ලේඛන කළමනාකරණය",
-    collection: "documents"
-  }
+  data: { title: "දත්ත කළමනාකරණය" },
+  news: { title: "පුවත් කළමනාකරණය" },
+  announcements: { title: "නිවේදන කළමනාකරණය" },
+  gallery: { title: "ඡායාරූප ගැලරිය" },
+  documents: { title: "ලේඛන කළමනාකරණය" }
 };
 
 const publicCollections = {
@@ -130,6 +117,7 @@ const publicCollections = {
 function initializeMemory(key) {
   if (!savedData[key]) savedData[key] = [];
   if (!categoryData[key]) categoryData[key] = [];
+  if (!subjectContentData[key]) subjectContentData[key] = [];
 }
 
 [...subjectKeys, ...Object.keys(publicCollections)].forEach(initializeMemory);
@@ -164,8 +152,14 @@ function subjectTitle(key) {
   return subjectNames[key] || key;
 }
 
-function contentCollection(subjectKey) {
+function contentCollection() {
   return collection(db, "subjectContent");
+}
+
+function getCurrentSubjectContent(key, type) {
+  return (subjectContentData[key] || []).filter(item =>
+    item.subjectKey === key && item.contentType === type
+  );
 }
 
 /* =========================================
@@ -353,6 +347,15 @@ function addDashboardStyles() {
       color:#59665d;
       font-size:13px;
       overflow-wrap:anywhere;
+      white-space:pre-wrap;
+    }
+
+    .admin-item img {
+      max-width:220px;
+      max-height:160px;
+      object-fit:contain;
+      border-radius:8px;
+      margin-top:8px;
     }
 
     .admin-empty {
@@ -382,7 +385,7 @@ function addDashboardStyles() {
 }
 
 /* =========================================
-   SUBJECT LIST
+   CUSTOM SUBJECTS
 ========================================= */
 
 async function loadCustomSubjects() {
@@ -408,8 +411,8 @@ async function addCustomSubject() {
 
   const cleanName = name.trim();
 
-  const duplicate = Object.values(subjectNames).some(
-    value => value.toLowerCase() === cleanName.toLowerCase()
+  const duplicate = Object.values(subjectNames).some(value =>
+    value.toLowerCase() === cleanName.toLowerCase()
   );
 
   if (duplicate) {
@@ -458,7 +461,7 @@ function buildDashboard() {
   main.innerHTML = `
     <section class="admin-welcome">
       <h2>පරිපාලන පුවරුව</h2>
-      <p>අදාළ විෂය තෝරා එහි සියලුම තොරතුරු කළමනාකරණය කරන්න.</p>
+      <p>අදාළ විෂය තෝරා එහි තොරතුරු කළමනාකරණය කරන්න.</p>
     </section>
 
     <section id="admin-message" role="status"></section>
@@ -509,7 +512,9 @@ function buildDashboard() {
     `).join("");
 
   document.querySelectorAll("[data-section]").forEach(button => {
-    button.addEventListener("click", () => openSection(button.dataset.section));
+    button.addEventListener("click", () => {
+      openSection(button.dataset.section);
+    });
   });
 
   const addButton = document.getElementById("add-custom-subject");
@@ -520,7 +525,7 @@ function buildDashboard() {
 }
 
 /* =========================================
-   LOAD FIRESTORE DATA
+   FIRESTORE DATA LOADING
 ========================================= */
 
 async function loadCollection(key) {
@@ -535,8 +540,10 @@ async function loadCollection(key) {
 }
 
 async function loadSubjectContent(key) {
+  initializeMemory(key);
+
   const q = query(
-    contentCollection(key),
+    contentCollection(),
     where("subjectKey", "==", key)
   );
 
@@ -557,6 +564,8 @@ async function loadCategories() {
 
   snapshot.forEach(item => {
     const data = item.data();
+
+    if (!data.subjectKey) return;
 
     if (!categoryData[data.subjectKey]) {
       categoryData[data.subjectKey] = [];
@@ -593,7 +602,10 @@ async function loadAllData() {
     );
   } catch (error) {
     console.error("Load error:", error);
-    showMessage("දත්ත ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.", true);
+    showMessage(
+      "දත්ත ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",
+      true
+    );
   }
 }
 
@@ -609,6 +621,7 @@ function openSection(key) {
   ) return;
 
   activeSection = key;
+  activeCategory = "all";
 
   document.querySelectorAll(".admin-nav-button").forEach(button => {
     button.classList.toggle(
@@ -628,7 +641,7 @@ function openSection(key) {
 }
 
 /* =========================================
-   SUBJECT MANAGEMENT TABS
+   SUBJECT TABS
 ========================================= */
 
 function renderSubjectPage(key) {
@@ -645,6 +658,7 @@ function renderSubjectPage(key) {
 
   area.innerHTML = `
     <h2 class="admin-panel-title">${escapeHTML(subjectNames[key])}</h2>
+
     <p class="admin-help">
       මෙම විෂයට අදාළ දත්ත, පුවත්, නිවේදන, ඡායාරූප සහ ලේඛන වෙන වෙනම කළමනාකරණය කරන්න.
     </p>
@@ -738,7 +752,6 @@ function renderSubjectData(key) {
     </div>
 
     <div id="subject-items"></div>
-
     <div id="universal-excel-dashboard"></div>
   `;
 
@@ -774,7 +787,6 @@ async function saveSubject(event, key) {
   const form = event.currentTarget;
   const fd = new FormData(form);
   const editId = String(fd.get("editId") || "");
-
   const title = String(fd.get("title") || "").trim();
 
   if (!title) {
@@ -795,8 +807,7 @@ async function saveSubject(event, key) {
   };
 
   optionalFields.forEach(field => {
-    const value = String(fd.get(field.name) || "").trim();
-    if (value) data[field.name] = value;
+    data[field.name] = String(fd.get(field.name) || "").trim();
   });
 
   try {
@@ -815,9 +826,12 @@ async function saveSubject(event, key) {
 
     await loadCollection(key);
     form.reset();
-    renderSubjectItems(key);
 
-    showMessage("දත්ත සුරැකුවා.");
+    document.getElementById("subject-form-heading").textContent =
+      "නව තොරතුරක් ඇතුළත් කරන්න";
+
+    renderSubjectItems(key);
+    showMessage("දත්ත සාර්ථකව සුරැකුවා.");
   } catch (error) {
     console.error(error);
     showMessage("දත්ත සුරැකීමට නොහැකි වුණා.", true);
@@ -846,6 +860,7 @@ function renderSubjectItems(key) {
       ${item.officer ? `<p>නිලධාරියා: ${escapeHTML(item.officer)}</p>` : ""}
       ${item.phone ? `<p>දුරකථනය: ${escapeHTML(item.phone)}</p>` : ""}
       ${item.address ? `<p>ලිපිනය: ${escapeHTML(item.address)}</p>` : ""}
+      ${item.subcategoryName ? `<p>උපකාණ්ඩය: ${escapeHTML(item.subcategoryName)}</p>` : ""}
 
       <div class="admin-item-actions">
         <button class="admin-btn light"
@@ -900,7 +915,7 @@ async function deleteSubject(key, id) {
     showMessage("දත්ත මකා දැමුවා.");
   } catch (error) {
     console.error(error);
-    showMessage("දත්ත මකා දැමීමට නොහැකි වුණා.", true);
+    showMessage("දත්ත මකා දැමීමට අවසර නැත. Firestore Rules පරීක්ෂා කරන්න.", true);
   }
 }
 
@@ -918,6 +933,8 @@ function renderSubjectContentForm(key, type) {
     gallery: "ඡායාරූප",
     documents: "ලේඛන"
   };
+
+  if (!labels[type]) return;
 
   const isGallery = type === "gallery";
   const isDocument = type === "documents";
@@ -986,8 +1003,18 @@ function renderSubjectContentForm(key, type) {
     <div id="subject-content-items"></div>
   `;
 
-  document.getElementById("subject-content-form").addEventListener("submit", event => {
+  const form = document.getElementById("subject-content-form");
+
+  form.addEventListener("submit", event => {
     saveSubjectContent(event, key, type);
+  });
+
+  form.addEventListener("reset", () => {
+    setTimeout(() => {
+      form.elements.editId.value = "";
+      document.getElementById("content-form-heading").textContent =
+        `නව ${labels[type]} එකතු කරන්න`;
+    }, 0);
   });
 
   renderSubjectContentItems(key, type);
@@ -999,12 +1026,18 @@ async function saveSubjectContent(event, key, type) {
   const form = event.currentTarget;
   const fd = new FormData(form);
   const editId = String(fd.get("editId") || "");
+  const title = String(fd.get("title") || "").trim();
+
+  if (!title) {
+    showMessage("මාතෘකාව ඇතුළත් කරන්න.", true);
+    return;
+  }
 
   const data = {
     subjectKey: key,
     subjectName: subjectNames[key],
     contentType: type,
-    title: String(fd.get("title") || "").trim(),
+    title,
     date: String(fd.get("date") || ""),
     imageUrl: String(fd.get("imageUrl") || "").trim(),
     fileUrl: String(fd.get("fileUrl") || "").trim(),
@@ -1014,29 +1047,28 @@ async function saveSubjectContent(event, key, type) {
     updatedAt: serverTimestamp()
   };
 
-  if (!data.title) {
-    showMessage("මාතෘකාව ඇතුළත් කරන්න.", true);
-    return;
-  }
-
   try {
     if (editId) {
       await updateDoc(doc(db, "subjectContent", editId), data);
     } else {
-      await addDoc(contentCollection(key), {
+      await addDoc(contentCollection(), {
         ...data,
         createdAt: serverTimestamp(),
-        createdBy: currentUser.uid
+        createdBy: currentUser.uid,
+        createdByEmail: currentUser.email || ""
       });
     }
 
     await loadSubjectContent(key);
     renderSubjectContentForm(key, type);
 
-    showMessage("අන්තර්ගතය සාර්ථකව සුරැකුවා.");
+    showMessage(`${subjectTitle(key)} - ${type} සාර්ථකව සුරැකුවා.`);
   } catch (error) {
-    console.error(error);
-    showMessage("සුරැකීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.", true);
+    console.error("Subject content save error:", error);
+    showMessage(
+      "සුරැකීමට නොහැකි වුණා. Firestore Rules හි subjectContent අවසර පරීක්ෂා කරන්න.",
+      true
+    );
   }
 }
 
@@ -1044,9 +1076,7 @@ function renderSubjectContentItems(key, type) {
   const container = document.getElementById("subject-content-items");
   if (!container) return;
 
-  const items = (subjectContentData[key] || []).filter(
-    item => item.contentType === type
-  );
+  const items = getCurrentSubjectContent(key, type);
 
   if (!items.length) {
     container.innerHTML = `<div class="admin-empty">තවම අන්තර්ගතයක් එකතු කර නැත.</div>`;
@@ -1055,15 +1085,18 @@ function renderSubjectContentItems(key, type) {
 
   container.innerHTML = items.map(item => `
     <article class="admin-item">
-      <h3>${escapeHTML(item.title)}</h3>
+      <h3>${escapeHTML(item.title || "")}</h3>
+
       ${item.date ? `<p>දිනය: ${escapeHTML(item.date)}</p>` : ""}
       ${item.excerpt ? `<p>${escapeHTML(item.excerpt)}</p>` : ""}
       ${item.content ? `<p>${escapeHTML(item.content)}</p>` : ""}
+      ${item.fileType ? `<p>ලේඛන වර්ගය: ${escapeHTML(item.fileType)}</p>` : ""}
 
       ${item.imageUrl ? `
         <p><a href="${escapeHTML(item.imageUrl)}" target="_blank" rel="noopener">
           ඡායාරූපය බලන්න
         </a></p>
+        <img src="${escapeHTML(item.imageUrl)}" alt="${escapeHTML(item.title)}">
       ` : ""}
 
       ${item.fileUrl ? `
@@ -1095,7 +1128,7 @@ function renderSubjectContentItems(key, type) {
 }
 
 function editSubjectContent(key, type, id) {
-  const item = (subjectContentData[key] || []).find(row => row.id === id);
+  const item = getCurrentSubjectContent(key, type).find(row => row.id === id);
   const form = document.getElementById("subject-content-form");
 
   if (!item || !form) return;
@@ -1132,7 +1165,10 @@ async function deleteSubjectContent(key, type, id) {
     showMessage("අන්තර්ගතය මකා දැමුවා.");
   } catch (error) {
     console.error(error);
-    showMessage("මකා දැමීමට නොහැකි වුණා.", true);
+    showMessage(
+      "මකා දැමීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.",
+      true
+    );
   }
 }
 
@@ -1142,14 +1178,14 @@ async function deleteSubjectContent(key, type, id) {
 
 async function addCategory(key) {
   const name = prompt("නව උපකාණ්ඩයේ නම:");
-
   if (!name || !name.trim()) return;
 
   try {
     await addDoc(collection(db, "subjectCategories"), {
       subjectKey: key,
       name: name.trim(),
-      createdAt: serverTimestamp()
+      createdAt: serverTimestamp(),
+      createdBy: currentUser.uid
     });
 
     await loadCategories();
@@ -1169,6 +1205,8 @@ async function addCategory(key) {
 function renderPublicPage(key) {
   const config = publicCollections[key];
   const area = document.getElementById("admin-work-area");
+
+  if (!config || !area) return;
 
   area.innerHTML = `
     <h2 class="admin-panel-title">${escapeHTML(config.title)}</h2>
@@ -1192,6 +1230,7 @@ function renderPublicPage(key) {
 
         <div class="admin-actions">
           <button class="admin-btn" type="submit">සුරකින්න</button>
+          <button class="admin-btn secondary" type="reset">හිස් කරන්න</button>
         </div>
       </form>
     </div>
@@ -1199,8 +1238,16 @@ function renderPublicPage(key) {
     <div id="public-items"></div>
   `;
 
-  document.getElementById("public-form").addEventListener("submit", event => {
+  const form = document.getElementById("public-form");
+
+  form.addEventListener("submit", event => {
     savePublicItem(event, key);
+  });
+
+  form.addEventListener("reset", () => {
+    setTimeout(() => {
+      form.elements.editId.value = "";
+    }, 0);
   });
 
   renderPublicItems(key);
@@ -1220,6 +1267,7 @@ async function savePublicItem(event, key) {
 
   if (key === "staff") data.position = data.designation || "";
   if (key === "downloads") data.title = data.name || "";
+
   if (key === "gallery") {
     data.title = data.caption || "";
     data.imageUrl = data.image || "";
@@ -1234,7 +1282,8 @@ async function savePublicItem(event, key) {
     } else {
       await addDoc(collection(db, key), {
         ...data,
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+        createdBy: currentUser.uid
       });
     }
 
@@ -1357,6 +1406,7 @@ const settingFields = [
 
 async function renderSettings() {
   const area = document.getElementById("admin-work-area");
+  if (!area) return;
 
   if (!isSuperAdmin()) {
     area.innerHTML = `
@@ -1434,9 +1484,11 @@ async function renderSettings() {
    LOGOUT
 ========================================= */
 
-const logoutButton = document.getElementById("logout-button");
+function setupLogout() {
+  const logoutButton = document.getElementById("logout-button");
 
-if (logoutButton) {
+  if (!logoutButton) return;
+
   logoutButton.addEventListener("click", async () => {
     try {
       await signOut(auth);
@@ -1451,6 +1503,8 @@ if (logoutButton) {
 /* =========================================
    AUTHENTICATION
 ========================================= */
+
+setupLogout();
 
 onAuthStateChanged(auth, async user => {
   if (!user) {
