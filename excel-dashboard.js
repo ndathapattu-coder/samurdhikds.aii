@@ -1,285 +1,192 @@
 
-/* =========================================================
+/* =====================================================
    SAMURDHI KAMBURUPITIYA
-   EXCEL IMPORT / EXPORT / PUBLIC DATA DASHBOARD
-   Public: all ordinary Excel data
-   Private: ID numbers and phone numbers only
-========================================================= */
+   SUBJECT EXCEL DATA DASHBOARD
+   Public data: publicSubjectRecords
+   Private data: privateExcelIds
+===================================================== */
 
 import {
-  collection,
-  getDocs,
-  addDoc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  query,
-  where,
-  serverTimestamp,
-  deleteField
+  collection, getDocs, addDoc, setDoc, updateDoc,
+  deleteDoc, doc, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const MAIN_ADMIN_UID = "FAjdCLTXxPhUVcFI9g4hvtW39mR2";
 const OFFICER_UID = "kveRSr0Z3RO0JFouP5xXAhofNf83";
 
-let excelLibraryPromise = null;
-
-const EXCEL_SCRIPT =
+const XLSX_URL =
   "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 
-function loadExcelLibrary() {
+let xlsxPromise;
+
+function loadXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
-  if (excelLibraryPromise) return excelLibraryPromise;
 
-  excelLibraryPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = EXCEL_SCRIPT;
-    script.async = true;
-
-    script.onload = () => window.XLSX
-      ? resolve(window.XLSX)
-      : reject(new Error("Excel library එක load වුණේ නැහැ."));
-
-    script.onerror = () =>
-      reject(new Error("Excel library එක ලබාගත නොහැක."));
-
-    document.head.appendChild(script);
-  });
-
-  return excelLibraryPromise;
-}
-
-const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#039;"
-}[ch]));
-
-const norm = value => String(value ?? "")
-  .trim()
-  .toLowerCase()
-  .replace(/\s+/g, "")
-  .replace(/[._\-:/\\]/g, "");
-
-const normId = value => String(value ?? "")
-  .toUpperCase()
-  .replace(/\s+/g, "")
-  .replace(/-/g, "")
-  .trim();
-
-const safeFileName = value => String(value || "subject")
-  .replace(/[^\w\u0D80-\u0DFF-]+/g, "_")
-  .replace(/^_+|_+$/g, "");
-
-function findHeader(headers, names) {
-  const normalized = headers.map(norm);
-
-  for (const name of names) {
-    const index = normalized.indexOf(norm(name));
-    if (index !== -1) return index;
+  if (!xlsxPromise) {
+    xlsxPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = XLSX_URL;
+      script.onload = () => window.XLSX
+        ? resolve(window.XLSX)
+        : reject(new Error("Excel පහසුකම ලබාගත නොහැක."));
+      script.onerror = () => reject(new Error("Excel library එක load වුණේ නැහැ."));
+      document.head.appendChild(script);
+    });
   }
-
-  return -1;
+  return xlsxPromise;
 }
 
-/* ID සහ දුරකථන අංක පමණක් Private කරයි. */
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;",
+  '"': "&quot;", "'": "&#039;"
+}[c]));
+
+const normalize = value => String(value ?? "")
+  .toLowerCase().replace(/\s+/g, "").replace(/[._\-:/\\]/g, "");
+
+const normalizeValue = value => String(value ?? "")
+  .trim().toUpperCase().replace(/\s+/g, "").replace(/-/g, "");
+
+const safeName = value => String(value || "Subject")
+  .replace(/[^\w\u0D80-\u0DFF-]+/g, "_");
+
+function isStaff(user) {
+  return user && (
+    user.uid === MAIN_ADMIN_UID ||
+    user.uid === OFFICER_UID
+  );
+}
+
 function isPrivateHeader(header) {
-  const h = norm(header);
+  const h = normalize(header);
 
-  const idPattern =
-    /^(id|idno|idnumber|nic|nicno|nicnumber|nationalid|nationalidentity|identitycard|identitynumber|personalid|beneficiaryid|memberid|householdid|samurdhiid|ජාහැ|ජාතිකහැඳුනුම්පත්අංකය|හැඳුනුම්පත්අංකය|හැදුනුම්පත්අංකය|සමෘද්ධිඅංක)$/;
+  const idWords = [
+    "nic", "nicnumber", "nationalidentity",
+    "identitycard", "identitynumber", "idnumber",
+    "idno", "personalid", "ජාහැ", "ජාතිකහැඳුනුම්",
+    "හැඳුනුම්පත්අංක", "හැදුනුම්පත්අංක",
+    "පුද්ගලිකහැඳුනුම්", "සමෘද්ධිඅංක"
+  ];
 
-  const phonePattern =
-    /^(phone|phoneno|phonenumber|mobile|mobileno|mobilenumber|contact|contactno|contactnumber|telephone|telno|whatsapp|whatsappno|ජංගමදුරකථනඅංකය|දුරකථනඅංකය|දුරකථනඅංක|දුරකථනය|දුරකථන|දුරකථනඅංකය|ජංගමඅංකය|දුරකථනඅංකය)$/;
+  const phoneWords = [
+    "phone", "phonenumber", "mobile", "mobilenumber",
+    "telephone", "contactnumber", "contactno",
+    "telno", "phoneno", "දුරකථන", "දුරකථනඅංක",
+    "ජංගමදුරකථන", "ජංගමඅංක", "දුරකථනඅංකය",
+    "දුරකථනඅංකය"
+  ];
 
-  return idPattern.test(h) || phonePattern.test(h);
+  return [...idWords, ...phoneWords].some(word => h.includes(normalize(word)));
 }
 
-function message(panel, text, type = "info") {
+function notify(panel, text, type = "info") {
   const el = panel.querySelector("#excel-message");
   if (!el) return;
-
-  el.className = `sam-excel-message ${type}`;
   el.textContent = text;
+  el.className = `sam-excel-message ${type}`;
   el.style.display = "block";
 }
 
-function hideMessage(panel) {
+function hideNotify(panel) {
   const el = panel.querySelector("#excel-message");
   if (el) el.style.display = "none";
 }
 
-function injectStyles() {
-  if (document.getElementById("sam-excel-dashboard-styles")) return;
+function addStyles() {
+  if (document.getElementById("sam-excel-styles")) return;
 
   const style = document.createElement("style");
-  style.id = "sam-excel-dashboard-styles";
-
+  style.id = "sam-excel-styles";
   style.textContent = `
-    .sam-excel-wrap{
-      margin:20px 0;padding:20px;border:1px solid #dce9e1;
-      border-radius:15px;background:#fff;color:#183b2b
-    }
-    .sam-excel-heading{margin-bottom:15px}
-    .sam-excel-heading h2{margin:0;font-size:21px;color:#075c37}
-    .sam-excel-heading p,.sam-excel-muted{
-      color:#687c70;font-size:13px;line-height:1.6
-    }
-    .sam-excel-actions{
-      display:flex;flex-wrap:wrap;gap:9px;margin:14px 0
-    }
-    .sam-excel-btn{
-      border:0;border-radius:9px;padding:10px 14px;
-      background:#087b48;color:white;font-weight:700;
-      cursor:pointer;font-size:13px
-    }
-    .sam-excel-btn:hover{background:#075c37}
-    .sam-excel-btn.secondary{
-      background:#e8f5ed;color:#075c37;
-      border:1px solid #cde5d5
-    }
+    .sam-excel-wrap{margin:22px 0;padding:20px;border:1px solid #dce9e1;border-radius:16px;background:#f8fcf9;color:#183b2b}
+    .sam-excel-wrap h2,.sam-excel-wrap h3{color:#075c37}
+    .sam-excel-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+    .sam-excel-btn{border:0;border-radius:9px;padding:10px 14px;background:#087b48;color:white;font-weight:700;cursor:pointer}
     .sam-excel-btn.blue{background:#1769aa}
-    .sam-excel-btn.warning{background:#a75a12}
-    .sam-excel-btn:disabled{opacity:.55;cursor:not-allowed}
-    .sam-excel-file{display:none}
-    .sam-excel-stats{
-      display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-      gap:12px;margin:18px 0
-    }
-    .sam-excel-stat,.sam-excel-breakdown{
-      background:#fff;border:1px solid #e0eee5;
-      border-radius:12px;padding:14px
-    }
-    .sam-excel-stat span{
-      display:block;color:#687c70;font-size:12px;margin-bottom:8px
-    }
-    .sam-excel-stat strong{font-size:24px;color:#087b48}
-    .sam-excel-search{
-      width:100%;max-width:440px;padding:11px;
-      border:1px solid #cbded1;border-radius:9px;
-      box-sizing:border-box;margin:12px 0
-    }
-    .sam-excel-message{
-      display:none;white-space:pre-line;margin:13px 0;
-      padding:12px 14px;border-radius:9px;
-      font-size:13px;line-height:1.6
-    }
+    .sam-excel-btn.red{background:#b52e2e}
+    .sam-excel-btn.secondary{background:#e5f2e9;color:#075c37;border:1px solid #cde5d5}
+    .sam-excel-btn:disabled{opacity:.5;cursor:not-allowed}
+    .sam-excel-message{display:none;padding:12px;margin:12px 0;border-radius:9px;white-space:pre-line}
     .sam-excel-message.info{background:#edf5ff;color:#174f80}
     .sam-excel-message.success{background:#e9f8ef;color:#126139}
     .sam-excel-message.error{background:#fff0ef;color:#a52b24}
     .sam-excel-message.warning{background:#fff8e7;color:#79530a}
-    .sam-excel-table-wrap{
-      width:100%;overflow:auto;border:1px solid #e0eae3;
-      border-radius:10px;background:white;margin-top:12px
-    }
-    .sam-excel-table{
-      width:100%;min-width:650px;border-collapse:collapse;font-size:13px
-    }
-    .sam-excel-table th,.sam-excel-table td{
-      padding:10px 12px;text-align:left;
-      border-bottom:1px solid #edf1ee;white-space:nowrap
-    }
-    .sam-excel-table th{
-      background:#eaf6ee;color:#075c37;position:sticky;top:0
-    }
-    .sam-excel-breakdowns{
-      display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-      gap:13px;margin:18px 0
-    }
-    .sam-excel-breakdown h3{
-      margin:0 0 12px;color:#075c37;font-size:15px
-    }
-    .sam-excel-breakdown-item{
-      display:flex;justify-content:space-between;gap:12px;
-      padding:7px 0;border-bottom:1px solid #eff3f0;font-size:13px
-    }
-    .sam-excel-section-title{
-      color:#075c37;font-size:16px;margin:22px 0 8px
-    }
-    @media(max-width:600px){
-      .sam-excel-wrap{padding:13px}
-      .sam-excel-heading h2{font-size:18px}
-      .sam-excel-btn{flex:1 1 100%}
-      .sam-excel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
+    .sam-excel-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:15px 0}
+    .sam-excel-stat{background:white;border:1px solid #e0eee5;border-radius:10px;padding:14px}
+    .sam-excel-stat span{display:block;font-size:12px;color:#687c70}
+    .sam-excel-stat strong{font-size:24px;color:#087b48}
+    .sam-excel-search{width:100%;max-width:440px;padding:11px;border:1px solid #cbded1;border-radius:9px;box-sizing:border-box}
+    .sam-excel-table-wrap{overflow:auto;background:white;border:1px solid #e0eae3;border-radius:10px;margin-top:12px}
+    .sam-excel-table{width:100%;min-width:850px;border-collapse:collapse;font-size:13px}
+    .sam-excel-table th,.sam-excel-table td{padding:10px;border-bottom:1px solid #edf1ee;text-align:left}
+    .sam-excel-table th{background:#eaf6ee;color:#075c37;white-space:nowrap}
+    .sam-excel-table td button{margin:2px}
+    .sam-excel-muted{font-size:13px;color:#687c70;line-height:1.6}
+    .sam-excel-file{display:none}
+    @media(max-width:600px){.sam-excel-wrap{padding:12px}.sam-excel-btn{flex:1 1 100%}}
   `;
-
   document.head.appendChild(style);
 }
 
-function getMatrixRows(XLSX, worksheet) {
-  return XLSX.utils.sheet_to_json(worksheet, {
-    header: 1,
-    defval: "",
-    raw: false,
-    blankrows: false
-  });
+function findHeader(headers, names) {
+  const normalized = headers.map(normalize);
+  for (const name of names) {
+    const index = normalized.indexOf(normalize(name));
+    if (index >= 0) return index;
+  }
+  return -1;
 }
 
-function mapExcelRows(matrix, fileName) {
+function parseExcelRows(matrix, fileName) {
   let headerIndex = -1;
-  let bestCount = 0;
+  let best = 0;
 
-  for (let i = 0; i < Math.min(matrix.length, 15); i++) {
-    const count = (matrix[i] || [])
-      .filter(v => String(v ?? "").trim()).length;
-
-    if (count >= 2 && count > bestCount) {
-      bestCount = count;
+  for (let i = 0; i < Math.min(matrix.length, 20); i++) {
+    const count = (matrix[i] || []).filter(v =>
+      String(v ?? "").trim() !== ""
+    ).length;
+    if (count > best && count >= 2) {
+      best = count;
       headerIndex = i;
     }
   }
 
   if (headerIndex < 0) {
-    throw new Error("Excel ගොනුවේ column headings සොයාගත නොහැක.");
+    throw new Error("Excel ගොනුවේ Column Headings සොයාගත නොහැක.");
   }
 
-  const headers = (matrix[headerIndex] || []).map((v, i) =>
+  const headers = matrix[headerIndex].map((v, i) =>
     String(v ?? "").trim() || `Column_${i + 1}`
   );
 
-  const nameI = findHeader(headers, [
+  const nameIndex = findHeader(headers, [
     "නම", "සම්පූර්ණ නම", "නාමය", "name", "full name",
-    "beneficiary name", "title", "subject"
+    "beneficiary name"
   ]);
 
-  const addressI = findHeader(headers, ["ලිපිනය", "address"]);
-  const divisionI = findHeader(headers, [
-    "වසම", "ග්‍රාම නිලධාරී වසම",
-    "division", "gn division", "village"
+  const addressIndex = findHeader(headers, ["ලිපිනය", "address"]);
+  const divisionIndex = findHeader(headers, [
+    "වසම", "ග්‍රාම නිලධාරී වසම", "division", "gn division"
   ]);
-
-  const serialI = findHeader(headers, [
-    "අනු අංකය", "අංකය", "serial", "no", "number"
-  ]);
-
-  const projectI = findHeader(headers, [
-    "ව්‍යාපෘතිය", "project", "project name"
-  ]);
-
-  const categoryI = findHeader(headers, [
-    "කාණ්ඩය", "category", "type", "group"
-  ]);
+  const projectIndex = findHeader(headers, ["ව්‍යාපෘතිය", "project"]);
+  const serialIndex = findHeader(headers, ["අනු අංකය", "serial", "no"]);
+  const categoryIndex = findHeader(headers, ["කාණ්ඩය", "category", "type"]);
 
   const records = [];
 
   for (let r = headerIndex + 1; r < matrix.length; r++) {
     const row = matrix[r] || [];
     const publicData = {};
-    const identifiers = {};
+    const privateData = {};
     let hasValue = false;
 
     headers.forEach((header, i) => {
       const value = String(row[i] ?? "").trim();
       if (!value) return;
-
       hasValue = true;
 
       if (isPrivateHeader(header)) {
-        identifiers[header] = value;
+        privateData[header] = value;
       } else {
         publicData[header] = value;
       }
@@ -287,461 +194,357 @@ function mapExcelRows(matrix, fileName) {
 
     if (!hasValue) continue;
 
-    const name = nameI >= 0
-      ? String(row[nameI] ?? "").trim()
+    const get = index => index >= 0
+      ? String(row[index] ?? "").trim()
       : "";
 
-    const serial = serialI >= 0
-      ? String(row[serialI] ?? "").trim()
-      : "";
+    const name = get(nameIndex);
+    const serial = get(serialIndex);
 
     records.push({
       serial,
       name,
       title: name || serial || `වාර්තාව ${r + 1}`,
-      address: addressI >= 0 ? String(row[addressI] ?? "").trim() : "",
-      division: divisionI >= 0 ? String(row[divisionI] ?? "").trim() : "",
-      project: projectI >= 0 ? String(row[projectI] ?? "").trim() : "",
-      category: categoryI >= 0 ? String(row[categoryI] ?? "").trim() : "",
+      address: get(addressIndex),
+      division: get(divisionIndex),
+      project: get(projectIndex),
+      category: get(categoryIndex),
       publicData,
-      identifiers,
-      dataType: "excelRecord",
+      privateData,
       sourceFile: fileName,
       sourceRowNumber: r + 1,
-      importKey: `${fileName.trim().toLowerCase()}__row_${r + 1}`
+      importKey: `${fileName.toLowerCase()}__row_${r + 1}`
     });
   }
 
   return records;
 }
 
-function countValues(records, getter) {
-  const counts = new Map();
-
-  records.forEach(record => {
-    const value = String(getter(record) || "").trim();
-    if (value) counts.set(value, (counts.get(value) || 0) + 1);
-  });
-
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-}
-
-function renderBreakdown(title, entries) {
-  return `
-    <div class="sam-excel-breakdown">
-      <h3>${esc(title)}</h3>
-      ${
-        entries.length
-          ? entries.slice(0, 8).map(([name, count]) => `
-              <div class="sam-excel-breakdown-item">
-                <span>${esc(name)}</span><strong>${count}</strong>
-              </div>
-            `).join("")
-          : `<div class="sam-excel-muted">දත්ත නොමැත</div>`
-      }
-    </div>
-  `;
-}
-
-function recordSearchText(record, identifiers = {}) {
-  return [
-    record.name,
-    record.title,
-    record.address,
-    record.division,
-    record.project,
-    record.category,
-    ...Object.values(record.publicData || {}),
-    ...Object.values(identifiers || {})
-  ].join(" ").toLowerCase();
-}
-
-function renderRecords(panel, records, idMap, search = "") {
-  const body = panel.querySelector("#excel-records-body");
-  const count = panel.querySelector("#excel-filter-count");
-
-  if (!body) return;
-
-  const q = search.trim().toLowerCase();
-
-  const filtered = records.filter(record =>
-    !q || recordSearchText(
-      record,
-      idMap[record.id]?.identifiers
-    ).includes(q)
-  );
-
-  if (count) {
-    count.textContent =
-      `පෙන්වන වාර්තා: ${filtered.length} / ${records.length}`;
-  }
-
-  const rows = filtered.slice(0, 200).map((record, i) => {
-    const ids = idMap[record.id]?.identifiers || {};
-
-    const privateText = Object.entries(ids)
-      .map(([key, value]) => `${key}: ${value}`)
-      .join(" | ");
-
-    return `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${esc(record.name || record.title || "-")}</td>
-        <td>${esc(privateText || "-")}</td>
-        <td>${esc(record.address || "-")}</td>
-        <td>${esc(record.division || "-")}</td>
-        <td>${esc(record.project || "-")}</td>
-      </tr>
-    `;
-  }).join("");
-
-  body.innerHTML = filtered.length
-    ? rows
-    : `<tr><td colspan="6">ගැළපෙන වාර්තා හමු නොවීය.</td></tr>`;
-
-  const head = panel.querySelector("#excel-records-head");
-
-  if (head) {
-    head.innerHTML = `
-      <tr>
-        <th>#</th>
-        <th>නම</th>
-        <th>ID / දුරකථන අංක</th>
-        <th>ලිපිනය</th>
-        <th>වසම</th>
-        <th>ව්‍යාපෘතිය</th>
-      </tr>
-    `;
-  }
-
-  if (filtered.length > 200) {
-    body.innerHTML += `
-      <tr><td colspan="6">
-        පළමු වාර්තා 200 පමණක් පෙන්වයි. Excel Export මඟින් සියල්ල ලබාගත හැක.
-      </td></tr>
-    `;
-  }
-}
-
-function renderDashboard(panel, records, idMap) {
-  const divisions = new Set(
-    records.map(r => String(r.division || "").trim()).filter(Boolean)
-  );
-
-  const projects = new Set(
-    records.map(r => String(r.project || "").trim()).filter(Boolean)
-  );
-
-  const categories = new Set(
-    records.map(r => String(r.category || "").trim()).filter(Boolean)
-  );
-
-  panel.querySelector("#excel-stats").innerHTML = `
-    <div class="sam-excel-stat">
-      <span>Excel වාර්තා එකතුව</span><strong>${records.length}</strong>
-    </div>
-    <div class="sam-excel-stat">
-      <span>වසම් ගණන</span><strong>${divisions.size}</strong>
-    </div>
-    <div class="sam-excel-stat">
-      <span>ව්‍යාපෘති ගණන</span><strong>${projects.size}</strong>
-    </div>
-    <div class="sam-excel-stat">
-      <span>කාණ්ඩ ගණන</span><strong>${categories.size}</strong>
-    </div>
-  `;
-
-  panel.querySelector("#excel-breakdowns").innerHTML =
-    renderBreakdown("වසම් අනුව වාර්තා", countValues(records, r => r.division)) +
-    renderBreakdown("ව්‍යාපෘති අනුව වාර්තා", countValues(records, r => r.project)) +
-    renderBreakdown("කාණ්ඩ අනුව වාර්තා", countValues(records, r => r.category));
-
-  renderRecords(panel, records, idMap);
-}
-
-function createLayout(panel, subjectTitle, isMainAdmin) {
-  panel.innerHTML = `
-    <section class="sam-excel-wrap">
-
-      <div class="sam-excel-heading">
-        <h2>📊 Excel දත්ත කළමනාකරණය</h2>
-        <p>${esc(subjectTitle)} - Import / Export සහ දත්ත විශ්ලේෂණය</p>
-      </div>
-
-      <div class="sam-excel-actions">
-        <button class="sam-excel-btn" id="excel-import-button" type="button">
-          📥 Excel / CSV Import
-        </button>
-
-        <button class="sam-excel-btn blue" id="excel-export-button" type="button">
-          📤 Excel Export
-        </button>
-
-        <button class="sam-excel-btn secondary" id="excel-refresh-button" type="button">
-          🔄 යාවත්කාලීන කරන්න
-        </button>
-
-        <button class="sam-excel-btn secondary" id="excel-template-button" type="button">
-          📄 Template
-        </button>
-
-        ${isMainAdmin ? `
-          <button class="sam-excel-btn warning" id="excel-secure-old-button" type="button">
-            🔐 පැරණි Public දත්තවල ID / Phone ආරක්ෂා කරන්න
-          </button>
-        ` : ""}
-      </div>
-
-      <input
-        type="file"
-        id="excel-file-input"
-        class="sam-excel-file"
-        accept=".xlsx,.xls,.csv"
-      >
-
-      <div id="excel-message" class="sam-excel-message"></div>
-
-      <p class="sam-excel-muted">
-        Excel ගොනුවේ සියලු සාමාන්‍ය තොරතුරු මහජනතාවට පෙන්වයි.
-        ID අංක සහ දුරකථන අංක පමණක් නිලධාරීන්ට පෙන්වන ආරක්ෂිත දත්ත ලෙස සුරකියි.
-      </p>
-
-      <h3 class="sam-excel-section-title">දත්ත සාරාංශය</h3>
-      <div class="sam-excel-stats" id="excel-stats"></div>
-
-      <h3 class="sam-excel-section-title">දත්ත විශ්ලේෂණය</h3>
-      <div class="sam-excel-breakdowns" id="excel-breakdowns"></div>
-
-      <h3 class="sam-excel-section-title">Excel වාර්තා</h3>
-
-      <input
-        type="search"
-        id="excel-record-search"
-        class="sam-excel-search"
-        placeholder="නම, ID, දුරකථන, ලිපිනය, වසම අනුව සොයන්න..."
-      >
-
-      <p class="sam-excel-muted" id="excel-filter-count"></p>
-
-      <div class="sam-excel-table-wrap">
-        <table class="sam-excel-table">
-          <thead id="excel-records-head"></thead>
-          <tbody id="excel-records-body">
-            <tr><td>දත්ත ලබාගනිමින්...</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-    </section>
-  `;
-}
-
-function downloadWorkbook(XLSX, rows, fileName, sheetName = "Data") {
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(
-    wb,
-    ws,
-    String(sheetName).slice(0, 31) || "Data"
-  );
-
-  XLSX.writeFile(wb, fileName);
-}
-
-function publicRecordFrom(record, subjectKey, user) {
-  return {
-    subjectKey,
-    serial: record.serial || "",
-    name: record.name || "",
-    title: record.title || "",
-    address: record.address || "",
-    division: record.division || "",
-    project: record.project || "",
-    category: record.category || "",
-    dataType: "excelRecord",
-    sourceFile: record.sourceFile || "",
-    sourceRowNumber: Number(record.sourceRowNumber || 0),
-    importKey: record.importKey || "",
-    publicData: record.publicData || {},
-    createdBy: user?.uid || "",
-    createdByEmail: user?.email || "",
-    createdAt: serverTimestamp()
-  };
-}
-
-async function readPublicRecords(db, subjectKey) {
+async function readPublic(db, subjectKey) {
   const q = query(
     collection(db, "publicSubjectRecords"),
     where("subjectKey", "==", subjectKey)
   );
-
   const snap = await getDocs(q);
-
-  return snap.docs.map(d => ({
-    id: d.id,
-    ...d.data()
-  }));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
-async function readPrivateIds(db, subjectKey) {
+async function readPrivate(db, subjectKey) {
   const q = query(
     collection(db, "privateExcelIds"),
     where("subjectKey", "==", subjectKey)
   );
-
   const snap = await getDocs(q);
-
-  return snap.docs.map(d => ({
-    id: d.id,
-    ...d.data()
-  }));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
-function makeIdMap(privateDocs) {
+function privateMap(records) {
   const map = {};
-
-  privateDocs.forEach(item => {
-    if (item.sourceRecordId) {
-      map[item.sourceRecordId] = item;
-    }
+  records.forEach(item => {
+    if (item.sourceRecordId) map[item.sourceRecordId] = item;
   });
-
   return map;
 }
 
-function exportRows(records, idMap) {
-  return records.map((record, index) => {
-    const row = {
-      "අනු අංකය": record.serial || index + 1,
-      "නම": record.name || record.title || "",
-      "ලිපිනය": record.address || "",
-      "වසම": record.division || "",
-      "ව්‍යාපෘතිය": record.project || "",
-      "කාණ්ඩය": record.category || "",
-      ...(record.publicData || {})
-    };
+function getPrivateValues(item) {
+  return item?.identifiers || item?.idData || {};
+}
 
-    Object.assign(
-      row,
-      idMap[record.id]?.identifiers || {}
-    );
+function getPublicPayload(record, subjectKey, user) {
+  const cleanData = {};
 
-    return row;
+  Object.entries(record.publicData || {}).forEach(([key, value]) => {
+    if (!isPrivateHeader(key) && value !== "") {
+      cleanData[key] = value;
+    }
+  });
+
+  return {
+    subjectKey,
+    serial: record.serial || "",
+    name: record.name || "",
+    title: record.title || record.name || "",
+    address: record.address || "",
+    division: record.division || "",
+    project: record.project || "",
+    category: record.category || "",
+    publicData: cleanData,
+    publicLabels: Object.keys(cleanData),
+    dataType: "excelRecord",
+    sourceFile: record.sourceFile || "",
+    sourceRowNumber: Number(record.sourceRowNumber || 0),
+    importKey: record.importKey || "",
+    createdAt: serverTimestamp(),
+    createdBy: user.uid,
+    createdByEmail: user.email || ""
+  };
+}
+
+function makeLayout(panel, subjectTitle) {
+  panel.innerHTML = `
+    <section class="sam-excel-wrap">
+      <h2>📊 Excel දත්ත කළමනාකරණය</h2>
+      <p class="sam-excel-muted">
+        ${escapeHTML(subjectTitle)} - Excel / CSV දත්ත ඇතුළත් කිරීම,
+        සංස්කරණය සහ මකා දැමීම.
+      </p>
+
+      <div class="sam-excel-actions">
+        <button class="sam-excel-btn" id="excel-import" type="button">📥 Excel / CSV Import</button>
+        <button class="sam-excel-btn blue" id="excel-export" type="button">📤 Excel Export</button>
+        <button class="sam-excel-btn secondary" id="excel-template" type="button">📄 Template</button>
+        <button class="sam-excel-btn secondary" id="excel-add" type="button">＋ නව වාර්තාවක්</button>
+        <button class="sam-excel-btn secondary" id="excel-refresh" type="button">🔄 Refresh</button>
+      </div>
+
+      <input type="file" id="excel-file" class="sam-excel-file" accept=".xlsx,.xls,.csv">
+      <div id="excel-message" class="sam-excel-message"></div>
+
+      <div class="sam-excel-stats" id="excel-stats"></div>
+
+      <h3>දත්ත සෙවීම</h3>
+      <input id="excel-search" class="sam-excel-search" type="search"
+        placeholder="නම, ලිපිනය, වසම හෝ ව්‍යාපෘතිය අනුව සොයන්න...">
+
+      <p class="sam-excel-muted" id="excel-count"></p>
+
+      <div class="sam-excel-table-wrap">
+        <table class="sam-excel-table">
+          <thead>
+            <tr>
+              <th>#</th><th>නම</th><th>ලිපිනය</th>
+              <th>වසම</th><th>ව්‍යාපෘතිය</th>
+              <th>පුද්ගලික ID / දුරකථන</th><th>ක්‍රියා</th>
+            </tr>
+          </thead>
+          <tbody id="excel-body">
+            <tr><td colspan="7">දත්ත ලබාගනිමින්...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sam-excel-muted">
+        ID සහ දුරකථන අංක නිලධාරීන්ට පමණක් පෙන්වයි.
+        මහජන වෙබ් අඩවියට එම තොරතුරු යවන්නේ නැත.
+      </p>
+    </section>
+  `;
+}
+
+function renderRecords(panel, records, privateRecords, search = "") {
+  const body = panel.querySelector("#excel-body");
+  const count = panel.querySelector("#excel-count");
+  const pMap = privateMap(privateRecords);
+  const q = search.trim().toLowerCase();
+
+  const filtered = records.filter(record => {
+    const privateValues = getPrivateValues(pMap[record.id]);
+    const text = [
+      record.name, record.title, record.address,
+      record.division, record.project, record.category,
+      ...Object.values(record.publicData || {}),
+      ...Object.values(privateValues)
+    ].join(" ").toLowerCase();
+
+    return !q || text.includes(q);
+  });
+
+  count.textContent = `පෙන්වන වාර්තා: ${filtered.length} / ${records.length}`;
+
+  if (!filtered.length) {
+    body.innerHTML = `<tr><td colspan="7">වාර්තා නොමැත.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = filtered.slice(0, 300).map((record, index) => {
+    const privateData = getPrivateValues(pMap[record.id]);
+    const privateText = Object.entries(privateData)
+      .map(([key, value]) => `${key}: ${value}`).join(" | ");
+
+    return `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHTML(record.name || record.title || "-")}</td>
+        <td>${escapeHTML(record.address || "-")}</td>
+        <td>${escapeHTML(record.division || "-")}</td>
+        <td>${escapeHTML(record.project || "-")}</td>
+        <td>${escapeHTML(privateText || "-")}</td>
+        <td>
+          <button class="sam-excel-btn secondary"
+            data-edit="${escapeHTML(record.id)}" type="button">Edit</button>
+          <button class="sam-excel-btn red"
+            data-delete="${escapeHTML(record.id)}" type="button">Delete</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  if (filtered.length > 300) {
+    body.innerHTML += `<tr><td colspan="7">පළමු වාර්තා 300 පමණක් පෙන්වයි.</td></tr>`;
+  }
+}
+
+function askValue(label, current = "") {
+  return prompt(label, current ?? "");
+}
+
+async function saveRecord(db, user, subjectKey, record, existingId = null, existingPrivateId = null) {
+  const publicPayload = getPublicPayload(record, subjectKey, user);
+  const privateData = {};
+
+  Object.entries(record.privateData || {}).forEach(([key, value]) => {
+    if (isPrivateHeader(key) && value !== "") {
+      privateData[key] = value;
+    }
+  });
+
+  if (existingId) {
+    await updateDoc(doc(db, "publicSubjectRecords", existingId), {
+      ...publicPayload,
+      updatedAt: serverTimestamp()
+    });
+
+    if (Object.keys(privateData).length) {
+      const privateId = existingPrivateId || `${subjectKey}_${existingId}`;
+      await setDoc(doc(db, "privateExcelIds", privateId), {
+        subjectKey,
+        sourceRecordId: existingId,
+        identifiers: privateData,
+        updatedAt: serverTimestamp(),
+        updatedBy: user.uid
+      }, { merge: true });
+    } else if (existingPrivateId) {
+      await deleteDoc(doc(db, "privateExcelIds", existingPrivateId));
+    }
+    return existingId;
+  }
+
+  const publicRef = await addDoc(
+    collection(db, "publicSubjectRecords"),
+    publicPayload
+  );
+
+  try {
+    if (Object.keys(privateData).length) {
+      await setDoc(doc(db, "privateExcelIds", `${subjectKey}_${publicRef.id}`), {
+        subjectKey,
+        sourceRecordId: publicRef.id,
+        identifiers: privateData,
+        createdAt: serverTimestamp(),
+        createdBy: user.uid
+      });
+    }
+  } catch (error) {
+    await deleteDoc(publicRef);
+    throw error;
+  }
+
+  return publicRef.id;
+}
+
+async function editRecord(db, user, subjectKey, record, privateRecord) {
+  const name = askValue("නම", record.name || "");
+  if (name === null) return null;
+
+  const address = askValue("ලිපිනය", record.address || "");
+  if (address === null) return null;
+
+  const division = askValue("වසම", record.division || "");
+  if (division === null) return null;
+
+  const project = askValue("ව්‍යාපෘතිය", record.project || "");
+  if (project === null) return null;
+
+  const category = askValue("කාණ්ඩය", record.category || "");
+  if (category === null) return null;
+
+  const oldPrivate = getPrivateValues(privateRecord);
+  const privateData = {};
+
+  for (const [key, value] of Object.entries(oldPrivate)) {
+    const updated = askValue(key, value);
+    if (updated === null) return null;
+    privateData[key] = updated;
+  }
+
+  return saveRecord(db, user, subjectKey, {
+    ...record,
+    name, title: name, address, division, project, category,
+    privateData
+  }, record.id, privateRecord?.id || null);
+}
+
+async function addManualRecord(db, user, subjectKey) {
+  const name = askValue("නම");
+  if (name === null || !name.trim()) return;
+
+  const address = askValue("ලිපිනය") ?? "";
+  const division = askValue("වසම") ?? "";
+  const project = askValue("ව්‍යාපෘතිය") ?? "";
+  const category = askValue("කාණ්ඩය") ?? "";
+  const nic = askValue("ජාතික හැඳුනුම්පත් අංකය (තිබේ නම්)") ?? "";
+  const phone = askValue("දුරකථන අංකය (තිබේ නම්)") ?? "";
+
+  const privateData = {};
+  if (nic.trim()) privateData["ජා.හැ.අංකය"] = nic.trim();
+  if (phone.trim()) privateData["දුරකථන අංකය"] = phone.trim();
+
+  await saveRecord(db, user, subjectKey, {
+    name, title: name, address, division, project, category,
+    publicData: { "නම": name, "ලිපිනය": address, "වසම": division, "ව්‍යාපෘතිය": project, "කාණ්ඩය": category },
+    privateData,
+    sourceFile: "Manual Entry",
+    importKey: `manual_${Date.now()}`
   });
 }
 
-/* Main Admin only: old public data cleanup. */
-async function secureExistingPublicRecords(db, user, subjectKey, panel) {
-  if (user.uid !== MAIN_ADMIN_UID) {
-    throw new Error("මෙම කාර්යය Main Admin සඳහා පමණයි.");
+async function deleteRecord(db, subjectKey, record, privateRecord) {
+  if (!confirm("මෙම වාර්තාව සම්පූර්ණයෙන්ම මකා දමන්නද?")) return;
+
+  if (privateRecord) {
+    await deleteDoc(doc(db, "privateExcelIds", privateRecord.id));
   }
 
-  const records = await readPublicRecords(db, subjectKey);
-  let secured = 0;
-
-  for (let i = 0; i < records.length; i++) {
-    const record = records[i];
-    const publicData = { ...(record.publicData || {}) };
-    const identifiers = {};
-
-    for (const [key, value] of Object.entries(publicData)) {
-      if (isPrivateHeader(key)) {
-        identifiers[key] = String(value);
-        delete publicData[key];
-      }
-    }
-
-    const existingIds = await getDocs(query(
-      collection(db, "privateExcelIds"),
-      where("subjectKey", "==", subjectKey),
-      where("sourceRecordId", "==", record.id)
-    ));
-
-    const previous = existingIds.empty
-      ? {}
-      : existingIds.docs[0].data().identifiers || {};
-
-    const combined = { ...previous, ...identifiers };
-
-    if (Object.keys(combined).length) {
-      await setDoc(
-        doc(db, "privateExcelIds", `${subjectKey}_${record.id}`),
-        {
-          subjectKey,
-          sourceRecordId: record.id,
-          identifiers: combined,
-          createdBy: user.uid,
-          createdAt: serverTimestamp()
-        }
-      );
-    }
-
-    const update = { publicData };
-
-    [
-      "nic",
-      "phone",
-      "mobile",
-      "telephone",
-      "contactNumber",
-      "idNumber",
-      "nationalId",
-      "publicIdPreview"
-    ].forEach(field => {
-      if (record[field] !== undefined) {
-        update[field] = deleteField();
-      }
-    });
-
-    await updateDoc(
-      doc(db, "publicSubjectRecords", record.id),
-      update
-    );
-
-    secured++;
-
-    message(
-      panel,
-      `පැරණි දත්ත ආරක්ෂා කරමින්... ${i + 1} / ${records.length}`,
-      "info"
-    );
-  }
-
-  message(
-    panel,
-    `පැරණි දත්ත පරීක්ෂාව අවසන්.\nපරීක්ෂා කළ වාර්තා: ${secured}\nID / Phone දත්ත වෙනම Private collection එකට යොමු කළා.`,
-    "success"
-  );
+  await deleteDoc(doc(db, "publicSubjectRecords", record.id));
 }
 
+function exportData(XLSX, records, privateRecords, fileName) {
+  const pMap = privateMap(privateRecords);
+
+  const rows = records.map((record, index) => ({
+    "අනු අංකය": record.serial || index + 1,
+    "නම": record.name || record.title || "",
+    "ලිපිනය": record.address || "",
+    "වසම": record.division || "",
+    "ව්‍යාපෘතිය": record.project || "",
+    "කාණ්ඩය": record.category || "",
+    ...(record.publicData || {}),
+    ...getPrivateValues(pMap[record.id])
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Samurdhi Data");
+  XLSX.writeFile(wb, fileName);
+}
+
+/* =====================================================
+   MAIN INITIALIZER - used by admin.js
+===================================================== */
+
 export async function initSubjectExcelDashboard({
-  db,
-  user,
-  subjectKey,
-  subjectTitle
+  db, user, subjectKey, subjectTitle
 }) {
-  if (!db || !subjectKey || !user) return;
+  if (!db || !user || !subjectKey || !isStaff(user)) return;
 
   const workArea = document.getElementById("admin-work-area");
-
   if (!workArea) {
-    console.warn("admin-work-area element was not found.");
+    console.error("admin-work-area element was not found.");
     return;
   }
 
-  const isMainAdmin = user.uid === MAIN_ADMIN_UID;
-  const isOfficer = user.uid === OFFICER_UID;
-
-  if (!isMainAdmin && !isOfficer) {
-    console.warn("Unauthorized user for Excel dashboard.");
-    return;
-  }
-
-  injectStyles();
+  addStyles();
 
   let panel = document.getElementById("universal-excel-dashboard");
-
   if (!panel) {
     panel = document.createElement("div");
     panel.id = "universal-excel-dashboard";
@@ -750,297 +553,228 @@ export async function initSubjectExcelDashboard({
   workArea.appendChild(panel);
   panel.dataset.subjectKey = subjectKey;
 
-  createLayout(panel, subjectTitle || subjectKey, isMainAdmin);
+  makeLayout(panel, subjectTitle || subjectKey);
 
-  let currentRecords = [];
-  let currentIdMap = {};
+  let records = [];
+  let privateRecords = [];
 
-  const refreshDashboard = async () => {
+  const refresh = async () => {
+    hideNotify(panel);
+
+    const refreshButton = panel.querySelector("#excel-refresh");
+    if (refreshButton) refreshButton.disabled = true;
+
     try {
-      hideMessage(panel);
+      records = await readPublic(db, subjectKey);
+      privateRecords = await readPrivate(db, subjectKey);
 
-      const refreshBtn = panel.querySelector("#excel-refresh-button");
-      if (refreshBtn) refreshBtn.disabled = true;
-
-      currentRecords = await readPublicRecords(db, subjectKey);
-
-      const privateDocs = await readPrivateIds(db, subjectKey);
-      currentIdMap = makeIdMap(privateDocs);
-
-      renderDashboard(panel, currentRecords, currentIdMap);
-
-      if (refreshBtn) refreshBtn.disabled = false;
-
-      return currentRecords;
-
-    } catch (error) {
-      console.error("Excel dashboard refresh error:", error);
-
-      message(
-        panel,
-        "දත්ත ලබාගැනීමේදී දෝෂයක්: " + error.message,
-        "error"
+      renderRecords(
+        panel, records, privateRecords,
+        panel.querySelector("#excel-search").value
       );
 
-      const refreshBtn = panel.querySelector("#excel-refresh-button");
-      if (refreshBtn) refreshBtn.disabled = false;
-
-      return [];
+      panel.querySelector("#excel-stats").innerHTML = `
+        <div class="sam-excel-stat">
+          <span>මුළු වාර්තා</span><strong>${records.length}</strong>
+        </div>
+        <div class="sam-excel-stat">
+          <span>වසම් ගණන</span>
+          <strong>${new Set(records.map(r => r.division).filter(Boolean)).size}</strong>
+        </div>
+        <div class="sam-excel-stat">
+          <span>ව්‍යාපෘති ගණන</span>
+          <strong>${new Set(records.map(r => r.project).filter(Boolean)).size}</strong>
+        </div>
+        <div class="sam-excel-stat">
+          <span>රහස්‍ය වාර්තා</span><strong>${privateRecords.length}</strong>
+        </div>
+      `;
+    } catch (error) {
+      notify(panel, "දත්ත ලබාගැනීමේ දෝෂය: " + error.message, "error");
+    } finally {
+      if (refreshButton) refreshButton.disabled = false;
     }
   };
 
-  const fileInput = panel.querySelector("#excel-file-input");
-  const importBtn = panel.querySelector("#excel-import-button");
-  const exportBtn = panel.querySelector("#excel-export-button");
-  const refreshBtn = panel.querySelector("#excel-refresh-button");
-  const templateBtn = panel.querySelector("#excel-template-button");
-  const searchInput = panel.querySelector("#excel-record-search");
+  panel.querySelector("#excel-refresh").addEventListener("click", refresh);
 
-  importBtn.addEventListener("click", () => fileInput.click());
-
-  refreshBtn.addEventListener("click", refreshDashboard);
-
-  searchInput.addEventListener("input", () => {
-    renderRecords(
-      panel,
-      currentRecords,
-      currentIdMap,
-      searchInput.value
-    );
+  panel.querySelector("#excel-search").addEventListener("input", event => {
+    renderRecords(panel, records, privateRecords, event.target.value);
   });
 
-  const secureOldBtn = panel.querySelector("#excel-secure-old-button");
+  panel.querySelector("#excel-add").addEventListener("click", async () => {
+    try {
+      await addManualRecord(db, user, subjectKey);
+      await refresh();
+      notify(panel, "නව වාර්තාව ඇතුළත් කළා.", "success");
+    } catch (error) {
+      notify(panel, "වාර්තාව ඇතුළත් කිරීම අසාර්ථකයි: " + error.message, "error");
+    }
+  });
 
-  if (secureOldBtn) {
-    secureOldBtn.addEventListener("click", async () => {
-      const ok = confirm(
-        "මෙම විෂයයේ පැරණි Public Excel දත්ත පරීක්ෂා කර ID / Phone අංක Private දත්තවලට වෙන් කරනවා. ඉදිරියට යන්නද?"
-      );
+  panel.querySelector("#excel-body").addEventListener("click", async event => {
+    const editButton = event.target.closest("[data-edit]");
+    const deleteButton = event.target.closest("[data-delete]");
 
-      if (!ok) return;
+    if (editButton) {
+      const record = records.find(r => r.id === editButton.dataset.edit);
+      if (!record) return;
 
-      secureOldBtn.disabled = true;
-
+      const pRecord = privateRecords.find(p => p.sourceRecordId === record.id);
       try {
-        await secureExistingPublicRecords(
-          db,
-          user,
-          subjectKey,
-          panel
-        );
-
-        await refreshDashboard();
-
+        await editRecord(db, user, subjectKey, record, pRecord);
+        await refresh();
+        notify(panel, "වාර්තාව යාවත්කාලීන කළා.", "success");
       } catch (error) {
-        console.error(error);
-        message(
-          panel,
-          "පැරණි දත්ත ආරක්ෂා කිරීමේ දෝෂයක්: " + error.message,
-          "error"
-        );
-      } finally {
-        secureOldBtn.disabled = false;
+        notify(panel, "සංස්කරණය අසාර්ථකයි: " + error.message, "error");
       }
-    });
-  }
+    }
 
-  exportBtn.addEventListener("click", async () => {
-    exportBtn.disabled = true;
+    if (deleteButton) {
+      const record = records.find(r => r.id === deleteButton.dataset.delete);
+      if (!record) return;
 
-    try {
-      const XLSX = await loadExcelLibrary();
-
-      const records = await readPublicRecords(db, subjectKey);
-      const privateDocs = await readPrivateIds(db, subjectKey);
-      const idMap = makeIdMap(privateDocs);
-
-      if (!records.length) {
-        message(panel, "Export කිරීමට Excel වාර්තා නැහැ.", "warning");
-        return;
+      const pRecord = privateRecords.find(p => p.sourceRecordId === record.id);
+      try {
+        await deleteRecord(db, subjectKey, record, pRecord);
+        await refresh();
+        notify(panel, "වාර්තාව මකා දැමුවා.", "success");
+      } catch (error) {
+        notify(panel, "මකා දැමීම අසාර්ථකයි: " + error.message, "error");
       }
-
-      downloadWorkbook(
-        XLSX,
-        exportRows(records, idMap),
-        `${safeFileName(subjectTitle || subjectKey)}_Export.xlsx`,
-        "Samurdhi Data"
-      );
-
-      message(
-        panel,
-        `Excel Export සාර්ථකයි.\nවාර්තා: ${records.length}\nID සහ Phone අංක ඇතුළත් කළා.`,
-        "success"
-      );
-
-    } catch (error) {
-      console.error(error);
-      message(panel, "Excel Export දෝෂයක්: " + error.message, "error");
-    } finally {
-      exportBtn.disabled = false;
     }
   });
 
-  templateBtn.addEventListener("click", async () => {
-    try {
-      const XLSX = await loadExcelLibrary();
-
-      downloadWorkbook(
-        XLSX,
-        [{
-          "අනු අංකය": "1",
-          "නම": "උදාහරණ නම",
-          "ලිපිනය": "උදාහරණ ලිපිනය",
-          "වසම": "උදාහරණ වසම",
-          "ජා.හැ.අංක": "",
-          "දුරකථන අංකය": "",
-          "ව්‍යාපෘතිය": "",
-          "කාණ්ඩය": ""
-        }],
-        `${safeFileName(subjectTitle || subjectKey)}_Template.xlsx`,
-        "Template"
-      );
-
-      message(panel, "Template Excel ගොනුව සකස් කළා.", "success");
-
-    } catch (error) {
-      message(panel, error.message, "error");
-    }
+  panel.querySelector("#excel-import").addEventListener("click", () => {
+    panel.querySelector("#excel-file").click();
   });
 
-  fileInput.addEventListener("change", async () => {
-    const file = fileInput.files?.[0];
+  panel.querySelector("#excel-file").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
     if (!file) return;
 
-    importBtn.disabled = true;
+    const button = panel.querySelector("#excel-import");
+    button.disabled = true;
 
     try {
-      const XLSX = await loadExcelLibrary();
+      const XLSX = await loadXLSX();
+      const workbook = XLSX.read(await file.arrayBuffer(), {
+        type: "array", raw: false
+      });
 
-      const workbook = XLSX.read(
-        await file.arrayBuffer(),
-        {
-          type: "array",
-          raw: false,
-          cellDates: false
-        }
-      );
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      if (!sheet) throw new Error("Excel Sheet එකක් හමු වුණේ නැහැ.");
 
-      const firstSheet = workbook.SheetNames[0];
+      const matrix = XLSX.utils.sheet_to_json(sheet, {
+        header: 1, defval: "", raw: false, blankrows: false
+      });
 
-      if (!firstSheet) {
-        throw new Error("Excel ගොනුවේ Sheet එකක් නැහැ.");
-      }
+      const parsed = parseExcelRows(matrix, file.name);
+      if (!parsed.length) throw new Error("ඇතුළත් කිරීමට දත්ත නැහැ.");
 
-      const parsed = mapExcelRows(
-        getMatrixRows(XLSX, workbook.Sheets[firstSheet]),
-        file.name
-      );
-
-      if (!parsed.length) {
-        throw new Error("ඇතුළත් කිරීමට දත්ත පේළි නැහැ.");
-      }
-
-      message(
-        panel,
-        `දත්ත පේළි ${parsed.length}ක් හමු වුණා. Duplicate පරීක්ෂා කරමින්...`,
-        "info"
-      );
-
-      const existing = await readPublicRecords(db, subjectKey);
-
-      const existingKeys = new Set(
-        existing.map(r => r.importKey).filter(Boolean)
-      );
-
-      const existingIds = await readPrivateIds(db, subjectKey);
-
-      const existingIdValues = new Set(
-        existingIds
-          .flatMap(item => Object.values(item.identifiers || {}).map(normId))
-          .filter(Boolean)
+      const existing = await readPublic(db, subjectKey);
+      const existingKeys = new Set(existing.map(r => r.importKey).filter(Boolean));
+      const existingPrivate = await readPrivate(db, subjectKey);
+      const existingPrivateValues = new Set(
+        existingPrivate.flatMap(item =>
+          Object.values(getPrivateValues(item)).map(normalizeValue)
+        ).filter(Boolean)
       );
 
       let saved = 0;
-      let duplicate = 0;
-      let privateCount = 0;
-      let noPrivate = 0;
+      let duplicates = 0;
 
-      for (const record of parsed) {
+      for (let i = 0; i < parsed.length; i++) {
+        const record = parsed[i];
+
         if (existingKeys.has(record.importKey)) {
-          duplicate++;
+          duplicates++;
           continue;
         }
 
-        const values = Object.values(record.identifiers || {})
-          .map(normId)
-          .filter(Boolean);
+        const privateValues = Object.values(record.privateData)
+          .map(normalizeValue).filter(Boolean);
 
-        if (values.some(value => existingIdValues.has(value))) {
-          duplicate++;
+        if (privateValues.some(value => existingPrivateValues.has(value))) {
+          duplicates++;
           continue;
         }
 
-        const publicPayload = publicRecordFrom(
-          record,
-          subjectKey,
-          user
+        notify(
+          panel,
+          `දත්ත ඇතුළත් කරමින්... ${i + 1} / ${parsed.length}`,
+          "info"
         );
 
-        const publicRef = await addDoc(
-          collection(db, "publicSubjectRecords"),
-          publicPayload
-        );
+        await saveRecord(db, user, subjectKey, record);
 
-        if (values.length) {
-          await setDoc(
-            doc(db, "privateExcelIds", `${subjectKey}_${publicRef.id}`),
-            {
-              subjectKey,
-              sourceRecordId: publicRef.id,
-              identifiers: record.identifiers,
-              createdBy: user.uid,
-              createdAt: serverTimestamp()
-            }
-          );
-
-          privateCount++;
-          values.forEach(value => existingIdValues.add(value));
-
-        } else {
-          noPrivate++;
-        }
-
+        privateValues.forEach(value => existingPrivateValues.add(value));
         existingKeys.add(record.importKey);
         saved++;
       }
 
-      await refreshDashboard();
-
-      message(
+      await refresh();
+      notify(
         panel,
-        `Excel Import සාර්ථකයි!\n` +
-        `අලුතින් ඇතුළත් කළ වාර්තා: ${saved}\n` +
-        `Duplicate නිසා මඟහැරුණු වාර්තා: ${duplicate}\n` +
-        `ID / Phone සහිත වාර්තා: ${privateCount}\n` +
-        `ID / Phone නොමැති වාර්තා: ${noPrivate}\n\n` +
-        `අනෙකුත් සියලුම Excel තොරතුරු Public දත්ත ලෙස සුරැකුවා.`,
+        `Excel Import අවසන්!\nඅලුතින් ඇතුළත් කළ වාර්තා: ${saved}\nDuplicate වාර්තා: ${duplicates}`,
         "success"
       );
-
     } catch (error) {
-      console.error("Excel import error:", error);
-
-      message(
-        panel,
-        "Import කිරීමේදී දෝෂයක්: " + error.message,
-        "error"
-      );
-
+      console.error(error);
+      notify(panel, "Excel Import දෝෂය: " + error.message, "error");
     } finally {
-      importBtn.disabled = false;
-      fileInput.value = "";
+      button.disabled = false;
+      event.target.value = "";
     }
   });
 
-  await refreshDashboard();
+  panel.querySelector("#excel-export").addEventListener("click", async () => {
+    try {
+      const XLSX = await loadXLSX();
+      const allPublic = await readPublic(db, subjectKey);
+      const allPrivate = await readPrivate(db, subjectKey);
+
+      if (!allPublic.length) {
+        notify(panel, "Export කිරීමට වාර්තා නැහැ.", "warning");
+        return;
+      }
+
+      exportData(
+        XLSX,
+        allPublic,
+        allPrivate,
+        `${safeName(subjectTitle || subjectKey)}_Export.xlsx`
+      );
+
+      notify(panel, "සම්පූර්ණ Excel Export එක සකස් කළා.", "success");
+    } catch (error) {
+      notify(panel, "Export දෝෂය: " + error.message, "error");
+    }
+  });
+
+  panel.querySelector("#excel-template").addEventListener("click", async () => {
+    try {
+      const XLSX = await loadXLSX();
+      const rows = [{
+        "අනු අංකය": "1",
+        "නම": "උදාහරණ නම",
+        "ලිපිනය": "උදාහරණ ලිපිනය",
+        "වසම": "උදාහරණ වසම",
+        "ව්‍යාපෘතිය": "",
+        "කාණ්ඩය": "",
+        "ජා.හැ.අංකය": "",
+        "දුරකථන අංකය": ""
+      }];
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      XLSX.writeFile(wb, `${safeName(subjectTitle)}_Template.xlsx`);
+      notify(panel, "Template එක සකස් කළා.", "success");
+    } catch (error) {
+      notify(panel, error.message, "error");
+    }
+  });
+
+  await refresh();
 }
