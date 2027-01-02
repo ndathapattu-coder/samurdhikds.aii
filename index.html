@@ -11,7 +11,6 @@
 
   <meta name="google-site-verification" content="dr1Dj2QgOSs0RkRVNSK-TkS5ZFvpVIfJQ0Vgcm1kMKw">
 
-  <!-- WhatsApp / Facebook Preview -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය">
   <meta property="og:description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවර්ධන තොරතුරු, පුවත් සහ සේවා.">
@@ -19,8 +18,8 @@
   <meta property="og:image:alt" content="සමෘද්ධි සංවර්ධන අංශයේ ලාංඡනය">
   <meta property="og:site_name" content="සමෘද්ධි සංවර්ධන අංශය | කඹුරුපිටිය">
   <meta property="og:url" content="https://ndathapattu-coder.github.io/samurdhikds.aii/">
+  <meta property="og:locale" content="si_LK">
 
-  <!-- Twitter Preview -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය">
   <meta name="twitter:description" content="කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සමෘද්ධි සංවර්ධන තොරතුරු, පුවත් සහ සේවා.">
@@ -33,58 +32,55 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* Compact layout */
-    body { font-size:14px; }
-    .section { padding:55px 0; }
-    .container { width:min(1100px,94%); }
-    .hero, .hero-slides-container, .hero-content { min-height:430px; }
-    .hero-content { padding-top:45px; padding-bottom:55px; }
-    .hero-title { font-size:clamp(28px,4vw,46px); }
-    .section-title { font-size:clamp(22px,2.5vw,30px); }
-    .card { padding:21px; }
-    .section-header { margin-bottom:25px; }
-    .org-chart { margin-top:30px; }
-    .org-root { padding:19px 24px; margin-bottom:55px; }
-    .org-branch { padding:15px; }
-    .org-unit, .org-bank { cursor:pointer; font-family:inherit; }
-    .org-branch-title { width:100%; border:0; cursor:pointer; font-family:inherit; }
-
-    button.org-unit, button.org-bank {
-      width:100%;
-      font-family:inherit;
+    :root {
+      --green: #087b48;
+      --green-dark: #075c37;
+      --blue: #1769aa;
+      --gold: #e6b84a;
+      --light: #f3f8f5;
+      --ink: #24372d;
     }
 
-    .org-unit:focus-visible,
-    .org-bank:focus-visible,
-    .org-branch-title:focus-visible {
-      outline:3px solid #f2c94c;
-      outline-offset:3px;
+    html { scroll-behavior: smooth; }
+    body { font-size: 14px; }
+    .section { padding: 55px 0; }
+    .container { width: min(1100px, 94%); }
+    .hero, .hero-slides-container, .hero-content { min-height: 430px; }
+    .hero-content { padding-top: 45px; padding-bottom: 55px; }
+    .hero-title { font-size: clamp(28px,4vw,46px); }
+    .section-title { font-size: clamp(22px,2.5vw,30px); }
+    .card { padding: 21px; }
+    .section-header { margin-bottom: 25px; }
+
+    .main-header {
+      background: linear-gradient(110deg,#064b2c,#087443 55%,#0b6339) !important;
+      border-bottom: 4px solid var(--gold) !important;
+      box-shadow: 0 5px 18px #00321938;
     }
 
-    /* New Header Logo Layout */
     .header-container {
       display:flex;
       align-items:center;
       justify-content:space-between;
-      gap:20px;
+      flex-wrap:wrap;
+      gap:12px;
     }
 
     .header-identity {
       display:flex;
       align-items:center;
       justify-content:space-between;
-      gap:18px;
+      gap:15px;
       width:100%;
       min-width:0;
     }
 
     .header-government-logo,
     .header-samurdhi-logo {
-      width:76px;
-      height:76px;
+      width:65px;
+      height:65px;
       object-fit:contain;
       flex-shrink:0;
-      display:block;
     }
 
     .header-title {
@@ -94,239 +90,214 @@
     }
 
     .header-title h1 {
-      color:#075c37;
-      font-size:clamp(18px,2.3vw,27px);
+      color:white !important;
+      font-size:clamp(17px,2.3vw,25px);
       font-weight:800;
-      line-height:1.5;
       margin:0;
     }
 
     .header-title p {
-      color:#526258;
-      font-size:13px;
-      line-height:1.7;
-      margin:3px 0 0;
+      color:#e5f5e9 !important;
+      margin:4px 0 0;
     }
 
-    /* Navigation */
-    .main-header .header-container {
+    .main-header .nav-menu { width:100%; }
+    .main-header .nav-menu a { color:white !important; }
+    .main-header .nav-menu a:hover,
+    .main-header .nav-menu a.active { color:#ffdc83 !important; }
+
+    .top-bar-content {
+      display:flex;
+      justify-content:space-between;
       flex-wrap:wrap;
+      gap:8px;
     }
 
-    .main-header .nav-menu {
-      width:100%;
+    .org-chart { margin-top:30px; }
+    .org-root { padding:20px; margin-bottom:45px; }
+    .org-branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .org-branch { padding:15px; }
+    .org-branch-title,
+    .org-unit,
+    .org-bank {
+      font-family:inherit;
+      cursor:pointer;
     }
 
-    /* Detail popup */
-    .detail-modal {
-      display:none;
-      position:fixed;
-      inset:0;
-      z-index:9999;
-      background:rgba(8,30,20,.72);
-      padding:20px;
-      align-items:center;
-      justify-content:center;
+    .org-branch-title { width:100%; border:0; }
+    .org-unit, .org-bank { width:100%; }
+    .org-units { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .org-bank-heading { margin-top:20px; font-weight:800; color:var(--green-dark); }
+    .org-banks { display:grid; gap:9px; margin-top:10px; }
+
+    .org-unit:focus-visible,
+    .org-bank:focus-visible,
+    .org-branch-title:focus-visible {
+      outline:3px solid var(--gold);
+      outline-offset:3px;
     }
 
-    .detail-modal.open { display:flex; }
+    .details-section {
+      padding:35px 0 55px;
+      background:linear-gradient(135deg,#eef8f1,#edf5fc,#fff9e9);
+    }
 
-    .detail-box {
-      width:min(680px,100%);
-      max-height:85vh;
-      overflow:auto;
+    .details-section[hidden] { display:none !important; }
+
+    .details-panel {
       background:white;
-      border-radius:15px;
-      padding:24px;
-      box-shadow:0 15px 50px #0003;
-      position:relative;
+      border-radius:20px;
+      padding:28px;
+      border:1px solid #dcebe1;
+      box-shadow:0 12px 35px #0a46201a;
+      animation:detailsAppear .45s ease both;
     }
 
-    .detail-box h2 {
-      color:#075c37;
-      font-size:21px;
-      margin:0 35px 15px 0;
+    .details-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+      flex-wrap:wrap;
+      padding-bottom:18px;
+      margin-bottom:20px;
+      border-bottom:2px solid #e7f1e9;
     }
 
-    .detail-box p {
-      color:#526258;
-      line-height:1.9;
-      white-space:pre-wrap;
-      overflow-wrap:anywhere;
-    }
-
-    .detail-close {
-      position:absolute;
-      top:12px;
-      right:14px;
+    .details-header h2 { color:var(--green-dark); }
+    .details-close {
       border:0;
-      border-radius:50%;
-      width:35px;
-      height:35px;
+      border-radius:10px;
+      padding:10px 17px;
+      background:var(--green-dark);
+      color:white;
+      font-weight:700;
       cursor:pointer;
-      font-size:20px;
-      background:#edf5ef;
-      color:#075c37;
     }
 
+    .details-content { color:#35473d; line-height:1.9; overflow-wrap:anywhere; }
     .detail-entry {
-      padding:13px 0;
-      border-bottom:1px solid #e6eee8;
+      padding:17px;
+      margin-bottom:12px;
+      border:1px solid #e1eee5;
+      border-radius:13px;
+      background:#fbfefc;
     }
 
-    .detail-entry:last-child { border-bottom:0; }
+    .detail-entry h3 { color:var(--green); margin-bottom:7px; }
+    .detail-entry p { white-space:pre-wrap; }
+    .detail-entry a { color:var(--blue); font-weight:700; }
+    .click-hint { display:block; color:var(--green); font-size:11px; margin-top:5px; }
 
-    .detail-entry h3 {
-      color:#087b48;
-      font-size:16px;
-      margin-bottom:6px;
-    }
-
-    .detail-entry p { font-size:13px; }
-
-    .detail-entry a {
-      display:inline-block;
-      margin-top:8px;
-      color:#087b48;
-      font-weight:bold;
-    }
-
-    .click-hint {
-      display:block;
-      color:#087b48;
-      font-size:11px;
-      margin-top:5px;
-    }
-
-    /* Clickable public content */
-    .news-card, .staff-card, .gallery-card {
-      cursor:pointer;
-    }
-
+    .news-card, .staff-card, .gallery-card, .download-card { cursor:pointer; }
     .news-card:focus-visible,
     .staff-card:focus-visible,
     .gallery-card:focus-visible {
-      outline:3px solid #087b48;
+      outline:3px solid var(--green);
       outline-offset:3px;
     }
 
     .gallery-card img { cursor:zoom-in; }
-
-    .main-footer {
-      display:block;
-      width:100%;
-      clear:both;
-    }
-
+    .main-footer { display:block; width:100%; clear:both; }
     .footer-grid { padding-top:35px; }
 
-    #dynamic-social-links {
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-      margin-top:15px;
+    .contact-request {
+      display:grid;
+      gap:12px;
+      margin-top:20px;
     }
 
-    #dynamic-social-links h4 { color:#ffe18a; }
+    .contact-request input,
+    .contact-request textarea {
+      width:100%;
+      padding:12px;
+      border:1px solid #ccdcd1;
+      border-radius:9px;
+      font:inherit;
+    }
+
+    .contact-request button {
+      border:0;
+      border-radius:9px;
+      padding:13px;
+      background:var(--green-dark);
+      color:white;
+      font:inherit;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .bank-page-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:15px;
+      margin-top:25px;
+    }
+
+    .bank-page-card {
+      border:1px solid #dcebe1;
+      border-radius:15px;
+      padding:20px;
+      background:white;
+      text-align:center;
+      box-shadow:0 7px 20px #12331b0d;
+    }
+
+    .bank-page-card button {
+      border:0;
+      border-radius:9px;
+      padding:10px 15px;
+      color:white;
+      background:var(--green);
+      cursor:pointer;
+      font:inherit;
+    }
+
+    .project-slide-label {
+      display:inline-block;
+      margin-top:12px;
+      padding:9px 14px;
+      border-radius:9px;
+      background:#063e2cbb;
+      color:white;
+      font-weight:700;
+    }
+
+    .animated-gradient {
+      background:linear-gradient(90deg,#087b48,#1769aa,#c18a17,#087b48);
+      background-size:300% 300%;
+      animation:gradientFlow 9s ease infinite;
+    }
+
+    @keyframes gradientFlow {
+      0%,100% { background-position:0% 50%; }
+      50% { background-position:100% 50%; }
+    }
+
+    @keyframes detailsAppear {
+      from { opacity:0; transform:translateY(18px); }
+      to { opacity:1; transform:translateY(0); }
+    }
 
     @media(max-width:850px) {
       .org-branches { grid-template-columns:1fr; }
+      .bank-page-grid { grid-template-columns:1fr; }
       .hero, .hero-slides-container, .hero-content { min-height:390px; }
     }
 
     @media(max-width:650px) {
       .section { padding:42px 0; }
-
-      .hero, .hero-slides-container, .hero-content {
-        min-height:390px;
-      }
-
+      .hero, .hero-slides-container, .hero-content { min-height:390px; }
       .hero-title { font-size:30px; }
       .card { padding:17px; }
-      .detail-box { padding:20px; }
-      .detail-box h2 { font-size:18px; }
+      .details-panel { padding:17px; }
       .footer-grid { grid-template-columns:1fr; gap:25px; }
-
-      .header-container {
-        gap:10px;
-      }
-
-      .header-identity {
-        gap:8px;
-      }
-
       .header-government-logo,
-      .header-samurdhi-logo {
-        width:49px;
-        height:49px;
-      }
-
-      .header-title h1 {
-        font-size:16px;
-      }
-
-      .header-title p {
-        font-size:10px;
-      }
-
-      .mobile-nav-toggle {
-        flex-shrink:0;
-      }
-    }
-
-    @media(max-width:380px) {
-      .header-government-logo,
-      .header-samurdhi-logo {
-        width:42px;
-        height:42px;
-      }
-
-      .header-title h1 { font-size:14px; }
-      .header-title p { font-size:9px; }
-    }
-
-    /* SAMURDHI GREEN HEADER */
-    .main-header {
-      background: linear-gradient(110deg, #064b2c 0%, #087443 55%, #0b6339 100%) !important;
-      border-bottom: 4px solid #e6b84a !important;
-      box-shadow: 0 5px 18px rgba(0, 50, 25, .22);
-    }
-
-    .main-header .header-title h1 {
-      color: #ffffff !important;
-    }
-
-    .main-header .header-title p {
-      color: #e5f5e9 !important;
-    }
-
-    .main-header .nav-menu a {
-      color: #ffffff !important;
-      font-weight: 600;
-    }
-
-    .main-header .nav-menu a:hover,
-    .main-header .nav-menu a.active {
-      color: #ffdc83 !important;
-    }
-
-    .main-header .nav-menu a::after {
-      background-color: #f4c65e !important;
-    }
-
-    .main-header .mobile-nav-toggle {
-      color: #ffffff !important;
-    }
-
-    @media (max-width: 900px) {
-      .main-header .nav-menu {
-        background: #075c37 !important;
-        border-top: 2px solid #e6b84a;
-      }
-
-      .main-header .nav-menu a {
-        color: #ffffff !important;
-      }
+      .header-samurdhi-logo { width:48px; height:48px; }
+      .header-identity { gap:8px; }
+      .header-title h1 { font-size:15px; }
+      .header-title p { font-size:10px; }
+      .org-units { grid-template-columns:1fr 1fr; }
     }
   </style>
 </head>
@@ -334,12 +305,11 @@
 <body>
   <a class="skip-link" href="#main-content">ප්‍රධාන අන්තර්ගතය වෙත යන්න</a>
 
-  <!-- TOP BAR -->
   <div class="top-bar">
     <div class="container top-bar-content">
       <div class="top-info">
-        <span>☎ 041 229 2570</span>
-        <span>✉ samurdhikambu@gmail.com</span>
+        <span>☎ <a href="tel:0412293570">041 229 3570</a></span>
+        <span>✉ <a href="mailto:samurdhikambu@gmail.com">samurdhikambu@gmail.com</a></span>
       </div>
       <div class="top-actions">
         <span>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය</span>
@@ -347,27 +317,19 @@
     </div>
   </div>
 
-  <!-- HEADER -->
   <header class="main-header">
     <div class="container header-container">
-
       <div class="header-identity">
-        <img
-          src="https://i.postimg.cc/63MZ9pW6/Sri-lanka-logo.png"
-          alt="ශ්‍රී ලංකා රජයේ ලාංඡනය"
-          class="header-government-logo"
-        >
+        <img src="https://i.postimg.cc/63MZ9pW6/Sri-lanka-logo.png"
+          alt="ශ්‍රී ලංකා රජයේ ලාංඡනය" class="header-government-logo">
 
         <div class="header-title">
           <h1>සමෘද්ධි සංවර්ධන අංශය</h1>
           <p>ප්‍රාදේශීය ලේකම් කාර්යාලය – කඹුරුපිටිය</p>
         </div>
 
-        <img
-          src="https://i.postimg.cc/c4rRLw8d/samurdhi-logo.jpg"
-          alt="සමෘද්ධි ලාංඡනය"
-          class="header-samurdhi-logo"
-        >
+        <img src="https://i.postimg.cc/c4rRLw8d/samurdhi-logo.jpg"
+          alt="සමෘද්ධි ලාංඡනය" class="header-samurdhi-logo">
       </div>
 
       <button class="mobile-nav-toggle" id="menu-toggle"
@@ -377,6 +339,7 @@
         <a href="#home">මුල් පිටුව</a>
         <a href="#about">අප ගැන</a>
         <a href="#organization">සංවිධාන ව්‍යුහය</a>
+        <a href="#banks">ප්‍රජාමූල බැංකු</a>
         <a href="#news">පුවත්</a>
         <a href="#staff">කාර්ය මණ්ඩලය</a>
         <a href="#downloads">බාගත කිරීම්</a>
@@ -388,12 +351,12 @@
 
   <main id="main-content">
 
-    <!-- HERO SLIDER -->
     <section id="home" class="hero">
       <div class="hero-slides-container">
 
         <div class="hero-slide active">
-          <div class="hero-bg-overlay" style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_1.png')"></div>
+          <div class="hero-bg-overlay"
+            style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_1.png')"></div>
           <div class="container hero-content">
             <span class="hero-badge">ප්‍රජා සවිබල ගැන්වීම</span>
             <h2 class="hero-title">සමෘද්ධි අංශය</h2>
@@ -407,7 +370,8 @@
         </div>
 
         <div class="hero-slide">
-          <div class="hero-bg-overlay" style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_2.png')"></div>
+          <div class="hero-bg-overlay"
+            style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_2.png')"></div>
           <div class="container hero-content">
             <span class="hero-badge">ජීවනෝපාය සංවර්ධනය</span>
             <h2 class="hero-title">සවිබලවත් ප්‍රජාවක්</h2>
@@ -421,7 +385,8 @@
         </div>
 
         <div class="hero-slide">
-          <div class="hero-bg-overlay" style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_3.png')"></div>
+          <div class="hero-bg-overlay"
+            style="background-image:linear-gradient(90deg,rgba(0,45,35,.85),rgba(0,75,55,.45)),url('slide_3.png')"></div>
           <div class="container hero-content">
             <span class="hero-badge">සමාජ සංවර්ධනය</span>
             <h2 class="hero-title">සමෘද්ධිමත් හෙට දවසක්</h2>
@@ -446,7 +411,6 @@
       </div>
     </section>
 
-    <!-- ABOUT -->
     <section id="about" class="section vision-mission-section">
       <div class="container">
         <div class="section-header">
@@ -471,25 +435,22 @@
       </div>
     </section>
 
-    <!-- ORGANIZATION -->
     <section id="organization" class="section organization-section">
       <div class="container">
         <div class="section-header">
           <span class="subtitle-badge">අපගේ පරිපාලන සැකැස්ම</span>
           <h2 class="section-title">අපගේ සංවිධාන ව්‍යුහය</h2>
-          <p class="section-desc">අදාළ අංශය හෝ බැංකුව ක්ලික් කර තොරතුරු බලන්න.</p>
+          <p class="section-desc">අදාළ අංශය හෝ බැංකුව තෝරා වැඩිදුර තොරතුරු බලන්න.</p>
         </div>
 
         <div class="org-chart">
-          <div class="org-root">
+          <div class="org-root animated-gradient">
             <span class="org-symbol">🏛</span>
             <h3>කඹුරුපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය</h3>
             <p>සමෘද්ධි සංවර්ධන අංශය</p>
           </div>
 
           <div class="org-branches">
-
-            <!-- HEAD OFFICE -->
             <div class="org-branch">
               <button class="org-branch-title head-office"
                 data-subject="headOffice" data-title="සමෘද්ධි මූලස්ථානය">
@@ -507,7 +468,6 @@
               </div>
             </div>
 
-            <!-- MAHA SANGAMAYA -->
             <div class="org-branch">
               <button class="org-branch-title maha-sangamaya"
                 data-subject="mahaSangamaya" data-title="මහසංගමය">
@@ -525,26 +485,68 @@
               </div>
 
               <div class="org-bank-heading">මහසංගමයට අයත් ප්‍රජාමූල බැංකු</div>
-
               <div class="org-banks">
                 <button class="org-bank" data-subject="banks" data-bank="කඹුරුපිටිය ප්‍රජාමූල බැංකුව">කඹුරුපිටිය ප්‍රජාමූල බැංකුව</button>
                 <button class="org-bank" data-subject="banks" data-bank="කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව">කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව</button>
                 <button class="org-bank" data-subject="banks" data-bank="නාරන්දෙණිය ප්‍රජාමූල බැංකුව">නාරන්දෙණිය ප්‍රජාමූල බැංකුව</button>
               </div>
             </div>
-
           </div>
         </div>
       </div>
     </section>
 
-    <!-- NEWS -->
+    <section id="details-section" class="details-section" hidden>
+      <div class="container">
+        <div class="details-panel">
+          <div class="details-header">
+            <div>
+              <span class="subtitle-badge">වැඩිදුර තොරතුරු</span>
+              <h2 id="detail-title">විස්තර</h2>
+            </div>
+            <button type="button" id="detail-close" class="details-close">✕ වසන්න</button>
+          </div>
+          <div id="detail-content" class="details-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="banks" class="section bg-light">
+      <div class="container">
+        <div class="section-header">
+          <span class="subtitle-badge">ප්‍රජාමූල බැංකු</span>
+          <h2 class="section-title">අපගේ ප්‍රජාමූල බැංකු</h2>
+          <p class="section-desc">එක් එක් බැංකුවේ කාර්ය මණ්ඩල තොරතුරු සහ සේවා බලන්න.</p>
+        </div>
+
+        <div class="bank-page-grid">
+          <article class="bank-page-card">
+            <h3>කඹුරුපිටිය ප්‍රජාමූල බැංකුව</h3>
+            <p>කඹුරුපිටිය ප්‍රදේශයේ ප්‍රජාමූල බැංකු සේවා.</p>
+            <button type="button" data-bank-open="කඹුරුපිටිය ප්‍රජාමූල බැංකුව">විස්තර බලන්න</button>
+          </article>
+
+          <article class="bank-page-card">
+            <h3>කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව</h3>
+            <p>කරගොඩ උයන්ගොඩ ප්‍රදේශයේ ප්‍රජාමූල බැංකු සේවා.</p>
+            <button type="button" data-bank-open="කරගොඩ උයන්ගොඩ ප්‍රජාමූල බැංකුව">විස්තර බලන්න</button>
+          </article>
+
+          <article class="bank-page-card">
+            <h3>නාරන්දෙණිය ප්‍රජාමූල බැංකුව</h3>
+            <p>නාරන්දෙණිය ප්‍රදේශයේ ප්‍රජාමූල බැංකු සේවා.</p>
+            <button type="button" data-bank-open="නාරන්දෙණිය ප්‍රජාමූල බැංකුව">විස්තර බලන්න</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section id="news" class="section bg-light">
       <div class="container">
         <div class="section-header">
           <span class="subtitle-badge">නවතම තොරතුරු</span>
           <h2 class="section-title">පුවත් සහ නිවේදන</h2>
-          <p class="section-desc">පුවතක් ක්ලික් කර සම්පූර්ණ විස්තරය කියවන්න.</p>
+          <p class="section-desc">පුවතක් තෝරා සම්පූර්ණ විස්තරය කියවන්න.</p>
         </div>
         <div id="news-list" class="grid grid-3 mt-4">
           <p class="loading-placeholder">පුවත් ලබාගනිමින් පවතී...</p>
@@ -552,13 +554,12 @@
       </div>
     </section>
 
-    <!-- STAFF -->
     <section id="staff" class="section">
       <div class="container">
         <div class="section-header">
           <span class="subtitle-badge">අපගේ කණ්ඩායම</span>
           <h2 class="section-title">කාර්ය මණ්ඩලය</h2>
-          <p class="section-desc">නිලධාරියෙකුගේ තොරතුරු බලන්න ක්ලික් කරන්න.</p>
+          <p class="section-desc">නිලධාරියෙකුගේ තොරතුරු බලන්න.</p>
         </div>
         <div id="staff-list" class="grid grid-3 mt-4">
           <p class="loading-placeholder">තොරතුරු ලබාගනිමින් පවතී...</p>
@@ -566,13 +567,12 @@
       </div>
     </section>
 
-    <!-- DOWNLOADS -->
     <section id="downloads" class="section bg-light">
       <div class="container">
         <div class="section-header">
           <span class="subtitle-badge">ප්‍රයෝජනවත් ලේඛන</span>
           <h2 class="section-title">බාගත කිරීම්</h2>
-          <p class="section-desc">අයදුම්පත්, චක්‍රලේඛ සහ වෙනත් ලේඛන</p>
+          <p class="section-desc">අයදුම්පත්, චක්‍රලේඛ සහ වෙනත් ලේඛන.</p>
         </div>
         <div id="downloads-list" class="downloads-list mt-4">
           <p class="loading-placeholder">ලේඛන ලබාගනිමින් පවතී...</p>
@@ -580,13 +580,12 @@
       </div>
     </section>
 
-    <!-- GALLERY -->
     <section id="gallery" class="section">
       <div class="container">
         <div class="section-header">
           <span class="subtitle-badge">අපගේ මතකයන්</span>
           <h2 class="section-title">ඡායාරූප ගැලරිය</h2>
-          <p class="section-desc">ඡායාරූපයක් ක්ලික් කර විශාලව බලන්න.</p>
+          <p class="section-desc">ඡායාරූපයක් තෝරා විශාලව බලන්න.</p>
         </div>
         <div id="gallery-list" class="grid grid-3 mt-4">
           <p class="loading-placeholder">ඡායාරූප ලබාගනිමින් පවතී...</p>
@@ -594,12 +593,11 @@
       </div>
     </section>
 
-    <!-- CONTACT -->
     <section id="contact" class="section contact-section bg-light">
       <div class="container">
         <div class="section-header">
           <span class="subtitle-badge">අප හා සම්බන්ධ වන්න</span>
-          <h2 class="section-title">සම්බන්ධතා තොරතුරු</h2>
+          <h2 class="section-title">සම්බන්ධතා සහ මහජන අදහස්</h2>
         </div>
 
         <div class="grid grid-2 mt-4">
@@ -618,7 +616,7 @@
               <span>☎</span>
               <div>
                 <strong>දුරකථන</strong>
-                <p><a href="tel:0412292570">041 229 2570</a></p>
+                <p><a href="tel:0412293570">041 229 3570</a></p>
               </div>
             </div>
 
@@ -641,15 +639,27 @@
             </iframe>
           </div>
         </div>
+
+        <div class="card mt-4">
+          <h3 class="card-heading">අපට ලියන්න – දුක්ගැනවිලි / පැමිණිලි / ඉල්ලීම්</h3>
+          <p>ඔබගේ අදහස හෝ ඉල්ලීම අප වෙත විද්‍යුත් තැපෑලෙන් යොමු කරන්න.</p>
+
+          <form id="public-contact-form" class="contact-request">
+            <input type="text" id="contact-name" placeholder="ඔබගේ නම" required>
+            <input type="email" id="contact-email" placeholder="විද්‍යුත් තැපෑල (තිබේ නම්)">
+            <input type="text" id="contact-subject" placeholder="මාතෘකාව" required>
+            <textarea id="contact-message" rows="5" placeholder="ඔබගේ පණිවිඩය" required></textarea>
+            <button type="submit">විද්‍යුත් තැපෑලෙන් යොමු කරන්න</button>
+          </form>
+          <p class="small-note">මෙම පෝරමය ඔබගේ උපාංගයේ Email යෙදුම විවෘත කරයි. වෙබ් අඩවිය තුළ පණිවිඩ ගබඩා නොකරයි.</p>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- FOOTER -->
   <footer class="main-footer">
     <div class="container footer-grid">
-
       <div class="footer-info">
         <div class="footer-brand">
           <div class="branding-mark">ස</div>
@@ -666,38 +676,28 @@
         <a href="#home">මුල් පිටුව</a>
         <a href="#about">අප ගැන</a>
         <a href="#organization">සංවිධාන ව්‍යුහය</a>
+        <a href="#banks">ප්‍රජාමූල බැංකු</a>
         <a href="#news">පුවත්</a>
         <a href="#downloads">බාගත කිරීම්</a>
       </div>
 
       <div class="footer-links">
         <h4>සම්බන්ධතා</h4>
-        <a href="tel:0412292570">041 229 2570</a>
+        <a href="tel:0412293570">041 229 3570</a>
         <a href="mailto:samurdhikambu@gmail.com">samurdhikambu@gmail.com</a>
         <a href="#contact">අපගේ ස්ථානය</a>
       </div>
-
     </div>
 
     <div class="footer-bottom">
       <div class="container">
-        <p>© 2026 සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය</p>
+        <p>© 2027 සමෘද්ධි සංවර්ධන අංශය – කඹුරුපිටිය</p>
         <p>Developed by <strong>Nuwan Dathapattu</strong></p>
         <p>All Rights Reserved.</p>
       </div>
     </div>
   </footer>
 
-  <!-- REUSABLE DETAIL POPUP -->
-  <div class="detail-modal" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-    <div class="detail-box">
-      <button class="detail-close" id="detail-close" aria-label="වසන්න">×</button>
-      <h2 id="detail-title">විස්තර</h2>
-      <div id="detail-content"></div>
-    </div>
-  </div>
-
-  <!-- FIREBASE AND PAGE INTERACTIONS -->
   <script type="module">
     import { db } from "./firebase-config.js";
     import {
@@ -706,7 +706,7 @@
       getDocs
     } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-    // MOBILE MENU
+    // MOBILE NAVIGATION
     const menuToggle = document.getElementById("menu-toggle");
     const navigation = document.getElementById("primary-navigation");
 
@@ -722,7 +722,7 @@
       });
     });
 
-    // SLIDER
+    // HERO SLIDER
     const slides = [...document.querySelectorAll(".hero-slide")];
     const dots = [...document.querySelectorAll(".slider-dot")];
     let currentSlide = 0;
@@ -760,13 +760,13 @@
     showSlide(0);
     startSlider();
 
-    // POPUP HELPERS
-    const modal = document.getElementById("detail-modal");
+    // INLINE DETAIL PANEL
+    const detailSection = document.getElementById("details-section");
     const detailTitle = document.getElementById("detail-title");
     const detailContent = document.getElementById("detail-content");
 
     function openDetails(title, content) {
-      detailTitle.textContent = title;
+      detailTitle.textContent = title || "විස්තර";
       detailContent.replaceChildren();
 
       if (typeof content === "string") {
@@ -777,26 +777,18 @@
         detailContent.appendChild(content);
       }
 
-      modal.classList.add("open");
-      document.body.style.overflow = "hidden";
-      document.getElementById("detail-close").focus();
+      detailSection.hidden = false;
+      detailSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function closeDetails() {
-      modal.classList.remove("open");
-      document.body.style.overflow = "";
+      detailSection.hidden = true;
+      detailContent.replaceChildren();
     }
 
     document.getElementById("detail-close").addEventListener("click", closeDetails);
 
-    modal.addEventListener("click", event => {
-      if (event.target === modal) closeDetails();
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeDetails();
-    });
-
+    // SAFE DOM HELPERS
     function addText(parent, tag, value, className = "") {
       const element = document.createElement(tag);
       element.textContent = value || "";
@@ -818,6 +810,7 @@
       const entry = document.createElement("div");
       entry.className = "detail-entry";
       addText(entry, "h3", title);
+
       if (description) addText(entry, "p", description);
 
       const safeLink = safeExternalUrl(linkUrl);
@@ -851,7 +844,6 @@
       try {
         const snapshot = await getDocs(collection(db, subject));
         const content = document.createElement("div");
-
         let found = 0;
 
         snapshot.forEach(item => {
@@ -861,24 +853,36 @@
             data.excerpt || data.designation || data.position || "";
 
           if (bankName && subject === "banks") {
-            const searchable = String(itemTitle).toLowerCase();
-            if (!searchable.includes(bankName.toLowerCase().replace(" ප්‍රජාමූල බැංකුව", ""))) {
-              return;
-            }
+            const searchable = String(
+              data.bankName || data.bank || itemTitle
+            ).toLowerCase();
+
+            const searchName = bankName
+              .toLowerCase()
+              .replace(" ප්‍රජාමූල බැංකුව", "");
+
+            if (!searchable.includes(searchName)) return;
           }
 
-          addEntry(content, itemTitle, description, data.url || data.fileUrl || data.link);
+          addEntry(
+            content,
+            itemTitle,
+            description,
+            data.url || data.fileUrl || data.link
+          );
           found++;
         });
 
         if (!found) {
-          addText(content, "p", "මෙම අංශය සඳහා දැනට ප්‍රසිද්ධ කිරීමට තොරතුරු ඇතුළත් කර නොමැත.");
+          addText(content, "p",
+            "මෙම අංශය සඳහා දැනට ප්‍රසිද්ධ කිරීමට තොරතුරු ඇතුළත් කර නොමැත.");
         }
 
         openDetails(bankName || title, content);
       } catch (error) {
         console.error("Subject loading error:", error);
-        openDetails(title, "තොරතුරු ලබාගැනීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.");
+        openDetails(title,
+          "තොරතුරු ලබාගැනීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.");
       }
     }
 
@@ -887,30 +891,63 @@
         const subject = button.dataset.subject;
 
         if (subject === "headOffice" || subject === "mahaSangamaya") {
-          const branchTitle = button.dataset.title;
           const content = document.createElement("div");
-          addText(content, "p", "මෙම ආයතනික කොටසට අදාළ විෂයයන් පහතින් තෝරන්න.");
+          addText(content, "p",
+            "මෙම ආයතනික කොටසට අදාළ විෂයයන් පහතින් තෝරන්න.");
 
-          const names = Object.entries(subjectNames);
-          names.forEach(([key, name]) => {
+          Object.entries(subjectNames).forEach(([key, name]) => {
             const row = document.createElement("div");
             row.className = "detail-entry";
+
             const link = document.createElement("button");
             link.type = "button";
             link.className = "primary-button";
             link.textContent = name;
             link.addEventListener("click", () => openSubject(key));
+
             row.appendChild(link);
             content.appendChild(row);
           });
 
-          openDetails(branchTitle, content);
+          openDetails(button.dataset.title || "විස්තර", content);
           return;
         }
 
         openSubject(subject, button.dataset.bank || "");
       });
     });
+
+    document.querySelectorAll("[data-bank-open]").forEach(button => {
+      button.addEventListener("click", () => {
+        openSubject("banks", button.dataset.bankOpen);
+      });
+    });
+
+    // PUBLIC CONTACT EMAIL FORM
+    document.getElementById("public-contact-form")
+      .addEventListener("submit", event => {
+        event.preventDefault();
+
+        const name = document.getElementById("contact-name").value.trim();
+        const email = document.getElementById("contact-email").value.trim();
+        const subject = document.getElementById("contact-subject").value.trim();
+        const message = document.getElementById("contact-message").value.trim();
+
+        const body = [
+          "නම: " + name,
+          "විද්‍යුත් තැපෑල: " + (email || "සඳහන් කර නැත"),
+          "",
+          "පණිවිඩය:",
+          message
+        ].join("\n");
+
+        const mailto =
+          "mailto:samurdhikambu@gmail.com" +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(body);
+
+        window.location.href = mailto;
+      });
 
     // NEWS
     const newsList = document.getElementById("news-list");
@@ -929,17 +966,20 @@
         card.className = "card news-card";
         card.tabIndex = 0;
         card.setAttribute("role", "button");
-        card.setAttribute("aria-label", (data.title || "පුවත") + " කියවන්න");
 
         addText(card, "span", data.date || "", "news-date");
         addText(card, "h3", data.title || "පුවත", "news-title");
-        addText(card, "p", data.description || data.excerpt || data.content || "", "news-excerpt");
+        addText(card, "p",
+          data.description || data.excerpt || data.content || "",
+          "news-excerpt");
         addText(card, "span", "සම්පූර්ණ පුවත කියවන්න →", "click-hint");
 
         const showNews = () => {
           const content = document.createElement("div");
           if (data.date) addText(content, "p", "දිනය: " + data.date);
-          addText(content, "p", data.content || data.description || data.excerpt || "විස්තර ඇතුළත් කර නොමැත.");
+          addText(content, "p",
+            data.content || data.description || data.excerpt ||
+            "විස්තර ඇතුළත් කර නොමැත.");
           openDetails(data.title || "පුවත", content);
         };
 
@@ -965,7 +1005,8 @@
       downloadsList.replaceChildren();
 
       if (snapshot.empty) {
-        addText(downloadsList, "p", "දැනට බාගත කිරීමට ලේඛන ඇතුළත් කර නොමැත.");
+        addText(downloadsList, "p",
+          "දැනට බාගත කිරීමට ලේඛන ඇතුළත් කර නොමැත.");
         return;
       }
 
@@ -977,7 +1018,9 @@
         addText(card, "h3", data.title || data.name || "ලේඛනය");
         if (data.description) addText(card, "p", data.description);
 
-        const fileUrl = safeExternalUrl(data.url || data.fileUrl || data.link);
+        const fileUrl = safeExternalUrl(
+          data.url || data.fileUrl || data.link
+        );
 
         if (fileUrl) {
           const link = document.createElement("a");
@@ -1004,7 +1047,8 @@
       staffList.replaceChildren();
 
       if (snapshot.empty) {
-        staffList.textContent = "කාර්ය මණ්ඩල තොරතුරු ඉදිරියේදී ඇතුළත් කරනු ලැබේ.";
+        staffList.textContent =
+          "කාර්ය මණ්ඩල තොරතුරු ඉදිරියේදී ඇතුළත් කරනු ලැබේ.";
         return;
       }
 
@@ -1031,9 +1075,20 @@
 
         const showStaff = () => {
           const content = document.createElement("div");
-          if (data.designation || data.position) addEntry(content, "තනතුර", data.designation || data.position);
-          if (data.phone) addEntry(content, "දුරකථනය", data.phone);
-          if (data.email) addEntry(content, "විද්‍යුත් තැපෑල", data.email);
+
+          if (data.designation || data.position) {
+            addEntry(content, "තනතුර", data.designation || data.position);
+          }
+          if (data.phone) {
+            addEntry(content, "දුරකථනය", data.phone);
+          }
+          if (data.email) {
+            addEntry(content, "විද්‍යුත් තැපෑල", data.email);
+          }
+          if (data.bankName || data.bank) {
+            addEntry(content, "අදාළ බැංකුව", data.bankName || data.bank);
+          }
+
           openDetails(data.name || "නිලධාරී තොරතුරු", content);
         };
 
@@ -1045,7 +1100,8 @@
         staffList.appendChild(card);
       });
     }, error => {
-      staffList.textContent = "කාර්ය මණ්ඩල තොරතුරු ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
+      staffList.textContent =
+        "කාර්ය මණ්ඩල තොරතුරු ලබාගැනීමේදී ගැටලුවක් ඇති විය.";
       console.error("Staff loading error:", error);
     });
 
@@ -1067,7 +1123,9 @@
         card.tabIndex = 0;
         card.setAttribute("role", "button");
 
-        const imageUrl = safeExternalUrl(data.image || data.photo || data.url);
+        const imageUrl = safeExternalUrl(
+          data.image || data.photo || data.url
+        );
 
         if (imageUrl) {
           const image = document.createElement("img");
@@ -1113,11 +1171,7 @@
     });
   </script>
 
-  <!-- LANGUAGE / THEME / ADMIN CONTROLS -->
   <script src="language-theme.js"></script>
-
-  <!-- LIVE WEBSITE SETTINGS -->
   <script type="module" src="site-settings.js"></script>
-
 </body>
 </html>
