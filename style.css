@@ -1978,3 +1978,82 @@ textarea:focus-visible {
         font-size: 0.72rem;
     }
 }
+
+/* =========================================
+   HEADER HEIGHT REDUCTION
+   Preserve Samurdhi green theme
+========================================= */
+
+.main-header {
+  padding: 0 !important;
+  border-bottom-width: 3px !important;
+}
+
+.main-header .header-container {
+  min-height: 0 !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  gap: 5px !important;
+}
+
+.main-header .header-identity {
+  min-height: 0 !important;
+  gap: 10px !important;
+}
+
+.main-header .header-government-logo,
+.main-header .header-samurdhi-logo {
+  width: 48px !important;
+  height: 48px !important;
+  max-height: 48px !important;
+}
+
+.main-header .header-title h1 {
+  font-size: clamp(15px, 2vw, 21px) !important;
+  line-height: 1.25 !important;
+}
+
+.main-header .header-title p {
+  font-size: 11px !important;
+  margin-top: 2px !important;
+}
+
+.main-header .nav-menu {
+  gap: 3px !important;
+}
+
+.main-header .nav-menu a {
+  padding: 7px 9px !important;
+  font-size: 12px !important;
+}
+
+@media (max-width: 900px) {
+  .main-header .header-container {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+
+  .main-header .header-government-logo,
+  .main-header .header-samurdhi-logo {
+    width: 43px !important;
+    height: 43px !important;
+    max-height: 43px !important;
+  }
+}
+
+@media (max-width: 650px) {
+  .main-header .header-government-logo,
+  .main-header .header-samurdhi-logo {
+    width: 38px !important;
+    height: 38px !important;
+    max-height: 38px !important;
+  }
+
+  .main-header .header-title h1 {
+    font-size: 14px !important;
+  }
+
+  .main-header .header-title p {
+    font-size: 10px !important;
+  }
+}
