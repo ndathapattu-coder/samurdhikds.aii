@@ -1,12 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="si">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="description" content="සමෘද්ධි කඹුරුපිටිය පරිපාලන පුවරුව">
   <title>Admin Dashboard | සමෘද්ධි කඹුරුපිටිය</title>
-
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -55,99 +54,8 @@
       cursor: pointer;
     }
 
-    .admin-welcome,
-    .admin-panel,
-    .admin-subject-area {
-      background: white;
-      padding: 20px;
-      margin-top: 18px;
-      border-radius: 12px;
-      box-shadow: 0 2px 12px rgba(0,0,0,.07);
-    }
-
-    #admin-message {
-      margin-top: 15px;
-      padding: 13px 16px;
-      border-radius: 8px;
-      background: #eef6f0;
-      color: #075c32;
-    }
-
-    .admin-section-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .admin-section-card {
-      border: 1px solid #dce8df;
-      border-radius: 10px;
-      padding: 16px;
-      background: #fbfdfb;
-    }
-
-    .admin-section-card h3 {
-      margin-top: 0;
-      color: #075c32;
-    }
-
-    .admin-section-card p {
-      color: #555;
-      font-size: 14px;
-    }
-
-    .admin-subject-area h2,
-    .admin-panel h2 {
-      color: #075c32;
-    }
-
-    .admin-hidden {
-      display: none !important;
-    }
-
-    .admin-subject-navigation {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin: 15px 0;
-    }
-
-    .admin-subject-navigation button {
-      border: 1px solid #cbdccf;
-      border-radius: 7px;
-      padding: 10px 14px;
-      background: #f4f8f5;
-      cursor: pointer;
-    }
-
-    .admin-subject-navigation button.active {
-      background: #075c32;
-      color: white;
-    }
-
-    .admin-workspace {
-      margin-top: 18px;
-    }
-
-    .admin-workspace-section {
-      padding: 17px;
-      margin: 14px 0;
-      border: 1px solid #e0e8e2;
-      border-radius: 10px;
-      background: #fff;
-    }
-
-    .admin-workspace-section h3 {
-      margin-top: 0;
-      color: #075c32;
-    }
-
-    .admin-empty-message {
-      color: #777;
-      padding: 12px;
-      background: #f7f9f7;
-      border-radius: 7px;
+    .admin-main {
+      min-height: 400px;
     }
 
     .admin-footer {
@@ -169,21 +77,13 @@
       .admin-topbar h1 {
         font-size: 20px;
       }
-
-      .admin-welcome,
-      .admin-panel,
-      .admin-subject-area {
-        padding: 14px;
-      }
     }
   </style>
 </head>
 
 <body>
-
   <main class="admin-dashboard">
 
-    <!-- ප්‍රධාන ශීර්ෂය -->
     <header class="admin-topbar">
       <div>
         <h1>පරිපාලන පුවරුව</h1>
@@ -197,94 +97,10 @@
       </div>
     </header>
 
-    <!-- පිළිගැනීම -->
-    <section class="admin-welcome">
-      <h2>සාදරයෙන් පිළිගනිමු</h2>
-      <p id="admin-user-name">පරිශීලක තොරතුරු ලබාගනිමින් පවතී...</p>
-      <p id="admin-user-role"></p>
-      <p id="admin-user-subject"></p>
-    </section>
-
-    <!-- පද්ධති පණිවිඩ -->
-    <section id="admin-message" role="status" aria-live="polite">
-      දත්ත ලබාගනිමින් පවතී...
-    </section>
-
-    <!-- Main Admin සඳහා -->
-    <section id="main-admin-panel" class="admin-panel admin-hidden">
-      <h2>Main Admin පාලනය</h2>
-      <p>සියලුම Subject සහ නිලධාරීන්ගේ තොරතුරු මෙතැනින් කළමනාකරණය කළ හැකිය.</p>
-
-      <div class="admin-section-grid">
-
-        <div class="admin-section-card">
-          <h3>Subject කළමනාකරණය</h3>
-          <p>නව Subject එකතු කිරීම සහ පවතින Subject සංස්කරණය කිරීම.</p>
-          <div id="admin-subject-management"></div>
-        </div>
-
-        <div class="admin-section-card">
-          <h3>නිලධාරී ගිණුම්</h3>
-          <p>නිලධාරීන්ගේ ගිණුම් සහ ඔවුන්ට අදාළ Subject පාලනය.</p>
-          <div id="admin-officer-management"></div>
-        </div>
-
-        <div class="admin-section-card">
-          <h3>Excel දත්ත පාලනය</h3>
-          <p>Excel ගොනු ආනයනය, දත්ත සංස්කරණය සහ වාර්තා.</p>
-          <div id="admin-excel-management"></div>
-          <a href="excel-dashboard.html">Excel Dashboard වෙත යන්න</a>
-        </div>
-
-        <div class="admin-section-card">
-          <h3>වෙබ් අඩවි සැකසුම්</h3>
-          <p>වෙබ් අඩවියේ පොදු තොරතුරු සහ සැකසුම් කළමනාකරණය.</p>
-          <div id="admin-site-settings"></div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Subject තෝරාගැනීම / කළමනාකරණය -->
-    <section id="subject-management-panel" class="admin-subject-area">
-      <h2>මගේ Subject කළමනාකරණය</h2>
-      <p id="subject-panel-description">
-        ඔබට අදාළ Subject එකේ තොරතුරු මෙතැනින් කළමනාකරණය කළ හැකිය.
-      </p>
-
-      <nav
-        id="admin-subject-navigation"
-        class="admin-subject-navigation"
-        aria-label="Subject Navigation">
-      </nav>
-
-      <div id="subject-workspaces" class="admin-workspace">
-        <p class="admin-empty-message">
-          Subject තොරතුරු ලබාගනිමින් පවතී...
-        </p>
-      </div>
-    </section>
-
-    <!-- පැරණි දත්ත ලැයිස්තු සඳහා compatibility containers -->
-    <section id="legacy-admin-data" class="admin-hidden">
-
-      <div id="news-section">
-        <div id="admin-news-list"></div>
-      </div>
-
-      <div id="staff-section">
-        <div id="admin-staff-list"></div>
-      </div>
-
-      <div id="downloads-section">
-        <div id="admin-downloads-list"></div>
-      </div>
-
-      <div id="gallery-section">
-        <div id="admin-gallery-list"></div>
-      </div>
-
-    </section>
+    <!-- admin.js මඟින් පාලන පුවරුව මෙතැනට පෙන්වයි.
+         මෙම කොටස topbar එකෙන් වෙන් කර ඇති නිසා
+         Logout button එක මැකෙන්නේ නැත. -->
+    <div class="admin-main"></div>
 
   </main>
 
@@ -293,6 +109,5 @@
   </footer>
 
   <script type="module" src="admin.js"></script>
-
 </body>
 </html>
