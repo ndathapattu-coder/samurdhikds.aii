@@ -882,12 +882,16 @@
     showSlide(0);
     startSlider();
 
-    // DETAIL PANEL
+       // DETAIL PANEL
     const detailSection = document.getElementById("details-section");
     const detailTitle = document.getElementById("detail-title");
     const detailContent = document.getElementById("detail-content");
+    const detailClose = document.getElementById("detail-close");
+    let previousBodyOverflow = "";
 
     function openDetails(title, content) {
+      if (!detailSection || !detailTitle || !detailContent) return;
+
       detailTitle.textContent = title || "විස්තර";
       detailContent.replaceChildren();
 
@@ -899,20 +903,30 @@
         detailContent.appendChild(content);
       }
 
+      previousBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
       detailSection.hidden = false;
-      detailSection.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
     }
 
     function closeDetails() {
+      if (!detailSection || !detailContent) return;
+
       detailSection.hidden = true;
       detailContent.replaceChildren();
+      document.body.style.overflow = previousBodyOverflow;
     }
 
-    document.getElementById("detail-close")
-      ?.addEventListener("click", closeDetails);
+    detailClose?.addEventListener("click", closeDetails);
+
+    detailSection?.addEventListener("click", (event) => {
+      if (event.target === detailSection) closeDetails();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && detailSection && !detailSection.hidden) {
+        closeDetails();
+      }
+    });
 
     // SAFE DOM HELPERS
     function addText(parent, tag, value, className = "") {
